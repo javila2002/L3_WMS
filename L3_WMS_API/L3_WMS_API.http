@@ -1,0 +1,24 @@
+@L3_WMS_API_HostAddress = https://localhost:7259
+
+GET {{L3_WMS_API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+GET {{L3_WMS_API_HostAddress}}/api/usuarios
+
+###
+
+POST {{L3_WMS_API_HostAddress}}/api/usuarios
+Content-Type: application/json
+
+{   
+   "NombreCompleto":"Josue Avila Mendoza"
+  ,"Email":"josue_avila200hotmail.com"
+  ,"Telefono":"+524498907137"
+  ,"TipoUsuario":0
+  ,"NumeroEmpleado":"5555"
+  ,"Estado":0
+}
+
+###
