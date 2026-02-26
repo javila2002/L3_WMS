@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\L3_WMS_Models\L3_WMS_Models.csproj" />
+    <ProjectReference Include="..\L3_WMS_Models\L3_WMS_Models.csproj" />
   </ItemGroup>
 
 </Project>
