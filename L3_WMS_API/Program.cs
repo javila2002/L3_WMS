@@ -10,15 +10,15 @@ var connectionString = builder.Configuration.GetConnectionString("DMSVisitorsMng
 builder.Services.AddDbContext<L3_WMSDBContext>(options =>
     options.UseSqlServer(connectionString));
 
-
-
-
-
-
-
 builder.Services.AddControllers();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    L3_WMSDBContext context = scope.ServiceProvider.GetRequiredService<L3_WMSDBContext>();
+    context.Database.Migrate();
+}
 
 // Configure the HTTP request pipeline.
 
