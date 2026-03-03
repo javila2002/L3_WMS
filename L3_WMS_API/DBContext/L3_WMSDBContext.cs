@@ -1,5 +1,4 @@
 ﻿using L3_WMS_Models;
-using L3_WMS_Models.Roles;
 using Microsoft.EntityFrameworkCore;
 
 namespace L3_WMS_API.DBContext

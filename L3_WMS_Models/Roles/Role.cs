@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 
-namespace L3_WMS_Models.Roles
+namespace L3_WMS_Models
 {
     public class Role
     {
