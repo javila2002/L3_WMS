@@ -18,8 +18,11 @@ namespace L3_WMS_Models
         [Key]
         public int? Id { get; set; } = null!;
         public string Name { get; set; } = string.Empty;
+        
+        //System Roles can't are basic configuration and should not be erased or changed.
+        public bool SystemRole { get; set; } = false;
 
         // Mavigation Property
-        public ICollection<AccessModules> AccessModules = new List<AccessModules>();
+        public ICollection<RolePrivilege> RolePrivileges = new List<RolePrivilege>();
     }
 }

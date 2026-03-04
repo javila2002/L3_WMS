@@ -1,0 +1,37 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace L3_WMS_Models
+{
+    public class Privilege
+    {
+        //Id int
+        //Nombre               string
+        //Description          string
+        //Acceder               bool
+        //Crear                    bool
+        //Actualzar             bool
+        //Borrar                  bool
+
+        [Key]
+        public int? Id { get; set; } = null!;
+
+        [MaxLength(100)]
+        public string ModuleName { get; set; } = string.Empty;
+        [MaxLength(100)]
+        public string PrivilegeName { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+
+        ////Foreing Key - This Key comes from Role Model
+        //public int RoleId { get; set; }
+        //// Navigation Reference - Required to make the relationship
+        //public Role Role { get; set; } = null!;
+
+        // Mavigation Property
+        public ICollection<RolePrivilege> RolePrivileges = new List<RolePrivilege>();
+    }
+}

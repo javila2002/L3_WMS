@@ -11,11 +11,11 @@ namespace L3_WMS_API.DBContext
         // Tabla Users
         public DbSet<Usuario> Usuarios { get; set; }
         public DbSet<Area> Areas { get; set; }
-        public DbSet<Rol> Roles { get; set; }
 
         // Role Related Tables
-        public DbSet<Role> Role { get; set; }
-        public DbSet<AccessModules> AccessModules { get; set; }
+        public DbSet<Role> Roles { get; set; }
+        public DbSet<Privilege> Privileges { get; set; }
+        public DbSet<RolePrivilege> RolePrivileges { get; set; }
 
         public L3_WMSDBContext(DbContextOptions<L3_WMSDBContext> options) : base(options)
         {
@@ -57,12 +57,21 @@ namespace L3_WMS_API.DBContext
             //    entity.Property(c => c.Nombre).IsRequired().HasMaxLength(150);
             //});
 
-            //A Role can have many AccessModules
-            modelBuilder.Entity<Role>()
-                .HasMany(r => r.AccessModules)
-                .WithOne(am => am.Role)
-                .HasForeignKey(am => am.RoleId);
-                
+            ////A Role can have many AccessModules
+            //modelBuilder.Entity<Role>()
+            //    .HasMany(r => r.AccessModules)
+            //    .WithOne(am => am.Role)
+            //    .HasForeignKey(am => am.RoleId);
+
+            modelBuilder.Entity<RolePrivilege>()
+                .HasOne(rp => rp.Role)
+                .WithMany(r => r.RolePrivileges)
+                .HasForeignKey(rp => rp.RoleId);
+
+            modelBuilder.Entity<RolePrivilege>()
+                .HasOne(rp => rp.Privilege)
+                .WithMany(p => p.RolePrivileges)
+                .HasForeignKey(rp => rp.PrivilegeId);
         }
     }
    
