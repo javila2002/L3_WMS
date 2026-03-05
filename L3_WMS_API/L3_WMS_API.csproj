@@ -20,4 +20,8 @@
     <ProjectReference Include="..\L3_WMS_Models\L3_WMS_Models.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="BaseData\" />
+  </ItemGroup>
+
 </Project>
