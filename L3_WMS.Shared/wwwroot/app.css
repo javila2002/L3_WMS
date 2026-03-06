@@ -1,51 +1,331 @@
-html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+﻿
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: #F7F7F7;
 }
 
-a, .btn-link {
-    color: #006bb7;
+
+.track1 {
+border:2px solid red
 }
 
-.btn-primary {
-    color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+.track2 {
+    border: 2px solid purple
+}
+.track3 {
+    border: 2px solid green
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+
+.container {
+    display: flex;
+    height: 100vh;
+    
 }
 
-.content {
-    padding-top: 1.1rem;
+
+.font_style_title_init {
+    font-size: 1.2em;
+    font-family: Arial;
+    line-height: 1.3em;
 }
 
-h1:focus {
+
+.font_style_label_init {
+    font-size: .9rem;
+    font-family: Arial;
+    line-height: .9rem;
+    
+}
+
+
+.azul_profundo_principal {
+    background-color: #0F172B
+}
+.azul_L3_principal {
+    background-color: #1A006B
+}
+.gris_claro_principal {
+    background-color: #F7F7F7
+}
+.anranjado_L3_principal {
+    background-color: #FF3900
+}
+.text_color_azul_claro {
+    color: #4583B9;
+}
+.label_color_gris_claro {
+    color: #88A2A9
+}
+.toolbar_color_gris_bg {
+    color: #F1F2F4
+}
+
+.toolbar_color_drkorange_text {
+    color: #844F00
+}
+
+.high_lighter1_lghorange_status {
+    color: #FF9900
+}
+
+
+
+/*specifcs landing page*/
+
+.col-fixed-width {
+    width: 522px /* Set your desired fixed width here */
+}
+
+
+.border-left-title {
+    /*border-left: 2px solid #C94F4F;*/
+    margin-left:7rem
+}
+.border-right-title {
+    /*border-right: 2px solid #C94F4F;*/
+    margin-right: 7rem
+}
+.textIpunt_Initial {
+    border-radius: .7rem .7rem;
+    border: 1px thick #2C3E50;
+    width: 19rem;
+    height: 2.8em;
+    padding-left:14px!important;
+    
+}
+.textIpunt_Initial_wrapper {
+    margin-left: 10.8rem !important;
+    margin-right: 10.8rem !important
+}
+
+.Button_Initial {
+    width: 15rem;
+    height: 2.8rem;
+    border-radius: .7rem .7rem;
+    border: 1px thin !important;
+    color: #FFFFFF;
+    font-family: Arial;
+    font-size: 1rem;
+    font-family: Arial;
+    line-height: 1rem;
+    justify-content: center;
+    align-items: center;
     outline: none;
 }
 
-.valid.modified:not([type=checkbox]) {
-    outline: 1px solid #26b050;
+
+
+/**/
+/* Left side with logistics image */
+.left-panel {
+}
+/* Right side login form */
+.right-panel {
+    background-color: #E6E6E6;   
 }
 
-.invalid {
-    outline: 1px solid #e50000;
-}
-
-.validation-message {
-    color: #e50000;
-}
-
-.blazor-error-boundary {
-    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, #b32121;
-    padding: 1rem 1rem 1rem 3.7rem;
-    color: white;
-}
-
-    .blazor-error-boundary::after {
-        content: "An error has occurred."
+    .links a {
+        color: #007BFF;
+        text-decoration: none;
+        margin: 0 10px;
     }
 
-.darker-border-checkbox.form-check-input {
-    border-color: #929292;
+
+/*GRID*/
+
+table[id^="AdvWksGrid"] {
+    border-collapse: collapse;
+    width: 100%;
+/*    display: inline-table;*/
+    background-color: transparent;
+    border-spacing: 0px;
+}
+
+
+    table[id^="AdvWksGrid"] thead tr {
+        background-color: #F1F2F4!important;
+        border-radius: 8px 8px;
+        border-bottom: transparent !important;
+/*        display: block;
+*/     
+    }
+
+
+        table[id^="AdvWksGrid"] thead tr th {
+            position:relative;
+        }
+
+
+        table[id^="AdvWksGrid"] thead tr:nth-child(1) th::after {
+            content: ''; /* Required for pseudo-elements, even if empty */
+            position: absolute; /* Allows precise positioning relative to the parent */
+            top: .6rem; /* Positions the line at the top of the container */
+            right: 0; /* Positions the line at the right edge of the container */
+            width: 1px; /* Sets the thickness of the vertical line */
+            height: 60%; /* Makes the line span the full height of the container */
+            background-color: #0D6EFD; /* Sets the color of the line */
+        }
+
+
+        table[id^="AdvWksGrid"] thead tr:nth-child(2) {
+            background-color: #ffffff !important;
+            border-bottom: 1px solid #E1E1E1;
+        }
+
+    table[id^="AdvWksGrid"] tbody tr {
+        background-color: transparent !important;
+        border-bottom: 1px solid #E1E1E1;
+  /*      display: block;
+  */   
+    }
+
+        table[id^="AdvWksGrid"] tbody tr td {
+            border-bottom:none;
+        }
+
+
+    table[id^="AdvWksGrid"] thead tr th span {
+        color: #4583B9 !important;
+        font-size: .76rem !important
+    }
+
+    
+    table[id^="AdvWksGrid"] tbody tr td.text-start {
+        color: #000000 !important;
+        font-size: .76rem !important
+    }
+
+    
+    .table-responsive {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background-color: #ffffff;
+    width:100%;
+    padding:8px
+    
+}
+
+    /*Recored View*/
+
+.aw-section {
+    background-color: #FFFFFF;
+    margin: 2px;
+    width: 100% ;
+    border-radius: 8px 8px;
+    padding:5px
+}
+
+.aw-section-view-title {
+    background-color: #FFF9F7;
+    height: 33px;
+    border-radius: 8px 8px;
+    width: 100%;
+    margin: 1px !Important
+}
+
+    .aw-section-view-title p {
+        font-size: .95rem;
+        font-weight: bold;
+        height: 32px;
+        line-height: 32px;
+        color: #FD734B;
+        text-indent:8px
+
+    }
+
+.aw-section .aw-field {
+    margin-top: 4px;
+    margin-bottom: 4px;
+    width: 100% !important;
+}
+
+    .aw-section .aw-field p , 
+    .aw-section .aw-holder-row .aw-holder-col p {
+        font-size: .80rem !important;
+        font-weight: bold !important;
+        display: flex;
+        color: #333333;
+        height: 28px;
+        line-height: 28px;
+        margin-top: 2px;
+        margin-bottom: 2px;
+        margin-left: 0px;
+        margin-right: 0px;
+        text-indent: 8px
+    }
+
+    .aw-section .aw-field span ,
+    .aw-section .aw-holder-row .aw-holder-col span {
+        line-height: 32px;
+        height: 32px;
+        background-color: #FBFBFB;
+        display: flex;
+        border-radius: 8px 8px;
+        text-indent: 33px;
+        font-size: .90rem !important;
+        font-weight: 200 !important;
+        color: #4583B9;
+        letter-spacing: .02rem;
+    }
+
+
+
+.aw-section .aw-holder-row {
+    display: flex; /* Makes the child divs sit side-by-side */
+    justify-content: space-between; /* Optional: adds space between items */
+    gap: 20px; /* Optional: adds a gap between columns */
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+
+    .aw-section .aw-holder-row .aw-holder-col {
+        flex: 1; /* Optional: makes both columns equal width and fill the container */               
+    }
+
+.aw-imageconfig {
+    background-repeat:no-repeat;
+    background-position:7px 7px;
+
+}
+
+.aw-imageconfig-user_name {
+    background-image: url("img/user_name.png");    
+}
+
+.aw-imageconfig-user_area {
+    background-image: url("img/user_area.png");
+}
+
+.aw-imageconfig-user_company {
+    background-image: url("img/user_company.png");
+}
+
+.aw-imageconfig-user_main {
+    background-image: url("img/user_main.png");
+}
+
+.aw-imageconfig-user_noEmpleado {
+    background-image: url("img/user_noEmpleado.png");
+}
+
+.aw-imageconfig-user_role {
+    background-image: url("img/user_role.png");
+}
+
+.aw-imageconfig-user_status {
+    background-image: url("img/user_status.png");
+}
+
+.aw-imageconfig-user_telphone {
+    background-image: url("img/user_telphone.png");
+}
+
+.aw-imageconfig-user_tipoUsuario {
+    background-image: url("img/user_tipoUsuario.png");
+}
+    
+.aw-imageconfig-user_NoEmpleado{
+    background-image: url("img/user_noEmpleado.png");
 }

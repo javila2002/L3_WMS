@@ -1,0 +1,63 @@
+﻿@inject IJSRuntime JS
+<!-- Nav tabs -->
+<ul class="nav nav-tabs; mb-" id="myTab" role="tablist" style="display:none">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="list-tab" data-bs-toggle="tab" data-bs-target="#list" type="button" role="tab" aria-controls="list" aria-selected="true">List</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="view-tab" data-bs-toggle="tab" data-bs-target="#view" type="button" role="tab" aria-controls="view" aria-selected="false">View</button>
+        
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="edit-tab" data-bs-toggle="tab" data-bs-target="#edit" type="button" role="tab" aria-controls="edit" aria-selected="false">Edit</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="other-tab" data-bs-toggle="tab" data-bs-target="#other" type="button" role="tab" aria-controls="other" aria-selected="false">Other</button>
+    </li>
+</ul>
+
+<!-- Tab panes -->
+<div class="tab-content">
+    <div class="tab-pane active" id="list" role="tabpanel" aria-labelledby="list-tab">
+        @ContentList
+    </div>
+    <div class="tab-pane" id="view" role="tabpanel" aria-labelledby="view-tab">
+        @ContentView
+    </div>
+    <div class="tab-pane" id="edit" role="tabpanel" aria-labelledby="edit-tab">
+        @ContentEdit
+    </div>
+    <div class="tab-pane" id="other" role="tabpanel" aria-labelledby="other-tab">
+        @ContentOtherOptions
+    </div>
+</div>
+
+
+<button id="SMessages" class="btn" @onclick="onClickMessags">Activate Message</button>
+
+
+@code {
+    private ElementReference bt1=default!;
+
+    [Parameter]
+    public RenderFragment? ContentList { get; set; }
+
+    [Parameter]
+    public RenderFragment? ContentView { get; set; }
+
+    [Parameter]
+    public RenderFragment? ContentEdit { get; set; }
+
+    [Parameter]
+    public RenderFragment? ContentOtherOptions { get; set; }
+
+
+
+	protected async Task onClickMessags()
+	{
+        await JS.InvokeVoidAsync("window.myBlazorInterop.activateTab", "view-tab");
+	}
+
+    
+
+}
