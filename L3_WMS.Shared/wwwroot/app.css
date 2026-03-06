@@ -236,7 +236,7 @@ table[id^="AdvWksGrid"] {
     }
 
 .aw-section .aw-field {
-    margin-top: 4px;
+    margin-top: 4px ;
     margin-bottom: 4px;
     width: 100% !important;
 }
@@ -256,29 +256,45 @@ table[id^="AdvWksGrid"] {
         text-indent: 8px
     }
 
-    .aw-section .aw-field span ,
-    .aw-section .aw-holder-row .aw-holder-col span {
+    .aw-section .aw-field span,
+    .aw-section .aw-field input,
+    .aw-section .aw-holder-row .aw-holder-col span,
+    .aw-section .aw-holder-row .aw-holder-col input,
+    .aw-section .aw-holder-row .aw-holder-col select
+     {
         line-height: 32px;
-        height: 32px;
+        height: 30px;
         background-color: #FBFBFB;
         display: flex;
         border-radius: 8px 8px;
         text-indent: 33px;
-        font-size: .90rem !important;
-        font-weight: 200 !important;
+        font-size: .92rem !important;
+        font-weight:700 !important;
         color: #4583B9;
         letter-spacing: .02rem;
     }
 
 
-
-.aw-section .aw-holder-row {
-    display: flex; /* Makes the child divs sit side-by-side */
-    justify-content: space-between; /* Optional: adds space between items */
-    gap: 20px; /* Optional: adds a gap between columns */
-    margin-top: 4px;
-    margin-bottom: 4px;
+.aw-section input::placeholder {
+    opacity: .95;
+    color: #F1F2F4;
 }
+
+
+
+        .aw-section .aw-holder-row .aw-holder-col select {           
+            padding-top: 0px !important;
+            line-height:29px!important
+        }
+
+
+        .aw-section .aw-holder-row {
+            display: flex; /* Makes the child divs sit side-by-side */
+            justify-content: space-between; /* Optional: adds space between items */
+            gap: 20px; /* Optional: adds a gap between columns */
+            margin-top: 4px;
+            margin-bottom: 4px;
+        }
 
     .aw-section .aw-holder-row .aw-holder-col {
         flex: 1; /* Optional: makes both columns equal width and fill the container */               

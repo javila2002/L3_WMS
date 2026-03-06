@@ -20,7 +20,10 @@ namespace L3_WMS_API.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Usuario>>> GetUsuarios()
         {
-            return await _context.Usuarios.ToListAsync();
+            return await _context.Usuarios
+                .Include(c => c.Area)
+                .Include(d => d.Compania)
+                .Include(e => e.Rol).ToListAsync();
         }
 
         // GET: api/Usuarios/5
@@ -78,6 +81,10 @@ namespace L3_WMS_API.Controllers
 
             return CreatedAtAction("GetUsuario", new { id = usuario.Id }, usuario);
         }
+
+
+
+
 
         // DELETE: api/Usuarios/5
         [HttpDelete("{id}")]

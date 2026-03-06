@@ -5,7 +5,8 @@ namespace L3_WMS.Shared.Services
 {
     public interface IUsuariosService : IServiceable
     {
-        public Task<List<Usuario>> GetAllRecords();
+        public Task<List<Usuario>> GetAllRecords();       
+        public Task<Usuario?> SaveRecord(Usuario usuario);
         public new String? Version { get; }
     }
 }

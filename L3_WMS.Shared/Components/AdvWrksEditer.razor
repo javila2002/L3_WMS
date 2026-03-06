@@ -1,5 +1,117 @@
-﻿<h3>AdvWrksEdit</h3>
+﻿@typeparam TItem;
 
-@code {
+@using L3_WMS_Models;
+@using System;
+@using System.Reflection;
+@using BlazorBootstrap;
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight"  />
+
+<div id="adv_frame_edit" class="container-fluid w-100 d-flex flex-column">
+    <EditForm Model="@Data" @ref="AdvWrksForm" OnValidSubmit="HandlerOnValidVisitSubmit" OnInvalidSubmit="HandlerOnInValidVisitSubmit">
+		@ChildContent!(Data!)		
+	</EditForm>
+</div>
+
+@code  
+{
+
+    [Parameter]
+    public RenderFragment<TItem>? @ChildContent { get; set; } = default!;
+
+    [Parameter]
+    public TItem? Data { get; set; } = new TItem();
+
+    [Parameter]
+    public EventCallback<TItem> DataChanged { get; set; }
+
+    EditForm AdvWrksForm = default!;
+
+    List<ToastMessage> messages = new List<ToastMessage>();
+
+    [Parameter]
+    public EventCallback<OnSavigDataArgs> OnSaveActionPerformed { get; set; } = default!;
+
+
+
+    public void HandlerOnInValidVisitSubmit()
+    {
+        IEnumerable<string> mserrors = AdvWrksForm.EditContext!.GetValidationMessages();
+        string Errors = string.Join("\r\n<br/>", mserrors);
+        messages.Add(CreateToastMessage(ToastType.Warning, Errors));
+    }
+
+    private ToastMessage CreateToastMessage(ToastType toastType, string Errors)
+       => new ToastMessage
+       {
+           Type = toastType,
+           Title = "Campos requiere tu atencion",
+           HelpText = "Revisa",
+           Content = StringToRenderFragment(Errors),
+       };
+
+    public RenderFragment StringToRenderFragment(string htmlString) => builder =>
+    {
+        builder.AddMarkupContent(0, htmlString);
+    };
+
+    public async Task DoSave()
+    {
+        await OnSaveActionPerformed.InvokeAsync(new OnSavigDataArgs(Data!));
+    }
+
+    public async Task HandlerOnValidVisitSubmit()
+    {
+        try
+        {
+          //  MostrarSpinner = true;
+          //  MostrarPogress = true;
+
+        //     Visita VistaToProcess = (Visita)Model;
+        //     VistaToProcess.TelefonoContacto = string.Concat(VistaToProcess.TelefonoContacto!.ToString().Where(char.IsDigit));
+        //     var result = await VisitaService.CreateVisita((Visita)VistaToProcess);
+
+        //     if (result == null)
+        //     {
+        //         throw new Exception("Error al crear la visita");
+        //     }
+        //     else
+        //     {
+
+        //         GridDataProviderRequest<Visita> request = new GridDataProviderRequest<Visita>();
+        //         this.GridVisita!.RefreshGrid();
+        //         await this.GridVisita!.GridVisitas!.DataProvider.Invoke(request);
+        //         MostrarPogress = false;
+        //         MostrarCompletedOk = true;
+        //         MostrarSpinner = true;
+        //         MostrarCompletedFail = false;
+        //     }
+         }
+         catch (Exception ex)
+         {
+        //     /*SHOW IISSUE WINDOW*/
+        //     MostrarPogress = false;
+        //     MostrarCompletedFail = true;
+        //     MostrarCompletedOk = false;
+        //     MostrarSpinner = true;
+
+
+        }
+
+
+    }
+
+
+	public class OnSavigDataArgs : EventArgs
+	{
+
+		public TItem Data { get; set; } = default!;
+		
+        public OnSavigDataArgs(TItem data)
+		{
+			Data = data;
+		}
+
+	}
 
 }

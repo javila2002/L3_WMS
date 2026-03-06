@@ -1,35 +1,35 @@
-﻿@using L3_WMS_Models;
+﻿@typeparam TItem;
+
+@using L3_WMS_Models;
 @using System;
 @using System.Reflection;
 
-<h3>AdvWrksRecordView</h3>
 
-<div id="adv_frame" class="container-fluid w-100 d-flex flex-column">
-	@ChildContent
+<div id="adv_frame" class="container-fluid w-100 d-flex flex-column">	
+		@ChildContent!(Data!)		
 </div>
 
 @code {
 
+	[Parameter]
+	public RenderFragment<TItem>? @ChildContent { get; set; } = default!;
 
+	
+	[Parameter]
+	public TItem? Data { get; set; }
 
 
 	[Parameter]
-	public RenderFragment? @ChildContent { get; set; } = default!;
+	public EventCallback<TItem> DataChanged { get; set; }
 
-
-	protected override async Task OnInitializedAsync()
+	
+	public async Task SetData(TItem data)
 	{
-		// Entity = await doHidration();
-
-
-		
+		Data = data;		
+		await DataChanged.InvokeAsync(data);
+		StateHasChanged();
 	}
-
-
-	// public virtual Task<TItem> doHidration()
-	// {
-	// 	return Task.FromResult( (TItem ?)Entity!);
-	// }
+		
 
 
 

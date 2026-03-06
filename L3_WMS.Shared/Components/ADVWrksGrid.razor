@@ -8,30 +8,32 @@
 
 <div id="DivWrapperADVWrks" class="container-fluid">
 
-<Grid TItem="Entity" id="AdvWksGrid"
-          AllowFiltering="true"
-          AllowPaging="true"
-          AllowSorting="true"
-          AllowSelection="false"
-Class="table table-hover "
-DataProvider="EntityDataProvider"
-PageSize="5"
-Responsive="true"                   
-SelectionMode="GridSelectionMode.Single"          
-AllowRowClick="true"    
-@ref="TADVWKSGrid"    
+    <Grid TItem="Entity" id="AdvWksGrid"
+    AllowFiltering="true"
+    AllowPaging="true"
+    AllowSorting="true"
+    AllowSelection="false"
+    Class="table table-hover "
+    DataProvider="EntityDataProvider"
+    PageSize="5"
+    Responsive="true"                   
+    SelectionMode="GridSelectionMode.Single"          
+    AllowRowClick="true"
+    OnRowClick="@OnRowClick"
+    @bind-SelectedItem="@selectedEntity"
+    @ref="TADVWKSGrid"    
 
->
-    <GridColumns>
-        @foreach (KeyValuePair<String,String> columnDefinition in Columns)
-        {
-            <GridColumn TItem="Entity" HeaderText="@columnDefinition.Key" PropertyName="@columnDefinition.Value" SortKeySelector="item => item.Id">
-                @getValue(context, @columnDefinition.Value)
-            </GridColumn>
-        }
+    >
+        <GridColumns>
+            @foreach (KeyValuePair<String,String> columnDefinition in Columns)
+            {
+                <GridColumn TItem="Entity" HeaderText="@columnDefinition.Key" PropertyName="@columnDefinition.Value" SortKeySelector="item => item.Id">
+                    @getValue(context, @columnDefinition.Value)
+                </GridColumn>
+            }
 
-    </GridColumns>
-</Grid>
+        </GridColumns>
+    </Grid>
 
 </div>
 
@@ -51,12 +53,16 @@ AllowRowClick="true"
     [Parameter]
     public List< KeyValuePair<String,String>> Columns { get; set; } = null!;
 
+    [Parameter]
+    public EventCallback<GridRowEventArgs<Entity>> OnRowSelection { get; set; }
+
+    HashSet<Entity> selectedEntity = new HashSet<Entity>();
+
+
     private IEnumerable<Entity>? lstEntities;
 
     private Grid<Entity> TADVWKSGrid = default!;
 
-
-    private Lazy<IJSObjectReference> JSModule = new();
 
 
 
@@ -67,11 +73,16 @@ AllowRowClick="true"
         //    //  GridDataProviderResult<Visita> prcVistas = request.ApplyTo(rawEntity!);
         // //     visitas = prcVistas.Data!.ToList();
 
-       // StateHasChanged();
+        // StateHasChanged();
 
         return await Task.FromResult(prcEntity);
     }
 
+
+    public async Task OnRowClick(GridRowEventArgs<Entity> args)
+    {
+        await OnRowSelection.InvokeAsync(args);
+    }
 
 
 
@@ -125,7 +136,7 @@ AllowRowClick="true"
         else
         {
             await JS.InvokeVoidAsync("markLifeCycle", "OnAfterRenderAsync NO firsRender");
-         
+        
         }
 
     }
