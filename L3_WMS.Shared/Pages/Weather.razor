@@ -1,8 +1,8 @@
 ﻿@page "/weather"
-
+@layout Layout.MainLayout
 @using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
-
+@using L3_WMS.Shared.Components;
 @inject IUsuariosService UsuariosService;
 
 
@@ -12,61 +12,147 @@
 
 <p>This component demonstrates showing data.</p>
 
-@if (usuarios == null)
-{
-    <p><em>Loading...</em></p>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Temp. (C)</th>
-                <th>Temp. (F)</th>
-                <th>Summary</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var user in usuarios!)
-            {
-                <tr>
-                    <td>@user.Id</td>
-                    <td>@user.NombreCompleto</td>
-                    <td>@user.Telefono</td>
-                    <td>@user.Email</td>
-                    <td>@user.Estado</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+
+<AdvWrksTabber>
+    <ContentList>
+        <ADVWrksGrid NameGrid="GrdUsuarios"
+                     Entity="new Usuario()"
+                     Service="UsuariosService"
+                     Columns="@columnsDefinition">
+
+        </ADVWrksGrid>
+        
+    </ContentList>
+
+    <ContentView>
+        <AdvWrksViewer>
+
+            <div id="section" class="aw-section">
+
+                <div class="aw-section-view-title">
+                    <p>Usuario del Sistema</p>
+                </div>
+
+
+                <div class="aw-field">
+                    <p>Nombre completo:</p>
+                    <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_name"></span>
+                </div>
+
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">                       
+                        <p>Correo electrónico:</p>
+                        <span id="ProdName"  class="aw-imageconfig aw-imageconfig-user_main ">Tereftalato de Polietileno</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Teléfono:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_telphone">Tereftalato de Polietileno</span>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Area:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_area">Tereftalato de Polietileno</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Tipo de usuário:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_tipoUsuario">Tereftalato de Polietileno</span>
+                    </div>
+                </div>
+
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Numero de empleado:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_NoEmpleado">Tereftalato de Polietileno</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Role:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_role">Tereftalato de Polietileno</span>
+                    </div>
+                </div>
+
+
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Compañia:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_company">Tereftalato de Polietileno</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Estatus:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_status">Tereftalato de Polietileno</span>
+                    </div>
+                </div>
+
+
+
+            </div>
+
+            <div id="section" class="aw-section">
+
+                <div class="aw-section-view-title ">
+                    <p>Opciones</p>
+                </div>
+
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Estatus:</p>
+                        <span id="ProdName">Activo</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Resetear:</p>
+                        <span id="ProdName">Tereftalato de Polietileno</span>
+                    </div>
+                </div>
+
+
+                <div class="aw-field">
+                    <p>Resetear:</p>
+                    <span id="ProdName">Tereftalato de Polietileno</span>
+                </div>
+
+
+            </div>
+
+        </AdvWrksViewer>
+    </ContentView>
+
+    <ContentEdit>
+
+    </ContentEdit>
+
+</AdvWrksTabber>
+
+
+
+
+
+
+
 
 @code {
     private WeatherForecast[]? forecasts;
-	private List<Usuario>? usuarios;
-
-    protected override async Task OnInitializedAsync()
-    {
-        // Simulate asynchronous loading to demonstrate a loading indicator
-        // await Task.Delay(500);
-
-        // var startDate = DateOnly.FromDateTime(DateTime.Now);
-        // var summaries = new[] { "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching" };
-        // forecasts = Enumerable.Range(1, 5).Select(index => new WeatherForecast
-        // {
-        //     Date = startDate.AddDays(index),
-        //     TemperatureC = Random.Shared.Next(-20, 55),
-        //     Summary = summaries[Random.Shared.Next(summaries.Length)]
-        // }).ToArray();
-
-     //   var _users = UsuariosService.GetUsuarios();
-        usuarios  = await UsuariosService.GetUsuarios();
-
-        
+    private List<Usuario>? usuarios;
+    private  L3_WMS_Models.Usuario usuario =null!;
+   
 
 
-    }
+
+    private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
+	{
+		new KeyValuePair<String,String>("Folio","Id"),
+		new KeyValuePair<String,String>("Nombre","NombreCompleto"),
+		new KeyValuePair<String,String>("Teléfono","Telefono"),
+		new KeyValuePair<String,String>("Tipo de Usuario","TipoUsuario"),
+        new KeyValuePair<String,String>("Estado","Estado"),
+        new KeyValuePair<String,String>("Compañia","Compañia")
+	};
+
+
 
     private class WeatherForecast
     {
@@ -75,4 +161,14 @@ else
         public string? Summary { get; set; }
         public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
     }
+
+
+
+}
+
+@code{
+
+   
+
+
 }

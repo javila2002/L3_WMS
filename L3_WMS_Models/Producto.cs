@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-
-namespace L3_WMS_Models
+﻿namespace L3_WMS_Models
 {
-    public class Producto : IPropertiable
+    public class Producto
     {
         public int Id
         {
@@ -23,7 +18,6 @@ namespace L3_WMS_Models
             }
         }
 
-        public IEnumerable<Propiedad> Propiedades { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        
+
     }
 }

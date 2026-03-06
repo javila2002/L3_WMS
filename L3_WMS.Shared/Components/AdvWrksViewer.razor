@@ -1,0 +1,36 @@
+﻿@using L3_WMS_Models;
+@using System;
+@using System.Reflection;
+
+<h3>AdvWrksRecordView</h3>
+
+<div id="adv_frame" class="container-fluid w-100 d-flex flex-column">
+	@ChildContent
+</div>
+
+@code {
+
+
+
+
+	[Parameter]
+	public RenderFragment? @ChildContent { get; set; } = default!;
+
+
+	protected override async Task OnInitializedAsync()
+	{
+		// Entity = await doHidration();
+
+
+		
+	}
+
+
+	// public virtual Task<TItem> doHidration()
+	// {
+	// 	return Task.FromResult( (TItem ?)Entity!);
+	// }
+
+
+
+}

@@ -1,12 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
+﻿using L3_WMS_API.DBContext;
+using L3_WMS_Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using L3_WMS_API.DBContext;
-using L3_WMS_Models;
 
 namespace L3_WMS_API.Controllers
 {

@@ -1,0 +1,181 @@
+﻿@using L3_WMS.Shared.Services
+@using L3_WMS_Models;
+@using BlazorBootstrap;
+
+@inject IJSRuntime JS
+
+
+
+<div id="DivWrapperADVWrks" class="container-fluid">
+
+<Grid TItem="Entity" id="AdvWksGrid"
+          AllowFiltering="true"
+          AllowPaging="true"
+          AllowSorting="true"
+          AllowSelection="false"
+Class="table table-hover "
+DataProvider="EntityDataProvider"
+PageSize="5"
+Responsive="true"                   
+SelectionMode="GridSelectionMode.Single"          
+AllowRowClick="true"    
+@ref="TADVWKSGrid"    
+
+>
+    <GridColumns>
+        @foreach (KeyValuePair<String,String> columnDefinition in Columns)
+        {
+            <GridColumn TItem="Entity" HeaderText="@columnDefinition.Key" PropertyName="@columnDefinition.Value" SortKeySelector="item => item.Id">
+                @getValue(context, @columnDefinition.Value)
+            </GridColumn>
+        }
+
+    </GridColumns>
+</Grid>
+
+</div>
+
+
+
+@code {
+
+    [Parameter]
+    public String NameGrid { get; set; } = "GrdVisitas";
+
+    [Parameter]
+    public Entity Entity { get; set; } = null!;
+
+    [Parameter]
+    public IServiceable? Service { get; set; } = null!;
+
+    [Parameter]
+    public List< KeyValuePair<String,String>> Columns { get; set; } = null!;
+
+    private IEnumerable<Entity>? lstEntities;
+
+    private Grid<Entity> TADVWKSGrid = default!;
+
+
+    private Lazy<IJSObjectReference> JSModule = new();
+
+
+
+    public async Task<GridDataProviderResult<Entity>> EntityDataProvider(GridDataProviderRequest<Entity> request)
+    {
+        IEnumerable<Entity> rawEntity = await reviewData(); // call a service or an API to pull the employees    
+        GridDataProviderResult<Entity> prcEntity = request.ApplyTo(rawEntity!);
+        //    //  GridDataProviderResult<Visita> prcVistas = request.ApplyTo(rawEntity!);
+        // //     visitas = prcVistas.Data!.ToList();
+
+       // StateHasChanged();
+
+        return await Task.FromResult(prcEntity);
+    }
+
+
+
+
+
+    public async Task< IEnumerable<Entity>> reviewData(){
+
+        if (Service != null)
+        {
+            var tipo = Service.GetType();
+            var metodo = tipo.GetMethod("GetAllRecords");
+            if (metodo != null)
+            {
+                // Si el método es async, obtendrás un Task como resultado
+                var resultadoTask = (Task)metodo.Invoke(Service, null)!;
+                await resultadoTask!; // Espera la tarea si estás en un método async
+
+                // Si necesitas el resultado, usa reflection sobre Task
+                var resultProperty = resultadoTask.GetType().GetProperty("Result");
+                var lstResults = resultProperty?.GetValue(resultadoTask);
+                // usuarios ahora contiene la lista retornada por GetAllRecords
+
+                return (lstResults as IEnumerable<Entity>) ?? Enumerable.Empty<Entity>();
+
+            }
+            else
+            {
+                // Manejar el caso donde el método no existe
+                return null!;
+            }
+
+
+        }
+        else
+        {
+            // Manejar el caso donde el método no existe
+            return null!;
+        }
+
+
+
+    }
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {         
+
+            await JS.InvokeVoidAsync("markLifeCycle", "OnAfterRenderAsync firstRender");
+        }
+        else
+        {
+            await JS.InvokeVoidAsync("markLifeCycle", "OnAfterRenderAsync NO firsRender");
+         
+        }
+
+    }
+
+
+
+    protected override async Task OnParametersSetAsync()    
+    {
+     //   await JS.InvokeVoidAsync("markLifeCycle", "OnParametersSetAsync ");
+    }
+
+
+
+    protected override void  OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            JS.InvokeVoidAsync("markLifeCycle", "OnAfterRender firstRender");
+
+        }
+        else
+        {
+            JS.InvokeVoidAsync("markLifeCycle", "OnAfterRender firstRender");
+        }
+        
+         
+    }
+
+
+	public object getValue(Entity obj, string propertyName)
+	{
+		var propertyInfo = obj.GetType().GetProperty(propertyName);
+		if (propertyInfo != null)
+		{
+			return propertyInfo.GetValue(obj)!;
+		}
+		return null!;
+	}
+
+    
+public Type? ObtenerTipoElementoLista(object lista)
+{
+    var tipoLista = lista.GetType();
+    if (tipoLista.IsGenericType)
+    {
+        // Obtiene el tipo genérico (por ejemplo, Usuario en List<Usuario>)
+        return tipoLista.GetGenericArguments().FirstOrDefault();
+    }
+    return null;
+}
+
+}
+

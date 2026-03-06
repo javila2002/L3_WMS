@@ -1,7 +1,5 @@
 ﻿using L3_WMS.Shared.Services;
 using L3_WMS_Models;
-using static System.Net.WebRequestMethods;
-using System.ComponentModel;
 
 namespace L3_WMS.Web.Services
 {
@@ -19,7 +17,8 @@ namespace L3_WMS.Web.Services
 
         }
 
-        public async Task<List<Usuario>> GetUsuarios() {
+        public async Task<List<Usuario>> GetAllRecords()
+        {
 
             Uri fullUri = new Uri(_http.BaseAddress!, $"api/Usuarios");
             var response = await _http.GetFromJsonAsync<List<Usuario>>(fullUri);
@@ -33,7 +32,16 @@ namespace L3_WMS.Web.Services
             }
 
         }
-        
-        
+
+
+
+        public String Version
+        {
+            get
+            {
+                return "1.0.0";
+            }
+        }
+
     }
 }
