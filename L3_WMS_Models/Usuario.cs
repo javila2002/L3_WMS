@@ -17,7 +17,7 @@
         public string NumeroEmpleado { get; set; } = string.Empty;
 
         // Subcatálogo: Rol
-        public Rol? Rol { get; set; } = null!;
+        public Role Rol { get; set; } = null!;
 
         // Subcatálogo: Compañía
         public Compania? Compania { get; set; } = null!;
