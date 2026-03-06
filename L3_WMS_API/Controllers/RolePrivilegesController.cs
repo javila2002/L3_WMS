@@ -38,6 +38,30 @@ namespace L3_WMS_API.Controllers
             return rolePrivilege;
         }
 
+        // GET: api/RolePrivileges/ByRoleId/5
+        [HttpGet("ByRoleId/{roleId}")]
+        public async Task<ActionResult<List<RolePrivilege>>> GetPrivilegeByRoleID(int? roleId)
+        {
+            //Modify this to get only the privileges list
+            Role? role = await _context.Roles.FindAsync(roleId);
+            if (role == null)
+            {
+                return NotFound($"El rol con ID = {roleId} no existe.");
+            }
+
+            var privilegesByRole =
+                await _context.RolePrivileges
+                .Where(rp => rp.RoleId == roleId)
+                .Include(rp => rp.Privilege) //Load also the reference of each privilege
+                .ToListAsync();
+
+            if (privilegesByRole == null)
+            {
+                return NotFound();
+            }
+            return privilegesByRole;
+        }
+
         // POST: api/RolePrivileges
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
@@ -56,7 +80,7 @@ namespace L3_WMS_API.Controllers
             if (result != null)
             {
                 //we can not add duplicated privileges
-                return Conflict(result);
+                return Conflict("No se puede agregar el mismo permiso a un rol.");
             }
 
             //Ensure requested role and privilege exists
@@ -64,11 +88,15 @@ namespace L3_WMS_API.Controllers
             Privilege? requestedPrivilege = await _context.Privileges.Where(p => p.Id == rolePrivilege.PrivilegeId).FirstOrDefaultAsync();
             if (requestedRole == null)
             {
-                return NotFound($"Requested Role was not found. Role ID Missing: {rolePrivilege.RoleId}");
+                return NotFound($"El rol requerido no fue encontrado. ID: {rolePrivilege.RoleId}");
+            }
+            if (requestedRole.SystemRole)
+            {
+                return Conflict("Los roles de sistema no pueden modificarse");
             }
             if (requestedPrivilege == null)
             {
-                return NotFound($"Requested Privilege was not found. Privilege ID Missing: {rolePrivilege.PrivilegeId}");
+                return NotFound($"El privilegio requerido no fue encontrado. ID: {rolePrivilege.PrivilegeId}");
             }
 
             rolePrivilege.Role = requestedRole;

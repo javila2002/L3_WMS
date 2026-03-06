@@ -43,23 +43,7 @@ namespace L3_WMS_API.Controllers
             return accessModules;
         }
 
-        // GET: api/Privileges/ByRoleId/5
-        [HttpGet("ByRoleId/{roleId}")]
-        public async Task<ActionResult<List<RolePrivilege>>> GetPrivilegeByRoleID(int? roleId)
-        {
-            //Modify this to get only the privileges list
-            var privilegesByRole = 
-                await _context.RolePrivileges
-                .Where(rp => rp.RoleId == roleId)
-                .Include(rp => rp.Privilege) //Load also the reference of each privilege
-                .ToListAsync();
-
-            if (privilegesByRole == null)
-            {
-                return NotFound();
-            }
-            return privilegesByRole;
-        }
+        
 
         //// PUT: api/AccessModules/5
         //// To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754

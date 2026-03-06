@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using L3_WMS_API.Controllers.SharedFunctions;
+using L3_WMS_API.DBContext;
+using L3_WMS_Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using L3_WMS_API.DBContext;
-using L3_WMS_Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace L3_WMS_API.Controllers
 {
@@ -24,14 +25,14 @@ namespace L3_WMS_API.Controllers
         //GetAllRecords
         // GET: api/Roles
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Role>>> GetRole()
+        public async Task<ActionResult<IEnumerable<Role>>> GetAllRecords()
         {
             return await _context.Roles.ToListAsync();
         }
 
         // GET: api/Roles/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<Role>> GetRole(int? id)
+        public async Task<ActionResult<Role>> GetRoleById(int? id)
         {
             //TODO: Add Security
             var role = await _context.Roles.FindAsync(id);
@@ -65,10 +66,32 @@ namespace L3_WMS_API.Controllers
         public async Task<IActionResult> PutRole(int? id, Role role)
         {
             //TODO: Add security
+
+            var rolePrevState = await _context.Roles.FindAsync(id);
+            if (rolePrevState == null)
+            {
+                return NotFound();
+            }
+
+            if (rolePrevState.SystemRole)
+            {
+                return Conflict($"El Rol ID = {id} no puede ser modificado.");
+            }
+
             if (id != role.Id)
             {
-                return BadRequest();
+                return BadRequest("IDs de URL y contenido no coinciden.");
             }
+
+            //We make sure system role property cannot be modified by update
+
+            if (role.SystemRole)
+            {
+                return Conflict("Los roles no pueden ser asignados como de sistema");
+            }
+
+            //prev state does not need to be tracked after all verifications
+            _context.Entry(rolePrevState).State = EntityState.Detached;
 
             _context.Entry(role).State = EntityState.Modified;
 
@@ -89,6 +112,22 @@ namespace L3_WMS_API.Controllers
             }
 
             return NoContent();
+        }
+
+        // POST: api/Roles
+        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        [HttpPost]
+        public async Task<ActionResult<Role>> PostRole(Role role)
+        {
+            if (role.SystemRole)
+            {
+                return Conflict("No se pueden crear roles de sistema.");
+            }
+
+            _context.Roles.Add(role);
+            await _context.SaveChangesAsync();
+
+            return CreatedAtAction("GetRoleById", new { id = role.Id }, role);
         }
 
 
@@ -144,18 +183,19 @@ namespace L3_WMS_API.Controllers
             var role = await _context.Roles.FindAsync(id);
             if (role == null)
             {
-                return NotFound();
+                return NotFound($"El rol con ID = {id} no existe.");
             }
             else if (role.SystemRole)
             {
-                // System Roles can't be deleted or modified - Return forbidden status code 403
-                return StatusCode(403);
+                // System Roles can't be deleted or modified
+                return Conflict($"El rol {role.Name} es del sistema y no puede ser editado.");
             }
 
-            //Delete all Privileges First
-
-            //TestBreak
-            return NoContent();
+            var privilegesList = await RolePrivilegeFunctions.GetPrivilegesByRoleID(_context, id);
+            if (privilegesList.Count > 0)
+            {
+                return Conflict($"El Rol {role.Name} aun tiene privilegios asociados y no puede ser borrado.");
+            }
 
             _context.Roles.Remove(role);
             await _context.SaveChangesAsync();
