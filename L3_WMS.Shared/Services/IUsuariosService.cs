@@ -3,9 +3,8 @@
 
 namespace L3_WMS.Shared.Services
 {
-    public interface IUsuariosService : IServiceable
+    public interface IUsuariosService: IServiceable<Usuario>
     {
-        public Task<List<Usuario>> GetAllRecords();
         public new String? Version { get; }
     }
 }
