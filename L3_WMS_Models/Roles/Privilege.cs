@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace L3_WMS_Models
 {
-    public class Privilege
+    public class Privilege: Entity
     {
         //Id int
         //Nombre               string
@@ -18,7 +18,7 @@ namespace L3_WMS_Models
         //Borrar                  bool
 
         [Key]
-        public int? Id { get; set; } = null!;
+        public override int? Id { get; set; } = null!;
 
         [MaxLength(100)]
         public string ModuleName { get; set; } = string.Empty;

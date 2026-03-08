@@ -36,7 +36,7 @@ AllowRowClick="true"
 </div>
 
 
-
+@typeparam EntityDataType //EntityDataType es solo un tipo generico <T>, nos sirve para hacer saber que IServiceable recibirá diferentes tipos.
 @code {
 
     [Parameter]
@@ -46,7 +46,7 @@ AllowRowClick="true"
     public Entity Entity { get; set; } = null!;
 
     [Parameter]
-    public IServiceable? Service { get; set; } = null!;
+    public IServiceable<EntityDataType>? Service { get; set; } = null!;
 
     [Parameter]
     public List< KeyValuePair<String,String>> Columns { get; set; } = null!;
@@ -67,7 +67,7 @@ AllowRowClick="true"
         //    //  GridDataProviderResult<Visita> prcVistas = request.ApplyTo(rawEntity!);
         // //     visitas = prcVistas.Data!.ToList();
 
-       // StateHasChanged();
+        // StateHasChanged();
 
         return await Task.FromResult(prcEntity);
     }
@@ -80,29 +80,10 @@ AllowRowClick="true"
 
         if (Service != null)
         {
-            var tipo = Service.GetType();
-            var metodo = tipo.GetMethod("GetAllRecords");
-            if (metodo != null)
-            {
-                // Si el método es async, obtendrás un Task como resultado
-                var resultadoTask = (Task)metodo.Invoke(Service, null)!;
-                await resultadoTask!; // Espera la tarea si estás en un método async
-
-                // Si necesitas el resultado, usa reflection sobre Task
-                var resultProperty = resultadoTask.GetType().GetProperty("Result");
-                var lstResults = resultProperty?.GetValue(resultadoTask);
-                // usuarios ahora contiene la lista retornada por GetAllRecords
-
-                return (lstResults as IEnumerable<Entity>) ?? Enumerable.Empty<Entity>();
-
-            }
-            else
-            {
-                // Manejar el caso donde el método no existe
-                return null!;
-            }
-
-
+            // NOTA: La interfaz IServiceable da garantía de que el método GetAllRecords es implementado. 
+            // No existe caso en el que el método no exista
+            List<EntityDataType> lstResults = await Service.GetAllRecordsAsync();
+            return (lstResults as IEnumerable<Entity>) ?? Enumerable.Empty<Entity>();
         }
         else
         {
