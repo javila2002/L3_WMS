@@ -3,6 +3,8 @@
 @using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
 @using L3_WMS.Shared.Components;
+
+@using BlazorBootstrap;
 @inject IUsuariosService UsuariosService;
 
 
@@ -13,19 +15,22 @@
 <p>This component demonstrates showing data.</p>
 
 
-<AdvWrksTabber>
+<AdvWrksTabber @ref="tabber">
     <ContentList>
         <ADVWrksGrid NameGrid="GrdUsuarios"
-                     Entity="new Usuario()"
-                     Service="UsuariosService"
-                     Columns="@columnsDefinition">
-
+        Entity="new Usuario()"
+        Service="UsuariosService"
+        Columns="@columnsDefinition"
+        OnRowSelection = "@SelectedUsuario"
+        >
         </ADVWrksGrid>
-        
+
+
+
     </ContentList>
 
     <ContentView>
-        <AdvWrksViewer>
+        <AdvWrksViewer TItem="Usuario" Data="usuario" @ref="@viewer" DataChanged="@DataUserChanged">
 
             <div id="section" class="aw-section">
 
@@ -36,29 +41,29 @@
 
                 <div class="aw-field">
                     <p>Nombre completo:</p>
-                    <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_name"></span>
+                    <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_name">@context.NombreCompleto</span>
                 </div>
 
 
                 <div class="aw-holder-row">
-                    <div class="aw-holder-col">                       
+                    <div class="aw-holder-col">
                         <p>Correo electrónico:</p>
-                        <span id="ProdName"  class="aw-imageconfig aw-imageconfig-user_main ">Tereftalato de Polietileno</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_main ">@context.Email</span>
                     </div>
                     <div class="aw-holder-col">
                         <p>Teléfono:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_telphone">Tereftalato de Polietileno</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_telphone">@context.Telefono</span>
                     </div>
                 </div>
 
                 <div class="aw-holder-row">
                     <div class="aw-holder-col">
                         <p>Area:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_area">Tereftalato de Polietileno</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_area">   @context.Area!.Nombre</span>
                     </div>
                     <div class="aw-holder-col">
                         <p>Tipo de usuário:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_tipoUsuario">Tereftalato de Polietileno</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_tipoUsuario">@context.TipoUsuario</span>
                     </div>
                 </div>
 
@@ -66,11 +71,11 @@
                 <div class="aw-holder-row">
                     <div class="aw-holder-col">
                         <p>Numero de empleado:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_NoEmpleado">Tereftalato de Polietileno</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_NoEmpleado">@context.NumeroEmpleado</span>
                     </div>
                     <div class="aw-holder-col">
                         <p>Role:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_role">Tereftalato de Polietileno</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_role">   @context.Rol.Name</span>
                     </div>
                 </div>
 
@@ -79,11 +84,13 @@
                 <div class="aw-holder-row">
                     <div class="aw-holder-col">
                         <p>Compañia:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_company">Tereftalato de Polietileno</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_company">
+                            @context.Compania!.Nombre
+                        </span>
                     </div>
                     <div class="aw-holder-col">
                         <p>Estatus:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_status">Tereftalato de Polietileno</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_status">@context.Estado</span>
                     </div>
                 </div>
 
@@ -121,13 +128,113 @@
         </AdvWrksViewer>
     </ContentView>
 
+
     <ContentEdit>
+        <AdvWrksEditer TItem="Usuario" Data="usuario" OnSaveActionPerformed="OnSavingUser">
+
+
+            <div id="section" class="aw-section">
+
+                <div class="aw-section-view-title">
+                    <p>Usuario del Sistema</p>
+                </div>
+
+                <div class="aw-field">
+                    <p>Nombre completo:</p>
+                    <TextInput Placeholder="i.e.: Roberto Hernandez" class="aw-imageconfig aw-imageconfig-user_name" @bind-Value="@context.NombreCompleto"></TextInput>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Correo electrónico:</p>
+                        <TextInput Placeholder="jose.lopez@logistica3.com" class="aw-imageconfig aw-imageconfig-user_main " @bind-Value="@context.Email"></TextInput>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Teléfono:</p>
+                        <TextInput Placeholder="+52 8192256478" class="aw-imageconfig aw-imageconfig-user_telphone" @bind-Value="@context.Telefono"></TextInput>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Area:</p>
+                        <select class=" form-control aw-imageconfig aw-imageconfig-user_area" Placeholder="i.e.: Operaciones">
+                            <option value="1">JOsue Avila</option>
+                            @* @foreach (var country in CountryList)
+                            {
+                                <option value="@country.Code"> @country.Name </option>
+                            } *@
+                            //}
+                        </select>
+
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Tipo de usuário:</p>
+                        <select class=" form-control aw-imageconfig aw-imageconfig-user_tipoUsuario">
+                            <option value="1">JOsue Avila</option>
+                            @* @foreach (var country in CountryList)
+                            {
+                                <option value="@country.Code"> @country.Name </option>
+                            } *@
+                            //}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>No de Empleado:</p>
+                        <TextInput Placeholder="25" class="aw-imageconfig aw-imageconfig-user_main " @bind-Value="@context.NumeroEmpleado"></TextInput>
+
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Role:</p>
+                        <select class=" form-control aw-imageconfig aw-imageconfig-user_role">
+                            <option value="1">Administrador</option>
+                            @* @foreach (var country in CountryList)
+                            {
+                                <option value="@country.Code"> @country.Name </option>
+                            } *@
+                            //}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+
+                    <div class="aw-holder-col">
+                        <p>Compañia:</p>
+                        <select class=" form-control aw-imageconfig aw-imageconfig-user_company">
+                            <option value="1">Logistica 3</option>
+                            @* @foreach (var country in CountryList)
+                            {
+                                <option value="@country.Code"> @country.Name </option>
+                            } *@
+                            //}
+                        </select>
+                    </div>
+
+                    <div class="aw-holder-col">
+                        <p>Estatus:</p>
+                        @* <TextInput Disabled="true" class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Estado"></TextInput>
+ *@
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+
+        </AdvWrksEditer>
 
     </ContentEdit>
 
+
 </AdvWrksTabber>
 
-
+<p @onclick="newUser">New</p>
 
 
 
@@ -135,12 +242,15 @@
 
 
 @code {
-    private WeatherForecast[]? forecasts;
+
     private List<Usuario>? usuarios;
-    private  L3_WMS_Models.Usuario usuario =null!;
-   
+    private  L3_WMS_Models.Usuario usuario =new();
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksViewer<Usuario> viewer = default!;
 
 
+
+    private Boolean isEditing = false;
 
     private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
 	{
@@ -150,19 +260,55 @@
 		new KeyValuePair<String,String>("Tipo de Usuario","TipoUsuario"),
         new KeyValuePair<String,String>("Estado","Estado"),
         new KeyValuePair<String,String>("Compañia","Compañia")
+
 	};
 
 
 
-    private class WeatherForecast
+    private async Task SelectedUsuario(GridRowEventArgs<Entity> args)
     {
-        public DateOnly Date { get; set; }
-        public int TemperatureC { get; set; }
-        public string? Summary { get; set; }
-        public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+        await viewer.SetData((Usuario)args.Item);
+
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
+        await tabber.SelectTab(tabberArgs);
+
+
     }
 
 
+
+    protected void DataUserChanged(Usuario LoadedUsuario)
+    {	   
+        usuario = LoadedUsuario;
+    }
+
+    protected async Task newUser()
+    {
+        usuario = new Usuario();
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = usuario, tabType = AdvWrksTabber.TabType.edit };
+        await tabber.SelectTab(tabberArgs);
+    }
+
+
+    protected void OnSavingUser(EventArgs arg)
+    {
+        int a = 1;
+
+
+	}
+
+
+
+    /*Type EnumType, Object obj*/
+    protected void ParseEnumString()
+    {
+
+        int a = 1;
+    }
+
+
+
+    }
 
 }
 

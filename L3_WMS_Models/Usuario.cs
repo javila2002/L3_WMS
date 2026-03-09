@@ -9,7 +9,7 @@
         public string Telefono { get; set; } = string.Empty;
 
         // Subcatálogo: Área
-        public Area? Area { get; set; } = null!;
+        public Area? Area { get; set; } = new()!;
 
         // Enum: Tipo de Usuario
         public TipoUsuario TipoUsuario { get; set; } = TipoUsuario.Interno;
@@ -17,10 +17,10 @@
         public string NumeroEmpleado { get; set; } = string.Empty;
 
         // Subcatálogo: Rol
-        public Role Rol { get; set; } = null!;
+        public Role Rol { get; set; } = new()!;
 
         // Subcatálogo: Compañía
-        public Compania? Compania { get; set; } = null!;
+        public Compania? Compania { get; set; } = new()!;
 
         // Enum: Estado
         public EstadoUsuario Estado { get; set; } = EstadoUsuario.Activo;

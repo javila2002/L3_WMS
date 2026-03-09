@@ -2,7 +2,7 @@
 {
     public class Area
     {
-        public int Id { get; set; }
+        public int? Id { get; set; } = null!;
         public string Nombre { get; set; } = string.Empty;
     }
 
