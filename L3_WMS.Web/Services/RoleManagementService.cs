@@ -22,6 +22,11 @@ namespace L3_WMS.Web.Services
             await Task.Delay(1);
             return myList;
         }
+
+        public Task<Role?> SaveRecordAsync(Role ITem)
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public class Test

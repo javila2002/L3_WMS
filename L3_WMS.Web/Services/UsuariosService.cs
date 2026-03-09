@@ -34,7 +34,7 @@ namespace L3_WMS.Web.Services
         }
 
 
-        public async Task<Usuario?> SaveRecord(Usuario usuario)
+        public async Task<Usuario?> SaveRecordAsync(Usuario usuario)
         {
             Uri fullUri = new Uri(_http.BaseAddress!, $"api/Usuarios");
             var response = await _http.PostAsJsonAsync(fullUri, usuario);
