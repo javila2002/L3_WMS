@@ -24,6 +24,7 @@ builder.Services.AddBlazorBootstrap();
 // Add device-specific services used by the L3_WMS.Shared project
 builder.Services.AddSingleton<IFormFactor, FormFactor>();
 builder.Services.AddSingleton<IUsuariosService, UsuariosService>();
+builder.Services.AddSingleton<IRoleManagementService, RoleManagementService>();
 
 var app = builder.Build();
 

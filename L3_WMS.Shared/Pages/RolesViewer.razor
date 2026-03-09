@@ -1,0 +1,141 @@
+﻿@page "/RolesViewer"
+@layout Layout.MainLayout
+
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+
+@inject IRoleManagementService RoleManagementService;
+
+<PageTitle>Roles</PageTitle>
+
+<h3>RolesViewer</h3>
+
+<AdvWrksTabber>
+    <ContentList>
+        <ADVWrksGrid NameGrid="GrdRoles"
+                     Entity="new Role()"
+                     Service="RoleManagementService"
+                     Columns="@columnsDefinition">
+
+        </ADVWrksGrid>
+
+    </ContentList>
+
+    <ContentView>
+        @* <AdvWrksViewer TItem="Usuario" Data="usuario" @ref="@viewer" DataChanged="@DataUserChanged">
+
+            <div id="section" class="aw-section">
+
+                <div class="aw-section-view-title">
+                    <p>Usuario del Sistema</p>
+                </div>
+
+
+                <div class="aw-field">
+                    <p>Nombre completo:</p>
+                    <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_name"></span>
+                </div>
+
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Correo electrónico:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_main ">Tereftalato de Polietileno</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Teléfono:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_telphone">Tereftalato de Polietileno</span>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Area:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_area">Tereftalato de Polietileno</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Tipo de usuário:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_tipoUsuario">Tereftalato de Polietileno</span>
+                    </div>
+                </div>
+
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Numero de empleado:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_NoEmpleado">Tereftalato de Polietileno</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Role:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_role">Tereftalato de Polietileno</span>
+                    </div>
+                </div>
+
+
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Compañia:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_company">Tereftalato de Polietileno</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Estatus:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_status">Tereftalato de Polietileno</span>
+                    </div>
+                </div>
+
+
+
+            </div>
+
+            <div id="section" class="aw-section">
+
+                <div class="aw-section-view-title ">
+                    <p>Opciones</p>
+                </div>
+
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Estatus:</p>
+                        <span id="ProdName">Activo</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Resetear:</p>
+                        <span id="ProdName">Tereftalato de Polietileno</span>
+                    </div>
+                </div>
+
+
+                <div class="aw-field">
+                    <p>Resetear:</p>
+                    <span id="ProdName">Tereftalato de Polietileno</span>
+                </div>
+
+
+            </div>
+
+        </AdvWrksViewer> *@
+    </ContentView>
+
+    <ContentEdit>
+
+    </ContentEdit>
+
+</AdvWrksTabber>
+
+@code {
+    private List<Role>? rolesList;
+    private L3_WMS_Models.Role role = null!;
+
+
+
+    
+    private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
+    {
+        new KeyValuePair<String,String>("Id","Id"),
+        new KeyValuePair<String,String>("Nombre","Name"),
+        new KeyValuePair<String,String>("Tipo","SystemRole"),
+    };
+}
