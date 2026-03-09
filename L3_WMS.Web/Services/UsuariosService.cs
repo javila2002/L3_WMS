@@ -17,7 +17,7 @@ namespace L3_WMS.Web.Services
 
         }
 
-        public async Task<List<Usuario>> GetAllRecords()
+        public async Task<List<Usuario>> GetAllRecordsAsync()
         {
 
             Uri fullUri = new Uri(_http.BaseAddress!, $"api/Usuarios");
