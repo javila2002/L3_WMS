@@ -6,6 +6,9 @@
 
 @using BlazorBootstrap;
 @inject IUsuariosService UsuariosService;
+@inject ICompaniaService CompaniaService;
+@inject IAreasService AreasService;
+@inject IRoleManagementService RoleManagementService;
 
 
 <PageTitle>Weather</PageTitle>
@@ -15,7 +18,7 @@
 <p>This component demonstrates showing data.</p>
 
 
-<AdvWrksTabber @ref="tabber">
+<AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected" >
     <ContentList>
         <ADVWrksGrid NameGrid="GrdUsuarios"
         Entity="new Usuario()"
@@ -130,8 +133,7 @@
 
 
     <ContentEdit>
-        <AdvWrksEditer TItem="Usuario" Data="usuario" OnSaveActionPerformed="OnSavingUser">
-
+        <AdvWrksEditer @ref="editer" TItem="Usuario" Data="usuario"  Service="UsuariosService">
 
             <div id="section" class="aw-section">
 
@@ -141,42 +143,43 @@
 
                 <div class="aw-field">
                     <p>Nombre completo:</p>
-                    <TextInput Placeholder="i.e.: Roberto Hernandez" class="aw-imageconfig aw-imageconfig-user_name" @bind-Value="@context.NombreCompleto"></TextInput>
+                    <TextInput Placeholder="i.e.: Roberto Hernandez"  class="aw-imageconfig aw-imageconfig-user_name" @bind-Value="@context.NombreCompleto"></TextInput>
                 </div>
 
                 <div class="aw-holder-row">
                     <div class="aw-holder-col">
                         <p>Correo electrónico:</p>
-                        <TextInput Placeholder="jose.lopez@logistica3.com" class="aw-imageconfig aw-imageconfig-user_main " @bind-Value="@context.Email"></TextInput>
+                        <TextInput Placeholder="jose.lopez@logistica3.com" Role="TextRole.Email" class="aw-imageconfig aw-imageconfig-user_main " @bind-Value="@context.Email"></TextInput>
                     </div>
                     <div class="aw-holder-col">
                         <p>Teléfono:</p>
-                        <TextInput Placeholder="+52 8192256478" class="aw-imageconfig aw-imageconfig-user_telphone" @bind-Value="@context.Telefono"></TextInput>
+                        <TextInput Placeholder="+52 8192256478" Role="TextRole.Telephone" class="aw-imageconfig aw-imageconfig-user_telphone" @bind-Value="@context.Telefono"></TextInput>
                     </div>
                 </div>
 
                 <div class="aw-holder-row">
                     <div class="aw-holder-col">
                         <p>Area:</p>
-                        <select class=" form-control aw-imageconfig aw-imageconfig-user_area" Placeholder="i.e.: Operaciones">
-                            <option value="1">JOsue Avila</option>
-                            @* @foreach (var country in CountryList)
+                        
+                        <select class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="@context.AreaId" Placeholder="i.e.: Operaciones">                            
+                            <option value="0">-- Selecciona Area --</option>
+                            @if (areas != null)
                             {
-                                <option value="@country.Code"> @country.Name </option>
-                            } *@
-                            //}
+                                @foreach (var area in areas)
+                                {
+                                    <option value="@area.Id">@area.Nombre</option>
+                                }
+                            }
                         </select>
 
                     </div>
                     <div class="aw-holder-col">
                         <p>Tipo de usuário:</p>
-                        <select class=" form-control aw-imageconfig aw-imageconfig-user_tipoUsuario">
-                            <option value="1">JOsue Avila</option>
-                            @* @foreach (var country in CountryList)
+                        <select class=" form-control aw-imageconfig aw-imageconfig-user_tipoUsuario" @bind="@context.TipoUsuario">
+                            @foreach (var tuser in Enum.GetValues(typeof(TipoUsuario)))
                             {
-                                <option value="@country.Code"> @country.Name </option>
-                            } *@
-                            //}
+                                <option value="@tuser">@tuser</option>
+                            }
                         </select>
                     </div>
                 </div>
@@ -189,43 +192,53 @@
                     </div>
                     <div class="aw-holder-col">
                         <p>Role:</p>
-                        <select class=" form-control aw-imageconfig aw-imageconfig-user_role">
-                            <option value="1">Administrador</option>
-                            @* @foreach (var country in CountryList)
+                        
+                        <select class=" form-control aw-imageconfig aw-imageconfig-user_role" @bind="@context.RolId">
+                        <option value="0">-- Selecciona Role --</option>
+                            @if (roles != null)
                             {
-                                <option value="@country.Code"> @country.Name </option>
-                            } *@
-                            //}
+                                @foreach (var role in roles)
+                                {
+                                    <option value="@role.Id">@role.Name</option>
+                                }
+                            }
                         </select>
                     </div>
                 </div>
 
                 <div class="aw-holder-row">
 
-                    <div class="aw-holder-col">
+                <div class="aw-holder-col">
                         <p>Compañia:</p>
-                        <select class=" form-control aw-imageconfig aw-imageconfig-user_company">
-                            <option value="1">Logistica 3</option>
-                            @* @foreach (var country in CountryList)
+        
+                        <select class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="context.CompaniaId" Placeholder="i.e.: Operaciones">
+                        <option value="0">-- Selecciona la Compañia --</option>
+                            @if (companias != null)
                             {
-                                <option value="@country.Code"> @country.Name </option>
-                            } *@
-                            //}
+                                @foreach (var compania in companias)
+                                {
+                                    <option value="@compania.Id">@compania.Nombre</option>
+                                }
+                            }
                         </select>
                     </div>
 
                     <div class="aw-holder-col">
                         <p>Estatus:</p>
-                        @* <TextInput Disabled="true" class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Estado"></TextInput>
- *@
+
+                        <select disabled="true" class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="context.Estado" >                            
+                            @foreach (var testado in Enum.GetValues(typeof(EstadoUsuario)))
+                            {
+                                <option value="@testado">@testado</option>
+                            }
+                        </select>
+                    
                     </div>
 
                 </div>
 
 
             </div>
-
-
 
         </AdvWrksEditer>
 
@@ -236,6 +249,7 @@
 
 <p @onclick="newUser">New</p>
 
+<p @onclick="DoSave">save</p>
 
 
 
@@ -247,10 +261,24 @@
     private  L3_WMS_Models.Usuario usuario =new();
     private AdvWrksTabber tabber = default!;
     private AdvWrksViewer<Usuario> viewer = default!;
-
-
+    private AdvWrksEditer<Usuario> editer = default!;
 
     private Boolean isEditing = false;
+
+
+    private List<Area>? areas;
+
+    private List<Compania>? companias;
+
+    private List<Role>? roles;
+
+
+
+
+
+
+
+
 
     private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
 	{
@@ -268,14 +296,9 @@
     private async Task SelectedUsuario(GridRowEventArgs<Entity> args)
     {
         await viewer.SetData((Usuario)args.Item);
-
         AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
         await tabber.SelectTab(tabberArgs);
-
-
     }
-
-
 
     protected void DataUserChanged(Usuario LoadedUsuario)
     {	   
@@ -284,29 +307,27 @@
 
     protected async Task newUser()
     {
+        isEditing = false;
         usuario = new Usuario();
         AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = usuario, tabType = AdvWrksTabber.TabType.edit };
         await tabber.SelectTab(tabberArgs);
     }
 
 
-    protected void OnSavingUser(EventArgs arg)
+
+
+
+    public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
     {
-        int a = 1;
-
-
-	}
-
-
-
-    /*Type EnumType, Object obj*/
-    protected void ParseEnumString()
-    {
-
-        int a = 1;
-    }
-
-
+        if (args.tabType == AdvWrksTabber.TabType.edit)
+        {
+            if (!isEditing)            
+            {
+                await fillAreas();
+                await fillCompanias();
+                await fillRoles();
+            }        
+        }
 
     }
 
@@ -314,7 +335,28 @@
 
 @code{
 
-   
+    private async Task fillAreas()
+    {
+        areas = await AreasService.GetAllRecordsAsync();
+    }
 
+    private async Task fillCompanias()
+    {
+        companias = await CompaniaService.GetAllRecordsAsync();
+    }
+
+    private async Task fillRoles()
+    {
+        roles = await RoleManagementService.GetAllRecordsAsync();
+
+    }
+
+
+    private async Task DoSave()
+    {
+        await editer.DoSave();
+
+    }
+    
 
 }

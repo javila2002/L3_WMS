@@ -1,14 +1,31 @@
-﻿namespace L3_WMS_Models
+﻿using L3_WMS_Models.Helper;
+using System.ComponentModel.DataAnnotations;
+
+namespace L3_WMS_Models
 {
 
     public class Usuario : Entity
     {
         public override int? Id { get; set; } = null!;
+        [Required(ErrorMessage = "Nombre del contacto requerido")]
         public string NombreCompleto { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Correo electrónico requerido")]
+        [DMSEmailAddress]
         public string Email { get; set; } = string.Empty;
+
+        [Required]
+        [RegularExpression(
+        @"^(\+52\d{10}|\+1\d{10}|\+\d{2,3}\d{6,12})$",
+        ErrorMessage = "El teléfono debe ser válido para México (+52), USA (+1) o Europa (+XX)."
+        )]
         public string Telefono { get; set; } = string.Empty;
 
         // Subcatálogo: Área
+
+        [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "Area a la que pertenece el usuario requerido")]
+        public int? AreaId { get; set; } = null!;
         public Area? Area { get; set; } = new()!;
 
         // Enum: Tipo de Usuario
@@ -17,13 +34,20 @@
         public string NumeroEmpleado { get; set; } = string.Empty;
 
         // Subcatálogo: Rol
+        [Range(1, int.MaxValue, ErrorMessage = "Rol de privilegios requerido")]
+        public int RolId { get; set; }
         public Role Rol { get; set; } = new()!;
 
         // Subcatálogo: Compañía
+        [Range(1, int.MaxValue, ErrorMessage = "Compañia a la que pertenece requerido")]
+        public int? CompaniaId { get; set; } = null!;
         public Compania? Compania { get; set; } = new()!;
 
         // Enum: Estado
         public EstadoUsuario Estado { get; set; } = EstadoUsuario.Activo;
+
+        public DateTime Creado { get; set; }
+
     }
 
     public enum TipoUsuario

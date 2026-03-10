@@ -27,3 +27,8 @@ function ShowTab(tabName) {
 
     tab.show()
 }
+
+
+function clickElement(element) {
+    element.click();
+}

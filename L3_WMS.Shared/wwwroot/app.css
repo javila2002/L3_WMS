@@ -260,8 +260,7 @@ table[id^="AdvWksGrid"] {
     .aw-section .aw-field input,
     .aw-section .aw-holder-row .aw-holder-col span,
     .aw-section .aw-holder-row .aw-holder-col input,
-    .aw-section .aw-holder-row .aw-holder-col select
-     {
+    .aw-section .aw-holder-row .aw-holder-col select {
         line-height: 32px;
         height: 30px;
         background-color: #FBFBFB;
@@ -269,14 +268,16 @@ table[id^="AdvWksGrid"] {
         border-radius: 8px 8px;
         text-indent: 33px;
         font-size: .92rem !important;
-        font-weight:700 !important;
+        font-weight: 620 !important;
         color: #4583B9;
         letter-spacing: .02rem;
+        font-variation-settings: "opsz" 40,"wght" 620;
+        opacity: .8;
     }
 
 
 .aw-section input::placeholder {
-    opacity: .95;
+    opacity: .5;
     color: #F1F2F4;
 }
 

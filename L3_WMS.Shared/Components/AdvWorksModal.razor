@@ -1,0 +1,86 @@
+﻿ @using BlazorBootstrap;
+<div class="modal fade continer @(MostrarSpinner ? " show d-flex" : "" )" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+
+    <div class="align-self-center modal-dialog fade @(MostrarPogress ? "show d-block" : "d-none")">
+
+
+        <div class="modal-content text-center p-4 dms-dialog">
+            <div class="flex-column">
+                <img src="_content/DMSVisitorMgmt.Shared/img/spinner3-bluey.gif" />
+            </div>
+            <p class="dms_ptitle_prdialog">Generando Registro ...</p>
+            <p class="dms_pmessage_prdialog">Estamos guardando el registro </p>
+        </div>
+    </div>
+
+
+    <div class="align-self-center modal-dialog fade @(MostrarCompletedOk ? "show d-block" : "d-none")">
+
+        <div class="modal-content text-center p-4 dms-dialog">
+            <div class="flex-column">
+                <img src="_content/DMSVisitorMgmt.Shared/img/task_completed.png" />
+            </div>
+            <p class="dms_ptitle_prdialog">Registro Completado</p>
+            <p class="dms_pmessage_prdialog">Se realizo el registro exitosamente</p>
+            <div class="flex-column">
+                <Button class="btn-success w-1 btn-primary" @onclick="@Spinner_CloseAll"> Ok </Button>
+            </div>
+        </div>
+    </div>
+
+    <div class="align-self-center modal-dialog fade @(MostrarCompletedFail ? "show d-block" : "d-none")">
+
+        <div class="modal-content text-center p-4 dms-dialog">
+            <div class="flex-column">
+                <img src="_content/DMSVisitorMgmt.Shared/img/exclamation_confirmation.png" />
+            </div>
+            <p class="dms_ptitle_prdialog">Error en la generacion!</p>
+            <p class="dms_pmessage_prdialog">No fue posible generar el registro de Visita ; por favor contacte el adminitrador del sistema</p>
+            <div class="flex-column">
+                <Button class="btn-success w-1 btn-primary" @onclick="@Spinner_CloseAll"> Ok </Button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@code {
+
+    public bool MostrarSpinner { get; set; } = false;
+    public bool MostrarPogress { get; set; } = false;
+    public bool MostrarCompletedOk { get; set; } = false;
+    public bool MostrarCompletedFail { get; set; } = false;
+
+
+
+
+    [Parameter]
+    public EventCallback OnModalStatusChanged { get; set; }
+
+
+    protected void Spinner_CloseAll()
+    {
+        MostrarPogress = false;
+        MostrarCompletedFail = false;
+        MostrarCompletedOk = false;
+        MostrarSpinner = false;
+
+
+    }
+
+    public void setSpinner(List<bool> values)
+    {
+
+        MostrarSpinner = values[0];
+        MostrarPogress = values[1];
+        MostrarCompletedOk = values[2];
+        MostrarCompletedFail = values[3];
+
+        StateHasChanged();
+
+      
+        OnModalStatusChanged!.InvokeAsync(null);
+      
+    }
+
+}
