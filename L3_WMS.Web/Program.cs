@@ -1,3 +1,4 @@
+using L3_WMS.Shared.Code;
 using L3_WMS.Shared.Services;
 using L3_WMS.Web.Components;
 using L3_WMS.Web.Services;

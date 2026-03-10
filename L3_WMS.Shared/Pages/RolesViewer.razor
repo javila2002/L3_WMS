@@ -4,41 +4,45 @@
 @using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
 @using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Code;
+@using BlazorBootstrap;
 
 @inject IRoleManagementService RoleManagementService;
 
 <PageTitle>Roles</PageTitle>
+@* <EditionMenu MenuActions="@menuActions"></EditionMenu> *@
 
-<h3>RolesViewer</h3>
+<h3>Roles</h3>
 
-<AdvWrksTabber>
+<AdvWrksTabber @ref="tabber">
     <ContentList>
         <ADVWrksGrid NameGrid="GrdRoles"
                      Entity="new Role()"
                      Service="RoleManagementService"
-                     Columns="@columnsDefinition">
+                     Columns="@columnsDefinition"
+                     OnRowSelection="@GetPrivilegesForRole">
 
         </ADVWrksGrid>
 
     </ContentList>
 
     <ContentView>
-        @* <AdvWrksViewer TItem="Usuario" Data="usuario" @ref="@viewer" DataChanged="@DataUserChanged">
+        <AdvWrksViewer TItem="Role" Data="role" @ref="@viewer" DataChanged="@OnViewDataChange">
 
-            <div id="section" class="aw-section">
+           <div id="section" class="aw-section">
 
                 <div class="aw-section-view-title">
-                    <p>Usuario del Sistema</p>
+                    <p>Privilegios del Rol</p>
                 </div>
 
 
                 <div class="aw-field">
-                    <p>Nombre completo:</p>
-                    <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_name"></span>
+                    <p>Nombre del Rol</p>
+                    <span id="RoleName" class="aw-imageconfig aw-imageconfig-user_name">@context.Name</span>
                 </div>
 
 
-                <div class="aw-holder-row">
+               @*  <div class="aw-holder-row">
                     <div class="aw-holder-col">
                         <p>Correo electrónico:</p>
                         <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_main ">Tereftalato de Polietileno</span>
@@ -111,12 +115,12 @@
                 <div class="aw-field">
                     <p>Resetear:</p>
                     <span id="ProdName">Tereftalato de Polietileno</span>
-                </div>
+                </div>*@
 
 
             </div>
 
-        </AdvWrksViewer> *@
+        </AdvWrksViewer> 
     </ContentView>
 
     <ContentEdit>
@@ -127,15 +131,41 @@
 
 @code {
     private List<Role>? rolesList;
-    private L3_WMS_Models.Role role = null!;
+    private L3_WMS_Models.Role? role = new();
 
+    // private BaseMenuActions menuActions = new();
 
+    private AdvWrksViewer<Role>? viewer = default;
+    private AdvWrksTabber? tabber = default;
 
-    
     private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
     {
         new KeyValuePair<String,String>("Id","Id"),
         new KeyValuePair<String,String>("Nombre","Name"),
         new KeyValuePair<String,String>("Tipo","SystemRole"),
     };
-}
+
+    // protected override async Task OnInitializedAsync()
+    // {
+    //     menuActions.SetInitialState();
+    //     menuActions.OnStateChange += StateHasChanged;
+    // }
+
+    // public void Dispose()
+    // {
+    //     menuActions.OnStateChange -= StateHasChanged;
+    // }
+
+    protected async Task OnViewDataChange(Role receivedRole)
+    {
+        role = receivedRole;
+    }
+
+    protected async Task GetPrivilegesForRole(GridRowEventArgs<Entity> args)
+    {
+        await viewer.SetData((Role)args.Item);
+
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
+        await tabber.SelectTab(tabberArgs);
+    }
+ }

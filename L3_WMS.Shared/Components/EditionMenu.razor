@@ -1,0 +1,16 @@
+﻿@using L3_WMS.Shared.Code.Interfaces
+@using BlazorBootstrap;
+
+<div>
+    <Button Color="ButtonColor.Primary" onclick="@MenuActions.CreateAsync" Disabled=@MenuActions.GetState().CreateDisabled> Nuevo </Button>
+    <Button Color="ButtonColor.Primary" onclick="@MenuActions.EditAsync" Disabled=@MenuActions.GetState().EditDisabled> Editar </Button>
+    <Button Color="ButtonColor.Primary" onclick="@MenuActions.DeleteAsync" Disabled=@MenuActions.GetState().DeleteDisabled> Borrar </Button>
+    <Button Color="ButtonColor.Primary" onclick="@MenuActions.ApplyChangesAsync" Disabled=@MenuActions.GetState().UpdateDisabled> Actualizar </Button>
+    <Button Color="ButtonColor.Danger" onclick="@MenuActions.CancelAsync" Disabled=@MenuActions.GetState().CancelDisabled> Cancelar </Button>
+</div>
+
+@code {
+    
+    [Parameter]
+    public IMenuActions MenuActions { get; set; }
+}
