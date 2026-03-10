@@ -63,25 +63,33 @@ namespace L3_WMS_API.DBContext
             //    .WithOne(am => am.Role)
             //    .HasForeignKey(am => am.RoleId);
 
-            modelBuilder.Entity<RolePrivilege>()
-                .HasOne(rp => rp.Role)
-                .WithMany(r => r.RolePrivileges)
-                .HasForeignKey(rp => rp.RoleId);
 
-            modelBuilder.Entity<RolePrivilege>()
-                .HasOne(rp => rp.Privilege)
-                .WithMany(p => p.RolePrivileges)
-                .HasForeignKey(rp => rp.PrivilegeId);
+
+            // Muchos a Muchos entre roles y privilegios V1
+            //modelBuilder.Entity<RolePrivilege>()
+            //    .HasOne(rp => rp.Role)
+            //    .WithMany(r => r.RolePrivileges)
+            //    .HasForeignKey(rp => rp.RoleId);
+
+            //modelBuilder.Entity<RolePrivilege>()
+            //    .HasOne(rp => rp.Privilege)
+            //    .WithMany(p => p.RolePrivileges)
+            //    .HasForeignKey(rp => rp.PrivilegeId);
+
+            //modelBuilder.Entity<Role>()
+            //    .HasMany(r => r.RolePrivileges)
+            //    .WithOne(r => r.Role)
+            //    .HasForeignKey(r => r.RoleId)
+            //    .IsRequired();
 
             modelBuilder.Entity<Role>()
-                .HasMany(r => r.RolePrivileges)
-                .WithOne(r => r.Role)
-                .HasForeignKey(r => r.RoleId)
-                .IsRequired();
+                .HasMany(r => r.Privileges)
+                .WithMany(p => p.Roles);
+
 
             modelBuilder.Entity<Usuario>()
-        .Property(e => e.Creado)
-        .HasDefaultValueSql("GETDATE()");
+            .Property(e => e.Creado)
+            .HasDefaultValueSql("GETDATE()");
         }
         public DbSet<L3_WMS_Models.Compania> Compania { get; set; } = default!;
     }

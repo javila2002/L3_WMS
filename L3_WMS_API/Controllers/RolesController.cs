@@ -28,8 +28,7 @@ namespace L3_WMS_API.Controllers
         public async Task<ActionResult<IEnumerable<Role>>> GetAllRecordsAsync()
         {
             return await _context.Roles
-                .Include(r => r.RolePrivileges)
-                .ThenInclude(rp => rp.Privilege)
+                .Include(r => r.Privileges)
                 .ToListAsync();
         }
 
@@ -105,6 +104,52 @@ namespace L3_WMS_API.Controllers
             catch (DbUpdateConcurrencyException)
             {
                 if (!RoleExists(id))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+
+            return NoContent();
+        }
+
+        // PUT: api/Roles/AddPrivilegeToRoleId/5
+        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        [HttpPut("{roleId}/AddPrivilegeToRoleId/{privilegeId}")]
+        public async Task<IActionResult> AddPrivilegeToRole(int? roleId, int privilegeId)
+        {
+            //TODO: Add security
+
+            var role = await _context.Roles.FindAsync(roleId);
+            if (role == null)
+            {
+                return NotFound("Role was not found");
+            }
+
+            if (role.SystemRole)
+            {
+                return Conflict($"El Rol ID = {roleId} no puede ser modificado.");
+            }
+
+            var privilege = await _context.Privileges.FindAsync(privilegeId);
+            if (privilege == null)
+            {
+                return NotFound("Privilege was not found");
+            }
+            //TODO: Revisar que el rol no exista ya
+            role.Privileges.Add(privilege);
+            _context.Entry(role).State = EntityState.Modified;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!RoleExists(roleId))
                 {
                     return NotFound();
                 }

@@ -23,6 +23,6 @@ namespace L3_WMS_Models
         public bool SystemRole { get; set; } = false;
 
         // Mavigation Property
-        public virtual ICollection<RolePrivilege> RolePrivileges { get; } =  [];
+        public List<Privilege> Privileges { get; } =  [];
     }
 }

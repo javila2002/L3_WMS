@@ -32,6 +32,6 @@ namespace L3_WMS_Models
         //public Role Role { get; set; } = null!;
 
         // Mavigation Property
-        public ICollection<RolePrivilege> RolePrivileges = [];
+        public List<Role> Roles = [];
     }
 }
