@@ -25,7 +25,7 @@ namespace L3_WMS_API.Controllers
         //GetAllRecords
         // GET: api/Roles
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Role>>> GetAllRecords()
+        public async Task<ActionResult<IEnumerable<Role>>> GetAllRecordsAsync()
         {
             return await _context.Roles.ToListAsync();
         }

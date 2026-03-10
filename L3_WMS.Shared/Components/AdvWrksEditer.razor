@@ -4,12 +4,17 @@
 @using System;
 @using System.Reflection;
 @using BlazorBootstrap;
+@using L3_WMS.Shared.Services
+
+@inject IJSRuntime JSRuntime
 
 <Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight"  />
-
+<AdvWorksModal @ref="AdvWorksModal" OnModalStatusChanged="ModelChanged" />
 <div id="adv_frame_edit" class="container-fluid w-100 d-flex flex-column">
-    <EditForm Model="@Data" @ref="AdvWrksForm" OnValidSubmit="HandlerOnValidVisitSubmit" OnInvalidSubmit="HandlerOnInValidVisitSubmit">
-		@ChildContent!(Data!)		
+    <EditForm Model="@Data" @ref="AdvWrksForm"  OnValidSubmit="HandlerOnValidSubmit" OnInvalidSubmit="HandlerOnInValidVisitSubmit">
+        <DataAnnotationsValidator />
+        @ChildContent!(Data!)
+        <button @ref="EBSubmitter" id="Submiter" type="submit" style="display:none"></button>
 	</EditForm>
 </div>
 
@@ -25,13 +30,20 @@
     [Parameter]
     public EventCallback<TItem> DataChanged { get; set; }
 
+    [Parameter]
+    public IServiceable<TItem>? Service { get; set; } = null!;
+
+    // [Parameter]
+    // public EventCallback<OnSavigDataArgs>? OnSaveActionPerformed { get; set; } = default!;
+
+
     EditForm AdvWrksForm = default!;
 
     List<ToastMessage> messages = new List<ToastMessage>();
 
-    [Parameter]
-    public EventCallback<OnSavigDataArgs> OnSaveActionPerformed { get; set; } = default!;
+    ElementReference EBSubmitter = default!;
 
+    AdvWorksModal AdvWorksModal = default!;
 
 
     public void HandlerOnInValidVisitSubmit()
@@ -57,43 +69,41 @@
 
     public async Task DoSave()
     {
-        await OnSaveActionPerformed.InvokeAsync(new OnSavigDataArgs(Data!));
+        await JSRuntime.InvokeVoidAsync("clickElement", EBSubmitter);
+
     }
 
-    public async Task HandlerOnValidVisitSubmit()
+    public async Task HandlerOnValidSubmit()
     {
         try
         {
-          //  MostrarSpinner = true;
-          //  MostrarPogress = true;
+            AdvWorksModal.setSpinner(new List<bool> { true, true, false, false });
 
-        //     Visita VistaToProcess = (Visita)Model;
-        //     VistaToProcess.TelefonoContacto = string.Concat(VistaToProcess.TelefonoContacto!.ToString().Where(char.IsDigit));
-        //     var result = await VisitaService.CreateVisita((Visita)VistaToProcess);
 
-        //     if (result == null)
-        //     {
-        //         throw new Exception("Error al crear la visita");
-        //     }
-        //     else
-        //     {
+            // await OnSaveActionPerformed.InvokeAsync(new OnSavigDataArgs(Data!));
 
-        //         GridDataProviderRequest<Visita> request = new GridDataProviderRequest<Visita>();
-        //         this.GridVisita!.RefreshGrid();
-        //         await this.GridVisita!.GridVisitas!.DataProvider.Invoke(request);
-        //         MostrarPogress = false;
-        //         MostrarCompletedOk = true;
-        //         MostrarSpinner = true;
-        //         MostrarCompletedFail = false;
-        //     }
-         }
-         catch (Exception ex)
-         {
-        //     /*SHOW IISSUE WINDOW*/
-        //     MostrarPogress = false;
-        //     MostrarCompletedFail = true;
-        //     MostrarCompletedOk = false;
-        //     MostrarSpinner = true;
+            TItem? savedItem = await Service!.SaveRecordAsync(Data!);		
+
+
+            if (savedItem == null)
+            {
+                throw new Exception("Error al crear el registro!!");
+            }
+            else
+            {
+                AdvWorksModal.MostrarPogress = false;
+                AdvWorksModal.MostrarCompletedOk = true;
+                AdvWorksModal.MostrarSpinner = true;
+                AdvWorksModal.MostrarCompletedFail = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            /*SHOW IISSUE WINDOW*/
+            AdvWorksModal.MostrarPogress = false;
+            AdvWorksModal.MostrarCompletedFail = true;
+            AdvWorksModal.MostrarCompletedOk = false;
+            AdvWorksModal.MostrarSpinner = true;
 
 
         }
@@ -102,16 +112,22 @@
     }
 
 
-	public class OnSavigDataArgs : EventArgs
-	{
+    public class OnSavigDataArgs : EventArgs
+    {
 
-		public TItem Data { get; set; } = default!;
-		
+        public TItem Data { get; set; } = default!;
+
         public OnSavigDataArgs(TItem data)
-		{
-			Data = data;
-		}
+        {
+            Data = data;
+        }
 
-	}
+    }
+
+
+    public void ModelChanged()
+    {
+         
+    }
 
 }

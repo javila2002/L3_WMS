@@ -72,6 +72,10 @@ namespace L3_WMS_API.DBContext
                 .HasOne(rp => rp.Privilege)
                 .WithMany(p => p.RolePrivileges)
                 .HasForeignKey(rp => rp.PrivilegeId);
+
+            modelBuilder.Entity<Usuario>()
+        .Property(e => e.Creado)
+        .HasDefaultValueSql("GETDATE()");
         }
         public DbSet<L3_WMS_Models.Compania> Compania { get; set; } = default!;
     }

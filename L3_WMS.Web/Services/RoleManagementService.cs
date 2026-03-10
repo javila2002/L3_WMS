@@ -1,41 +1,74 @@
 ﻿using L3_WMS.Shared.Services;
 using L3_WMS_Models;
 using System.Threading.Tasks;
+using static System.Net.WebRequestMethods;
 
 namespace L3_WMS.Web.Services
 {
-    public class RoleManagementService:IRoleManagementService
+    public class RoleManagementService : IRoleManagementService
     {
-        public string Version => "";
+        private readonly HttpClient _http;
+        private Uri fullUri = null!;
+
+
+
+        public RoleManagementService(IHttpClientFactory factory)
+        {
+            _http = factory.CreateClient("L3_WMS");
+
+        }
 
         public async Task<List<Role>> GetAllRecordsAsync()
         {
-            List<Role> myList = new List<Role>();
-            myList.Add(
-                new Role()
-                {
-                    Id = 1,
-                    Name = "TestRole",
-                    SystemRole = false
-                });
 
-            await Task.Delay(1);
-            return myList;
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/Roles");
+            var response = await _http.GetFromJsonAsync<List<Role>>(fullUri);
+            if (response != null)
+            {
+                return response!;
+            }
+            else
+            {
+                return null!;
+            }
+
+
+            //List<Role> myList = new List<Role>();
+            //myList.Add(
+            //    new Role()
+            //    {
+            //        Id = 1,
+            //        Name = "TestRole",
+            //        SystemRole = false
+            //    });
+
+            //await Task.Delay(1);
+            //return myList;
         }
 
         public Task<Role?> SaveRecordAsync(Role ITem)
         {
             throw new NotImplementedException();
         }
-    }
 
-    public class Test
-    {
-        public async Task start()
+
+
+        public String Version
         {
-            RoleManagementService t = new();
+            get
+            {
+                return "1.0.0";
+            }
+        }
 
-            var R = await t.GetAllRecordsAsync();
+        public class Test
+        {
+            //public async Task start()
+            //{
+            //    //RoleManagementService t = new();
+
+            //    //var R = await t.GetAllRecordsAsync();
+            //}
         }
     }
 }
