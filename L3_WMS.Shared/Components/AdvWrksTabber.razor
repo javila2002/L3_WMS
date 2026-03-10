@@ -50,7 +50,7 @@
     public RenderFragment? ContentOtherOptions { get; set; }
 
     [Parameter]
-    public EventHandler<AdvWrksTabberEventArs>? OnTabChanged { get; set; }
+    public  EventCallback<AdvWrksTabberEventArs> OnTabChanged { get; set; }
 
 
 
@@ -68,7 +68,7 @@
      
         await JS.InvokeVoidAsync("window.myBlazorInterop.activateTab", tabId);
        
-        OnTabChanged?.Invoke(this, TabberEventArs);
+        await OnTabChanged.InvokeAsync(TabberEventArs);
     }
 
 
