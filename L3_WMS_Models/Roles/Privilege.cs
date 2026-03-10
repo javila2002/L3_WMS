@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace L3_WMS_Models
 {
-    public class Privilege: Entity
+    public class Privilege : Entity
     {
         //Id int
         //Nombre               string
@@ -32,6 +32,6 @@ namespace L3_WMS_Models
         //public Role Role { get; set; } = null!;
 
         // Mavigation Property
-        public List<Role> Roles = [];
+        public List<Role> Roles { get; set; } = [];
     }
 }

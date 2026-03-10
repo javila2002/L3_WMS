@@ -41,6 +41,32 @@
                     <span id="RoleName" class="aw-imageconfig aw-imageconfig-user_name">@context.Name</span>
                 </div>
 
+                <div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Módulo</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Activo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var privilege in allPrivileges)
+                            {
+                                <tr>
+                                    <td>@privilege.Properties.ModuleName</td>
+                                    <td>@privilege.Properties.PrivilegeName</td>
+                                    <td>@privilege.Properties.Description</td>
+                                    <td>
+                                        <Switch @bind-Value=privilege.IsActive/>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    
+                </div>
 
                @*  <div class="aw-holder-row">
                     <div class="aw-holder-col">
@@ -131,7 +157,8 @@
 
 @code {
     private List<Role>? rolesList;
-    private L3_WMS_Models.Role? role = new();
+    private Role? role = new();
+    private List<PrivilegeState> allPrivileges = new();
 
     // private BaseMenuActions menuActions = new();
 
@@ -165,7 +192,38 @@
     {
         await viewer.SetData((Role)args.Item);
 
+        await SetPrivilegesState(((Role)args.Item).Privileges);
+
         AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
         await tabber.SelectTab(tabberArgs);
+
+
+    }
+
+    protected async Task SetPrivilegesState(List<Privilege> activePrivileges)
+    {
+        List<Privilege> privilegesList = await RoleManagementService.GetAllPrivilegesAsync();
+        allPrivileges = new();
+        foreach(var defaultPrivilege in privilegesList)
+        {
+            bool activeState = false;
+            var privFound = activePrivileges.Where(p => p.Id == defaultPrivilege.Id);
+            if (privFound.Count() > 0)
+            {
+                activeState = true;
+            }
+            allPrivileges.Add(new PrivilegeState
+            {
+                Properties = defaultPrivilege,
+                IsActive = activeState
+            }
+            );
+        }
+    }
+
+    public class PrivilegeState()
+    {
+        public Privilege Properties { get; set; } = new();
+        public bool IsActive { get; set; } = false;
     }
  }

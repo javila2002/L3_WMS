@@ -29,6 +29,19 @@ namespace L3_WMS_API.Controllers
         {
             return await _context.Roles
                 .Include(r => r.Privileges)
+                .Select(r => new Role
+                {
+                    Id = r.Id,
+                    Name = r.Name,
+                    SystemRole = r.SystemRole,
+                    Privileges = r.Privileges.Select(p => new Privilege
+                        {
+                            Id = p.Id,
+                            ModuleName = p.ModuleName,
+                            PrivilegeName = p.PrivilegeName,
+                            Description = p.Description
+                        }).ToList()
+                })
                 .ToListAsync();
         }
 

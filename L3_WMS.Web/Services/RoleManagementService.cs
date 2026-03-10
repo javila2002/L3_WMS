@@ -46,6 +46,20 @@ namespace L3_WMS.Web.Services
             //return myList;
         }
 
+        public async Task<List<Privilege>> GetAllPrivilegesAsync()
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/Privileges");
+            var response = await _http.GetFromJsonAsync<List<Privilege>>(fullUri);
+            if (response != null)
+            {
+                return response!;
+            }
+            else
+            {
+                return null!;
+            }
+        }
+
         public Task<Role?> SaveRecordAsync(Role ITem)
         {
             throw new NotImplementedException();

@@ -9,6 +9,6 @@ namespace L3_WMS.Shared.Services
 {
     public interface IRoleManagementService: IServiceable<Role>
     {
-        
+        public Task<List<Privilege>> GetAllPrivilegesAsync();
     }
 }
