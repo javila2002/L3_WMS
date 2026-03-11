@@ -131,11 +131,15 @@ namespace L3_WMS_API.Controllers
         // PUT: api/Roles/AddPrivilegeToRoleId/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{roleId}/AddPrivilegeWithId/{privilegeId}")]
-        public async Task<IActionResult> AddPrivilegeToRole(int? roleId, int privilegeId)
+        public async Task<IActionResult> AddPrivilegeToRole(int? roleId, int? privilegeId)
         {
             //TODO: Add security
 
-            var role = await _context.Roles.FindAsync(roleId);
+            var role = await _context.Roles
+                .Include(r => r.Privileges)
+                .Where(r => r.Id == roleId)
+                .FirstOrDefaultAsync();
+
             if (role == null)
             {
                 return NotFound("Role was not found");
@@ -146,12 +150,18 @@ namespace L3_WMS_API.Controllers
                 return Conflict($"El Rol ID = {roleId} no puede ser modificado.");
             }
 
+            Privilege? existingPrivilege = role.Privileges.Find(p => p.Id == privilegeId);
+            if (existingPrivilege != null)
+            {
+                return Conflict($"El Rol ID = {roleId} ya tiene el privilegio.");
+            }
+            
             var privilege = await _context.Privileges.FindAsync(privilegeId);
             if (privilege == null)
             {
                 return NotFound("Privilege was not found");
             }
-            //TODO: Revisar que el rol no exista ya
+
             role.Privileges.Add(privilege);
             _context.Entry(role).State = EntityState.Modified;
 

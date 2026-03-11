@@ -86,11 +86,52 @@ namespace L3_WMS.Web.Services
                 }
             }
             
-            return newRoleID;
-                
+            return newRoleID;     
         }
 
-        public async Task<bool> DeleteRole(int? roleId)
+        public async Task<bool> UpdateRoleAsync(Role? updatedRole)
+        {
+            if (updatedRole != null)
+            {
+                Uri roleUri = new Uri(_http.BaseAddress!, $"api/Roles/{updatedRole.Id}");
+                var response = await _http.PutAsJsonAsync(roleUri, updatedRole);
+                if (response.IsSuccessStatusCode)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public async Task<bool> AddPrivilegeToRole(int? roleId, int? privilegeId)
+        {
+            if (roleId != null && privilegeId != null)
+            {
+                Uri roleUri = new Uri(_http.BaseAddress!, $"api/Roles/{roleId}/AddPrivilegeWithId/{privilegeId}");
+                var response = await _http.PutAsJsonAsync(roleUri, "");
+                if (response.IsSuccessStatusCode)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public async Task<bool> RemovePrivilegeFromRole(int? roleId, int? privilegeId)
+        {
+            if (roleId != null && privilegeId != null)
+            {
+                Uri roleUri = new Uri(_http.BaseAddress!, $"api/Roles/{roleId}/DeletePrivilege/{privilegeId}");
+                var response = await _http.DeleteAsync(roleUri);
+                if (response.IsSuccessStatusCode)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public async Task<bool> DeleteRoleAsync(int? roleId)
         {
             if (roleId != null)
             {
