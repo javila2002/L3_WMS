@@ -1,23 +1,16 @@
 ﻿namespace L3_WMS_Models
 {
-    public class Producto
+    public class Producto : Entity , IPropertiable , IValuable
     {
-        public int Id
-        {
-            get => default;
-            set
-            {
-            }
-        }
+            public override int? Id { get; set; } = null!;
 
-        public int Decription
-        {
-            get => default;
-            set
-            {
-            }
-        }
+            public String Nombre { get; set; } = string.Empty;
 
+            public String NombreCorto { get; set; } = string.Empty;
+
+            public virtual List<PropiedadInfo> Propiedades { get; set; } = null!;
+
+            public virtual List<KeyValuePair<PropiedadInfo, Object>> Valores { get; set; } = null!;
 
     }
 }

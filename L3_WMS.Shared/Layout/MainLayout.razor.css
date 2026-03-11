@@ -9,7 +9,7 @@ main {
 }
 
 .sidebar {
-    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
+    background-color: #0F172B
 }
 
 .top-row {
@@ -35,6 +35,13 @@ main {
         overflow: hidden;
         text-overflow: ellipsis;
     }
+
+.sidebar_logo {
+    background-image: url(img/L3_Logo_small_white.png);
+    background-repeat:no-repeat;
+    background-position:1px 1px;
+    
+}
 
 @media (max-width: 640.98px) {
     .top-row {

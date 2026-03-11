@@ -55,9 +55,14 @@ border:2px solid red
 .text_color_azul_claro {
     color: #4583B9;
 }
+
+.text_color_azul_profundo {
+   color: #0F172B
+}
 .label_color_gris_claro {
     color: #88A2A9
 }
+
 .toolbar_color_gris_bg {
     color: #F1F2F4
 }
@@ -241,8 +246,9 @@ table[id^="AdvWksGrid"] {
     width: 100% !important;
 }
 
-    .aw-section .aw-field p , 
-    .aw-section .aw-holder-row .aw-holder-col p {
+    .aw-section .aw-field p,
+    .aw-section .aw-holder-row .aw-holder-col p
+    {
         font-size: .80rem !important;
         font-weight: bold !important;
         display: flex;
@@ -260,7 +266,8 @@ table[id^="AdvWksGrid"] {
     .aw-section .aw-field input,
     .aw-section .aw-holder-row .aw-holder-col span,
     .aw-section .aw-holder-row .aw-holder-col input,
-    .aw-section .aw-holder-row .aw-holder-col select {
+    .aw-section .aw-holder-row .aw-holder-col select
+    {
         line-height: 32px;
         height: 30px;
         background-color: #FBFBFB;
@@ -276,11 +283,37 @@ table[id^="AdvWksGrid"] {
     }
 
 
+
+div#title_circle {
+    margin-left: .50rem
+}
+
+div#title_circle p:nth-child(1) {
+    line-height: 20px;
+    height: 24px;
+    text-indent: 3px;
+    font-size: 1.42rem !important;
+    font-weight: 620 !important;
+    font-variation-settings: "opsz" 40,"wght" 620;
+    opacity: .8;
+    
+}
+
+
+div#title_circle p:nth-child(2) {
+    line-height: 22px;
+    height: 20px;
+    text-indent: 3px;
+    font-size: .8rem !important;
+    font-weight: 620 !important;
+    font-variation-settings: "opsz" 40,"wght" 620;
+    opacity: .8;
+}
+
 .aw-section input::placeholder {
     opacity: .5;
     color: #F1F2F4;
 }
-
 
 
         .aw-section .aw-holder-row .aw-holder-col select {           
@@ -346,3 +379,42 @@ table[id^="AdvWksGrid"] {
 .aw-imageconfig-user_NoEmpleado{
     background-image: url("img/user_noEmpleado.png");
 }
+
+/*TITLE*/
+.circle {
+    background-color: #FFA68C; /* Set the desired background color */
+    border-radius: 50%; /* This property makes the square element round */
+    border: 2px solid #FFD166 !important;
+    height: 3em;
+    width: 3em;
+}
+
+.title_image_config {
+    background-repeat:no-repeat;
+    background-position:7px 6px
+}
+
+.title_image_users {
+     
+    background-image: url("img/title_user_main.png");
+}
+
+
+/*TOOLBAR*/
+.title_toolbar {
+    height: 38px;
+    background-color: #F1F2F4;
+    border-radius: .5em;
+    flex:auto;
+}
+
+/*MAINCONTAINER*/
+.container-responsive {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background-color: #ffffff;
+    width: 100%;
+    padding: 8px;
+}
+
+

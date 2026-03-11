@@ -1,4 +1,8 @@
-﻿@inherits LayoutComponentBase
+﻿@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+
+@inherits LayoutComponentBase
 
 <div class="page">
     <div class="sidebar">
@@ -6,8 +10,14 @@
     </div>
 
     <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+        <div class="top-row py-3" style="border-bottom:none!important;height:5.5rem!important">
+          
+            <AdvWrksGeneralTitle
+                              Title="Administración de Usuarios"
+                              Description="Modulo de creación de usuarios del sistema internos y externos para el accesso a la aplicación"
+                              IconClassName="title_image_users">
+            </AdvWrksGeneralTitle>
+
         </div>
 
         <article class="content px-4">
