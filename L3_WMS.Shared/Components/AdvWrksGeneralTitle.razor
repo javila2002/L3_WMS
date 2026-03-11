@@ -1,0 +1,29 @@
+﻿@using L3_WMS.Shared.Services
+@using L3_WMS_Models;
+@using BlazorBootstrap;
+
+
+@inject IJSRuntime JS
+
+<div class="container-fluid w-100 d-flex  " style="margin-top:1.5rem!important ; margin-bottom:1.5rem!important">
+	<div class="circle track2 title_image_config @IconClassName"></div>
+	<div id="title_circle">
+		<p class="text_color_azul_profundo my-0">@Title</p>
+		<p class="text_color_azul_claro my-0">@Description</p>
+	</div>
+</div>
+
+@code {
+
+	[Parameter]
+	public string Title { get; set; } = string.Empty;
+
+
+	[Parameter]
+	public string Description { get; set; } = string.Empty;
+
+
+	[Parameter]
+	public string IconClassName { get; set; } = string.Empty;
+
+}

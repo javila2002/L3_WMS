@@ -11,12 +11,13 @@ namespace L3_WMS_API.DBContext
         // Tabla Users
         public DbSet<Usuario> Usuarios { get; set; }
         public DbSet<Area> Areas { get; set; }
+        public DbSet<Compania> Compania { get; set; } = default!;
 
         // Role Related Tables
         public DbSet<Role> Roles { get; set; }
         public DbSet<Privilege> Privileges { get; set; }
         public DbSet<RolePrivilege> RolePrivileges { get; set; }
-
+        
         public L3_WMSDBContext(DbContextOptions<L3_WMSDBContext> options) : base(options)
         {
         }
@@ -91,7 +92,7 @@ namespace L3_WMS_API.DBContext
             .Property(e => e.Creado)
             .HasDefaultValueSql("GETDATE()");
         }
-        public DbSet<L3_WMS_Models.Compania> Compania { get; set; } = default!;
+       
     }
    
 }

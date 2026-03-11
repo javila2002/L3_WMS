@@ -1,5 +1,360 @@
-﻿<h3>Users</h3>
+﻿@page "/users"
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+
+@using BlazorBootstrap;
+@inject IUsuariosService UsuariosService;
+@inject ICompaniaService CompaniaService;
+@inject IAreasService AreasService;
+@inject IRoleManagementService RoleManagementService;
+
+<PageTitle>Logistica 3 -Administracion de Usuarios</PageTitle>
+
+<div class="d-flex container-fluid container-responsive p-1 track3 flex-column">
+<AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected" >
+
+    
+
+    <ContentList>
+        <ADVWrksGrid NameGrid="GrdUsuarios"
+        Entity="new Usuario()"
+        Service="UsuariosService"
+        Columns="@columnsDefinition"
+        OnRowSelection = "@SelectedUsuario"
+        >
+        </ADVWrksGrid>
+
+
+
+    </ContentList>
+
+    <ContentView>
+        <AdvWrksViewer TItem="Usuario" Data="usuario" @ref="@viewer" DataChanged="@DataUserChanged">
+
+            <div id="section" class="aw-section">
+
+                <div class="aw-section-view-title">
+                    <p>Usuario del Sistema</p>
+                </div>
+
+
+                <div class="aw-field">
+                    <p>Nombre completo:</p>
+                    <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_name">@context.NombreCompleto</span>
+                </div>
+
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Correo electrónico:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_main ">@context.Email</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Teléfono:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_telphone">@context.Telefono</span>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Area:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_area">   @context.Area!.Nombre</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Tipo de usuário:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_tipoUsuario">@context.TipoUsuario</span>
+                    </div>
+                </div>
+
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Numero de empleado:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_NoEmpleado">@context.NumeroEmpleado</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Role:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_role">   @context.Rol.Name</span>
+                    </div>
+                </div>
+
+
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Compañia:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_company">
+                            @context.Compania!.Nombre
+                        </span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Estatus:</p>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_status">@context.Estado</span>
+                    </div>
+                </div>
+
+
+
+            </div>
+
+            <div id="section" class="aw-section">
+
+                <div class="aw-section-view-title ">
+                    <p>Opciones</p>
+                </div>
+
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Estatus:</p>
+                        <span id="ProdName">Activo</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Resetear:</p>
+                        <span id="ProdName">Tereftalato de Polietileno</span>
+                    </div>
+                </div>
+
+
+                <div class="aw-field">
+                    <p>Resetear:</p>
+                    <span id="ProdName">Tereftalato de Polietileno</span>
+                </div>
+
+
+            </div>
+
+        </AdvWrksViewer>
+    </ContentView>
+
+
+    <ContentEdit>
+        <AdvWrksEditer @ref="editer" TItem="Usuario" Data="usuario"  Service="UsuariosService">
+
+            <div id="section" class="aw-section">
+
+                <div class="aw-section-view-title">
+                    <p>Usuario del Sistema</p>
+                </div>
+
+                <div class="aw-field">
+                    <p>Nombre completo:</p>
+                    <TextInput Placeholder="i.e.: Roberto Hernandez"  class="aw-imageconfig aw-imageconfig-user_name" @bind-Value="@context.NombreCompleto"></TextInput>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Correo electrónico:</p>
+                        <TextInput Placeholder="jose.lopez@logistica3.com" Role="TextRole.Email" class="aw-imageconfig aw-imageconfig-user_main " @bind-Value="@context.Email"></TextInput>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Teléfono:</p>
+                        <TextInput Placeholder="+52 8192256478" Role="TextRole.Telephone" class="aw-imageconfig aw-imageconfig-user_telphone" @bind-Value="@context.Telefono"></TextInput>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Area:</p>
+                        
+                        <select class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="@context.AreaId" Placeholder="i.e.: Operaciones">                            
+                            <option value="0">-- Selecciona Area --</option>
+                            @if (areas != null)
+                            {
+                                @foreach (var area in areas)
+                                {
+                                    <option value="@area.Id">@area.Nombre</option>
+                                }
+                            }
+                        </select>
+
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Tipo de usuário:</p>
+                        <select class=" form-control aw-imageconfig aw-imageconfig-user_tipoUsuario" @bind="@context.TipoUsuario">
+                            @foreach (var tuser in Enum.GetValues(typeof(TipoUsuario)))
+                            {
+                                <option value="@tuser">@tuser</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>No de Empleado:</p>
+                        <TextInput Placeholder="25" class="aw-imageconfig aw-imageconfig-user_main " @bind-Value="@context.NumeroEmpleado"></TextInput>
+
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Role:</p>
+                        
+                        <select class=" form-control aw-imageconfig aw-imageconfig-user_role" @bind="@context.RolId">
+                        <option value="0">-- Selecciona Role --</option>
+                            @if (roles != null)
+                            {
+                                @foreach (var role in roles)
+                                {
+                                    <option value="@role.Id">@role.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+
+                <div class="aw-holder-col">
+                        <p>Compañia:</p>
+        
+                        <select class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="context.CompaniaId" Placeholder="i.e.: Operaciones">
+                        <option value="0">-- Selecciona la Compañia --</option>
+                            @if (companias != null)
+                            {
+                                @foreach (var compania in companias)
+                                {
+                                    <option value="@compania.Id">@compania.Nombre</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="aw-holder-col">
+                        <p>Estatus:</p>
+
+                        <select disabled="true" class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="context.Estado" >                            
+                            @foreach (var testado in Enum.GetValues(typeof(EstadoUsuario)))
+                            {
+                                <option value="@testado">@testado</option>
+                            }
+                        </select>
+                    
+                    </div>
+
+                </div>
+
+
+            </div>
+
+        </AdvWrksEditer>
+
+    </ContentEdit>
+
+
+</AdvWrksTabber>
+
+<p @onclick="newUser">New</p>
+
+<p @onclick="DoSave">save</p>
+
+</div>
+
+
 
 @code {
+
+    private List<Usuario>? usuarios;
+    private  L3_WMS_Models.Usuario usuario =new();
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksViewer<Usuario> viewer = default!;
+    private AdvWrksEditer<Usuario> editer = default!;
+
+    private Boolean isEditing = false;
+
+
+    private List<Area>? areas;
+
+    private List<Compania>? companias;
+
+    private List<Role>? roles;
+
+
+
+
+
+
+
+
+
+    private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
+	{
+		new KeyValuePair<String,String>("Folio","Id"),
+		new KeyValuePair<String,String>("Nombre","NombreCompleto"),
+		new KeyValuePair<String,String>("Teléfono","Telefono"),
+		new KeyValuePair<String,String>("Tipo de Usuario","TipoUsuario"),
+        new KeyValuePair<String,String>("Estado","Estado"),
+        new KeyValuePair<String,String>("Compañia","Compañia")
+
+	};
+
+
+
+    private async Task SelectedUsuario(GridRowEventArgs<Entity> args)
+    {
+        await viewer.SetData((Usuario)args.Item);
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
+        await tabber.SelectTab(tabberArgs);
+    }
+
+    protected void DataUserChanged(Usuario LoadedUsuario)
+    {	   
+        usuario = LoadedUsuario;
+    }
+
+    protected async Task newUser()
+    {
+        isEditing = false;
+        usuario = new Usuario();
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = usuario, tabType = AdvWrksTabber.TabType.edit };
+        await tabber.SelectTab(tabberArgs);
+    }
+
+
+
+
+
+    public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        if (args.tabType == AdvWrksTabber.TabType.edit)
+        {
+            if (!isEditing)            
+            {
+                await fillAreas();
+                await fillCompanias();
+                await fillRoles();
+            }        
+        }
+
+    }
+
+}
+
+@code{
+
+    private async Task fillAreas()
+    {
+        areas = await AreasService.GetAllRecordsAsync();
+    }
+
+    private async Task fillCompanias()
+    {
+        companias = await CompaniaService.GetAllRecordsAsync();
+    }
+
+    private async Task fillRoles()
+    {
+        roles = await RoleManagementService.GetAllRecordsAsync();
+
+    }
+
+
+    private async Task DoSave()
+    {
+        await editer.DoSave();
+
+    }
+    
 
 }

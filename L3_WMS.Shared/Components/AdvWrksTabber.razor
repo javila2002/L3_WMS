@@ -1,4 +1,9 @@
-﻿@inject IJSRuntime JS
+﻿@using L3_WMS.Shared.Services
+@using L3_WMS_Models;
+@using BlazorBootstrap;
+
+
+@inject IJSRuntime JS
 <!-- Nav tabs -->
 <ul class="nav nav-tabs; mb-" id="myTab" role="tablist" style="display:none">
     <li class="nav-item" role="presentation">
@@ -15,7 +20,9 @@
         <button class="nav-link" id="other-tab" data-bs-toggle="tab" data-bs-target="#other" type="button" role="tab" aria-controls="other" aria-selected="false">Other</button>
     </li>
 </ul>
+<AdvWrksToolBar>
 
+</AdvWrksToolBar>
 <!-- Tab panes -->
 <div class="tab-content">
     <div class="tab-pane active" id="list" role="tabpanel" aria-labelledby="list-tab">
