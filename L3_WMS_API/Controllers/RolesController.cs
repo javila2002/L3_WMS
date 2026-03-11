@@ -1,5 +1,4 @@
-﻿using L3_WMS_API.Controllers.SharedFunctions;
-using L3_WMS_API.DBContext;
+﻿using L3_WMS_API.DBContext;
 using L3_WMS_Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
