@@ -1,6 +1,5 @@
 ﻿using L3_WMS.Shared.Services;
 using L3_WMS_Models;
-using System.Threading.Tasks;
 using static System.Net.WebRequestMethods;
 
 namespace L3_WMS.Web.Services
@@ -60,6 +59,37 @@ namespace L3_WMS.Web.Services
             }
         }
 
+        public async Task<int?> SaveNewRoleAsync(Role newRole, List<int?> privilegesIDs)
+        {
+            // We first create the new role
+            int? newRoleID = null;
+            Uri roleUri = new Uri(_http.BaseAddress!, $"api/Roles");
+            var response = await _http.PostAsJsonAsync(roleUri, newRole);
+            if (response.IsSuccessStatusCode)
+            {
+                Role? newRoleCreated = await response.Content.ReadFromJsonAsync<Role>();
+                if (newRoleCreated != null)
+                {
+                    foreach (var pID in privilegesIDs)
+                    {
+                        Uri privilegeUri = new Uri(_http.BaseAddress!, $"api/Roles/{newRoleCreated.Id}/AddPrivilegeToRoleId/{pID}");
+                        try
+                        {
+                            var putResponse = await _http.PutAsync(privilegeUri, null);
+                        }
+                        catch (Exception ex) 
+                        {
+                            //we do nothing for the moment, we have to try to add all roles
+                        }
+                    }
+                    newRoleID = newRoleCreated.Id;
+                }
+            }
+            
+            return newRoleID;
+                
+        }
+
         public Task<Role?> SaveRecordAsync(Role ITem)
         {
             throw new NotImplementedException();
@@ -67,7 +97,7 @@ namespace L3_WMS.Web.Services
 
 
 
-        public String Version
+        public string Version
         {
             get
             {

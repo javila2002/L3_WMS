@@ -20,7 +20,7 @@
                      Entity="new Role()"
                      Service="RoleManagementService"
                      Columns="@columnsDefinition"
-                     OnRowSelection="@GetPrivilegesForRole">
+                     OnRowSelection="@ChangeToRoleDetailView">
 
         </ADVWrksGrid>
 
@@ -35,10 +35,23 @@
                     <p>Privilegios del Rol</p>
                 </div>
 
+                <div>
+                    <Button Color="ButtonColor.Primary" @onclick="SetForNewRole"> Nuevo </Button>
+                    <Button Color="ButtonColor.Primary" onclick=" "> Editar </Button>
+                    <Button Color="ButtonColor.Primary" onclick=" "> Borrar </Button>
+                    <Button Color="ButtonColor.Primary" @onclick="SaveActionHandler"> Actualizar </Button>
+                    <Button Color="ButtonColor.Danger" onclick=""> Cancelar </Button>
+                </div>
 
                 <div class="aw-field">
                     <p>Nombre del Rol</p>
                     <span id="RoleName" class="aw-imageconfig aw-imageconfig-user_name">@context.Name</span>
+                    @if (editionState != EditionState.View)
+                    {
+                        <div class="mb-3">
+                            <TextInput @bind-Value="@NewRoleName" />
+                        </div>
+                    }
                 </div>
 
                 <div>
@@ -59,7 +72,7 @@
                                     <td>@privilege.Properties.PrivilegeName</td>
                                     <td>@privilege.Properties.Description</td>
                                     <td>
-                                        <Switch @bind-Value=privilege.IsActive/>
+                                        <Switch @bind-Value="privilege.IsActive" Disabled="EditionDisabled"/>
                                     </td>
                                 </tr>
                             }
@@ -156,9 +169,20 @@
 </AdvWrksTabber>
 
 @code {
+    private enum EditionState
+    {
+        View,
+        NewRole,
+        EditRole
+    }
+
     private List<Role>? rolesList;
     private Role? role = new();
+
+    private EditionState editionState = EditionState.View;
     private List<PrivilegeState> allPrivileges = new();
+    private bool EditionDisabled = true;
+    private string NewRoleName = "";
 
     // private BaseMenuActions menuActions = new();
 
@@ -188,7 +212,7 @@
         role = receivedRole;
     }
 
-    protected async Task GetPrivilegesForRole(GridRowEventArgs<Entity> args)
+    protected async Task ChangeToRoleDetailView(GridRowEventArgs<Entity> args)
     {
         await viewer.SetData((Role)args.Item);
 
@@ -219,6 +243,71 @@
             }
             );
         }
+    }
+
+    // Role Detail View Actions
+    protected async Task CancelRoleChanges()
+    {
+        //Return to Latest State
+    }
+
+    protected async Task SetForNewRole()
+    {
+        //Return to Latest State
+        EditionDisabled = false;
+        Role newRole = new();
+        newRole.Id = null;
+        newRole.Name = "Agrega un nuevo nombre";
+        newRole.SystemRole = false;
+
+        // We set the new empty Role
+        role = newRole;
+        // All privileges have to be reset
+        foreach (var p in allPrivileges)
+        {
+            p.IsActive = false;
+        }
+        editionState = EditionState.NewRole;
+        SaveActionHandler = SaveNewRole;
+        //Now we wait for saveNewRole or Cancel
+    }
+
+    protected Func<Task> SaveActionHandler;
+
+    protected async Task DoNothing()
+    {
+        await Task.Delay(1);
+    }
+
+    protected async Task SaveNewRole()
+    {
+        SaveActionHandler = DoNothing; //we don't want double click saves
+        EditionDisabled = true; // no handling switches until new action
+
+        role.Name = NewRoleName;
+
+        int? responseId = await RoleManagementService.SaveNewRoleAsync(role, GetActivePrivileges());
+        if (responseId != null)
+        {
+            role.Id = responseId;
+            //Dar a conocer que todo salió bien
+        }
+        
+        editionState = EditionState.View;
+        
+    }
+
+    protected List<int?> GetActivePrivileges()
+    {
+        var list = new List<int?>();
+        foreach (var p in allPrivileges)
+        {
+            if(p.IsActive)
+            {
+                list.Add(p.Properties.Id);
+            }
+        }
+        return list;
     }
 
     public class PrivilegeState()
