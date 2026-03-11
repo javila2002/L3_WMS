@@ -90,6 +90,20 @@ namespace L3_WMS.Web.Services
                 
         }
 
+        public async Task<bool> DeleteRole(int? roleId)
+        {
+            if (roleId != null)
+            {
+                Uri roleUri = new Uri(_http.BaseAddress!, $"api/Roles/{roleId}");
+                var response = await _http.DeleteAsync(roleUri);
+                if (response.IsSuccessStatusCode)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public Task<Role?> SaveRecordAsync(Role ITem)
         {
             throw new NotImplementedException();

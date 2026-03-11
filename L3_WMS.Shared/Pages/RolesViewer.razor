@@ -14,6 +14,17 @@
 
 <h3>Roles</h3>
 
+@* Alerts and Dialogs *@
+
+<ConfirmDialog @ref="dialog" />
+
+@if (showAlert)
+{
+    <Alert @ref="warningAlert" Color="AlertColor.Warning" >
+        @currentAlertMessage <Button Color="ButtonColor.Primary" @onclick="CloseAlert">Close</Button>
+    </Alert>
+}
+
 <AdvWrksTabber @ref="tabber">
     <ContentList>
         <ADVWrksGrid NameGrid="GrdRoles"
@@ -38,7 +49,7 @@
                 <div>
                     <Button Color="ButtonColor.Primary" @onclick="SetForNewRole"> Nuevo </Button>
                     <Button Color="ButtonColor.Primary" onclick=" "> Editar </Button>
-                    <Button Color="ButtonColor.Primary" onclick=" "> Borrar </Button>
+                    <Button Color="ButtonColor.Primary" @onclick="DeleteRole"> Borrar </Button>
                     <Button Color="ButtonColor.Primary" @onclick="SaveActionHandler"> Actualizar </Button>
                     <Button Color="ButtonColor.Danger" onclick=""> Cancelar </Button>
                 </div>
@@ -176,6 +187,12 @@
         EditRole
     }
 
+    //Alerts and Dialogs
+    private ConfirmDialog dialog = default!;
+    private Alert warningAlert = default!;
+    private bool showAlert = false;
+    private string currentAlertMessage = "";
+
     private List<Role>? rolesList;
     private Role? role = new();
 
@@ -292,9 +309,46 @@
             role.Id = responseId;
             //Dar a conocer que todo salió bien
         }
-        
+
         editionState = EditionState.View;
-        
+
+    }
+
+    protected async Task DeleteRole()
+    {
+        bool wasRoleDeleted = false;
+
+        if (role.SystemRole)
+        {
+            ShowAlert("Los roles de sistema no pueden ser borrados");
+            return;
+        }
+
+        var confirmation = await dialog.ShowAsync(
+            title: $"¿Confirma que desea borrar el rol \"{role.Name}\"?",
+            message1: "El borrado de un rol con todos sus privilegios no puede ser revertido una vez que confirme la desición.",
+            message2: "¿Proceder con el borrado?");
+
+        if (confirmation)
+        {
+            wasRoleDeleted = await RoleManagementService.DeleteRole(role.Id);
+        }
+
+        if (wasRoleDeleted)
+        {
+            ShowAlert($"El Rol \"{role.Name}\", junto con todos sus privilegios, fue borrado.");
+        }
+    }
+
+    private void CloseAlert()
+    {
+        showAlert = false;
+    }
+
+    private void ShowAlert(string message)
+    {
+        currentAlertMessage = message;
+        showAlert = true;
     }
 
     protected List<int?> GetActivePrivileges()
