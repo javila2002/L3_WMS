@@ -131,7 +131,7 @@ namespace L3_WMS_API.Controllers
 
         // PUT: api/Roles/AddPrivilegeToRoleId/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        [HttpPut("{roleId}/AddPrivilegeToRoleId/{privilegeId}")]
+        [HttpPut("{roleId}/AddPrivilegeWithId/{privilegeId}")]
         public async Task<IActionResult> AddPrivilegeToRole(int? roleId, int privilegeId)
         {
             //TODO: Add security
@@ -253,6 +253,32 @@ namespace L3_WMS_API.Controllers
             }
 
             var privilegesList = await RolePrivilegeFunctions.GetPrivilegesByRoleID(_context, id);
+            if (privilegesList.Count > 0)
+            {
+                return Conflict($"El Rol {role.Name} aun tiene privilegios asociados y no puede ser borrado.");
+            }
+
+            _context.Roles.Remove(role);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+
+        [HttpDelete("{roleId}/Privilege/{privilegeId}")]
+        public async Task<IActionResult> DeletePrivilegeFromRole(int? roleId, int privilegeId)
+        {
+            var role = await _context.Roles.FindAsync(roleId);
+            if (role == null)
+            {
+                return NotFound($"El rol con ID = {roleId} no existe.");
+            }
+            else if (role.SystemRole)
+            {
+                // System Roles can't be deleted or modified
+                return Conflict($"El rol {role.Name} es del sistema y no puede ser editado.");
+            }
+
+            var privilegesList = await RolePrivilegeFunctions.GetPrivilegesByRoleID(_context, roleId);
             if (privilegesList.Count > 0)
             {
                 return Conflict($"El Rol {role.Name} aun tiene privilegios asociados y no puede ser borrado.");

@@ -72,7 +72,7 @@ namespace L3_WMS.Web.Services
                 {
                     foreach (var pID in privilegesIDs)
                     {
-                        Uri privilegeUri = new Uri(_http.BaseAddress!, $"api/Roles/{newRoleCreated.Id}/AddPrivilegeToRoleId/{pID}");
+                        Uri privilegeUri = new Uri(_http.BaseAddress!, $"api/Roles/{newRoleCreated.Id}/AddPrivilegeWithId/{pID}");
                         try
                         {
                             var putResponse = await _http.PutAsync(privilegeUri, null);
