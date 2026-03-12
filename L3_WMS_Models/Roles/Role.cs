@@ -22,7 +22,8 @@ namespace L3_WMS_Models
         //System Roles are basic configuration and should not be erased or changed.
         public bool SystemRole { get; set; } = false;
 
-        // Navigation Property
+        // Navigation Properties
         public List<Privilege> Privileges { get; set; } =  [];
+        //public List<Usuario> Users { get; set; } = []; //TODO: REVISAR ESTA RELACIÓN CON JOSUE, PARA SABER SI ES REQUERIDA U OPCIONAL
     }
 }

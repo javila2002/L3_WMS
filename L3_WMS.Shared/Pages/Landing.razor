@@ -55,7 +55,7 @@
    
         <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
 
-            <button id="btnRequestAccess" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="OnButtonClick">Solicitar Registro</button>
+            <button id="btnRequestAccess" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="RequestRegister">Solicitar Registro</button>
 
         </div>
 
@@ -79,6 +79,11 @@
 
     private void OnButtonClick()
     {
-		Navigation.NavigateTo("/Home");
+        Navigation.NavigateTo("/Home");
+    }
+
+    private void RequestRegister()
+    {
+        Navigation.NavigateTo("/RegisterRequest");
     }
 }

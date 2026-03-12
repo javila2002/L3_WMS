@@ -1,0 +1,145 @@
+﻿@page "/RegisterRequest"
+@layout Layout.LandingLayout
+@inject NavigationManager Navigation
+@using BlazorBootstrap
+@using System.ComponentModel.DataAnnotations
+
+<style>
+    .valid.modified:not([type=checkbox]) {
+        outline: 1px solid #26b050;
+    }
+
+    .invalid {
+        outline: 1px solid red;
+    }
+
+    .validation-message {
+        color: red;
+    }
+
+    .request-form
+    {
+        margin-left: 1rem;
+        margin-right: 1rem;
+    }
+</style>
+
+<div class="azul_profundo_principal label_color_gris_claro" style="text-align:center!important">
+    <h3>Solicitud de Registro</h3>
+</div>
+
+<div class="right-panel request-form">
+    
+    <div class="my-0 mx-3 px-5 pb-4 pt-4" style="height:131px; text-align:center!important">
+        <picture>
+            <img src="_content/L3_WMS.Shared/img/L3_Logo_MEdium.png" style="
+                width: 157px;
+                height: 130px;
+                " />
+        </picture>
+    </div>
+
+    <div class="my-0 mx-3 px-5 pb-4 pt-4 ">
+        <p class="text_color_azul_claro font_style_title_init border-left-title border-right-title p-1" style="text-align:center!important">
+            Administracíon Integral <br /> de Inventario
+        </p>
+    </div>
+
+    <div class="my-0 mx-3 px-5 pb-4 pt-4 ">
+        <h4 style="text-align:center!important">¡Bienvenido!</h4>
+        <p>
+            Por favor, llene los siguientes campos para solicitar el accesso a la aplicación. Revisaremos los datos y le llegara una mensaje de confirmación cuando su cuenta haya sido creada.
+        </p>
+
+        <div>
+            <EditForm EditContext="@editContext" OnValidSubmit="HandleOnValidSubmit">
+                <DataAnnotationsValidator />
+
+                <div class="form-group row mb-3">
+                    <label class="col-md-2 col-form-label">Nombre Completo: <span class="text-danger">*</span></label>
+                    <div class="col-md-10">
+                        <TextInput @bind-Value="@newUser.UserFullName" Placeholder="Introduzca su nombre completo." />
+                        <ValidationMessage For="@(() => newUser.UserFullName)" />
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label class="col-md-2 col-form-label">E-Mail: <span class="text-danger">*</span></label>
+                    <div class="col-md-10">
+                        <TextInput @bind-Value="@newUser.Email" Placeholder="Introduzca su e-mail." />
+                        <ValidationMessage For="@(() => newUser.Email)" />
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label class="col-md-2 col-form-label">Last Name: <span class="text-danger">*</span></label>
+                    <div class="col-md-10">
+                        <TextInput @bind-Value="@newUser.Phone" Placeholder="Introduzca su teléfono de contacto." />
+                        <ValidationMessage For="@(() => newUser.Phone)" />
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label class="col-md-2 col-form-label">Last Name: <span class="text-danger">*</span></label>
+                    <div class="col-md-10">
+                        <TextInput @bind-Value="@newUser.Company" Placeholder="Introduzca el nombre de su compañia." />
+                        <ValidationMessage For="@(() => newUser.Company)" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12 text-right">
+                        <Button Type="ButtonType.Button" Color="ButtonColor.Secondary" Class="float-end" @onclick="ResetForm">Borrar</Button>
+                        <Button Type="ButtonType.Submit" Color="ButtonColor.Success" Class="float-end me-2">Enviar Solicitud</Button>
+                    </div>
+                </div>
+
+            </EditForm>
+        </div>
+    </div>
+
+</div>
+
+@code {
+
+    private UserRegisterData newUser = new();
+    private EditContext? editContext;
+
+    protected override void OnInitialized()
+    {
+        editContext = new EditContext(newUser);
+        base.OnInitialized();
+    }
+
+    public void HandleOnValidSubmit()
+    {
+        // additional check
+        if (editContext.Validate())
+        {
+            //TODO: Hacer el proceso de envío de email
+
+            Console.WriteLine("Form submitted successfully");
+        }
+    }
+
+    private void ResetForm()
+    {
+        newUser = new();
+        editContext = new EditContext(newUser);
+    }
+
+    public class UserRegisterData
+    {
+        [Required(ErrorMessage = "Se requiere el nombre completo")]
+        public string? UserFullName { get; set; }
+
+        [Required(ErrorMessage = "Se requiere su e-mail")]
+        public string? Email { get; set; }
+
+        [Required(ErrorMessage = "Se requiere su teléfono de contacto")]
+        public string? Phone { get; set; }
+
+        [Required(ErrorMessage = "Se require el nombre de su compañia")]
+        public string? Company { get; set; }
+    }
+}
