@@ -75,7 +75,7 @@
                 </div>
 
                 <div class="form-group row mb-3">
-                    <label class="col-md-2 col-form-label">Last Name: <span class="text-danger">*</span></label>
+                    <label class="col-md-2 col-form-label">Teléfono: <span class="text-danger">*</span></label>
                     <div class="col-md-10">
                         <TextInput @bind-Value="@newUser.Phone" Placeholder="Introduzca su teléfono de contacto." />
                         <ValidationMessage For="@(() => newUser.Phone)" />
@@ -83,7 +83,7 @@
                 </div>
 
                 <div class="form-group row mb-3">
-                    <label class="col-md-2 col-form-label">Last Name: <span class="text-danger">*</span></label>
+                    <label class="col-md-2 col-form-label">Nombre de la Compañia: <span class="text-danger">*</span></label>
                     <div class="col-md-10">
                         <TextInput @bind-Value="@newUser.Company" Placeholder="Introduzca el nombre de su compañia." />
                         <ValidationMessage For="@(() => newUser.Company)" />
@@ -92,9 +92,8 @@
 
                 <div class="row">
                     <div class="col-md-12 text-right">
-                        <Button Type="ButtonType.Button" Color="ButtonColor.Danger" Class="float-end" @onclick="SendTestEmail">SendTestEmail</Button>
                         <Button Type="ButtonType.Button" Color="ButtonColor.Secondary" Class="float-end" @onclick="ResetForm">Borrar</Button>
-                        <Button Type="ButtonType.Submit" Color="ButtonColor.Success" Class="float-end me-2">Enviar Solicitud</Button>
+                        <Button Type="ButtonType.Submit" Color="ButtonColor.Success" Class="float-end me-2" Loading=@isSendingEmail LoadingText=@sendingEmailText>Enviar Solicitud</Button>
                     </div>
                 </div>
 
@@ -109,32 +108,49 @@
     private UserRegisterData newUser = new();
     private EditContext? editContext;
 
+    private bool isSendingEmail = false;
+    private string sendingEmailText = "Enviando...";
+
     protected override void OnInitialized()
     {
         editContext = new EditContext(newUser);
         base.OnInitialized();
     }
 
-    public void HandleOnValidSubmit()
+    public async void HandleOnValidSubmit()
     {
         // additional check
-        if (editContext.Validate())
+        if (editContext!.Validate())
         {
-            //TODO: Hacer el proceso de envío de email
-
-            Console.WriteLine("Form submitted successfully");
+            isSendingEmail = true;
+            StateHasChanged();
+            try
+            {
+                await EmailService.SendEmailAsync("L3_WMS Solicitud de Registro de Usuario", GetEmailContent());
+            }
+            catch { }
+            isSendingEmail = false;
+            StateHasChanged();// this is used for the loading spinner  after the await
+            ResetForm();
         }
-    }
-
-    public async void SendTestEmail()
-    {
-        await EmailService.SendEmailAsync("luis.art.guerra@outlook.com", "Test Email App", "Test Content");
     }
 
     private void ResetForm()
     {
         newUser = new();
         editContext = new EditContext(newUser);
+    }
+
+    private string GetEmailContent()
+    {
+        string emailTemplate =
+            "Solicitud de Registro de Cliente.\n"
+            + $"Nombre de Usuario: {newUser.UserFullName}\n"
+            + $"Email: {newUser.Email}\n"
+            + $"Phone: {newUser.Phone}\n"
+            + $"Company: {newUser.Company}\n";
+
+        return emailTemplate;
     }
 
     public class UserRegisterData
