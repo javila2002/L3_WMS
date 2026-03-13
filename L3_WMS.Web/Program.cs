@@ -5,8 +5,6 @@ using L3_WMS.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
-
 builder.Services.AddHttpClient("L3_WMS", client =>
 {
     client.BaseAddress = new Uri("https://localhost:7259/"); // URL del WebApi
@@ -28,9 +26,9 @@ builder.Services.AddSingleton<IUsuariosService, UsuariosService>();
 builder.Services.AddSingleton<IAreasService, AreasService>();
 builder.Services.AddSingleton<ICompaniaService, CompaniasService>();
 builder.Services.AddSingleton<IRoleManagementService, RoleManagementService>();
+builder.Services.AddSingleton<IEmailService, EmailService>();
 
 var app = builder.Build();
-
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

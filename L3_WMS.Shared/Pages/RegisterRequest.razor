@@ -3,6 +3,9 @@
 @inject NavigationManager Navigation
 @using BlazorBootstrap
 @using System.ComponentModel.DataAnnotations
+@using L3_WMS.Shared.Services;
+
+@inject IEmailService EmailService;
 
 <style>
     .valid.modified:not([type=checkbox]) {
@@ -89,6 +92,7 @@
 
                 <div class="row">
                     <div class="col-md-12 text-right">
+                        <Button Type="ButtonType.Button" Color="ButtonColor.Danger" Class="float-end" @onclick="SendTestEmail">SendTestEmail</Button>
                         <Button Type="ButtonType.Button" Color="ButtonColor.Secondary" Class="float-end" @onclick="ResetForm">Borrar</Button>
                         <Button Type="ButtonType.Submit" Color="ButtonColor.Success" Class="float-end me-2">Enviar Solicitud</Button>
                     </div>
@@ -120,6 +124,11 @@
 
             Console.WriteLine("Form submitted successfully");
         }
+    }
+
+    public async void SendTestEmail()
+    {
+        await EmailService.SendEmailAsync("luis.art.guerra@outlook.com", "Test Email App", "Test Content");
     }
 
     private void ResetForm()
