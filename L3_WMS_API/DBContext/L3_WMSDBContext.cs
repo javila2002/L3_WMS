@@ -1,4 +1,5 @@
 ﻿using L3_WMS_Models;
+using L3_WMS_Models.PasswordManagement;
 using Microsoft.EntityFrameworkCore;
 
 namespace L3_WMS_API.DBContext
@@ -16,7 +17,8 @@ namespace L3_WMS_API.DBContext
         // Role Related Tables
         public DbSet<Role> Roles { get; set; }
         public DbSet<Privilege> Privileges { get; set; }
-        
+        public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
+
         public L3_WMSDBContext(DbContextOptions<L3_WMSDBContext> options) : base(options)
         {
         }
@@ -90,6 +92,9 @@ namespace L3_WMS_API.DBContext
             modelBuilder.Entity<Usuario>()
             .Property(e => e.Creado)
             .HasDefaultValueSql("GETDATE()");
+
+            modelBuilder.Entity<PasswordResetToken>()
+                .HasNoKey();
         }
        
     }
