@@ -10,6 +10,8 @@ namespace L3_WMS_Models.PasswordManagement
 {
     public class PasswordResetToken
     {
+        [Key]
+        public int? Id { get; set; } = null!;
         public string UserEmail { get; set; } = string.Empty;
 
         [MaxLength(64)] //we are using 64 character hexadecimal string

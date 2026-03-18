@@ -92,9 +92,6 @@ namespace L3_WMS_API.DBContext
             modelBuilder.Entity<Usuario>()
             .Property(e => e.Creado)
             .HasDefaultValueSql("GETDATE()");
-
-            modelBuilder.Entity<PasswordResetToken>()
-                .HasNoKey();
         }
        
     }

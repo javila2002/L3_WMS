@@ -27,6 +27,7 @@ builder.Services.AddSingleton<IAreasService, AreasService>();
 builder.Services.AddSingleton<ICompaniaService, CompaniasService>();
 builder.Services.AddSingleton<IRoleManagementService, RoleManagementService>();
 builder.Services.AddSingleton<IEmailService, EmailService>();
+builder.Services.AddSingleton<ISecurityManagementService, SecurityManagementService>();
 
 var app = builder.Build();
 
