@@ -1,4 +1,5 @@
-﻿using L3_WMS_Models.PasswordManagement;
+﻿using L3_WMS_Models;
+using L3_WMS_Models.PasswordManagement;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,5 +12,6 @@ namespace L3_WMS.Shared.Services
     {
         public Task<bool> IsEmailAllowedForPasswordChangeAsync(UserPasswordData pData);
         public Task<bool> SubmitPasswordChange(UserPasswordData pData);
+        public Task<Usuario?> DoLogin(UserPasswordData pData);
     }
 }

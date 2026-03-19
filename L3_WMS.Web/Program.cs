@@ -29,6 +29,9 @@ builder.Services.AddSingleton<IRoleManagementService, RoleManagementService>();
 builder.Services.AddSingleton<IEmailService, EmailService>();
 builder.Services.AddSingleton<ISecurityManagementService, SecurityManagementService>();
 
+//Session variables control
+builder.Services.AddScoped<ISessionManager, SessionManager>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

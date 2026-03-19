@@ -47,10 +47,12 @@ namespace L3_WMS_API.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<ActionResult<string>> DoLogin(EmailPasswordData emailData)
+        public async Task<ActionResult<Usuario?>> DoLogin(UserPasswordData emailData)
         {
             Usuario? user = await _context.Usuarios
-                .Where(e => e.Email == emailData.Email)
+                .Include(u => u.Rol)
+                .ThenInclude(r => r.Privileges)
+                .Where(u => u.Email == emailData.UserEmail)
                 .FirstOrDefaultAsync();
 
             if (user == null)
@@ -61,19 +63,19 @@ namespace L3_WMS_API.Controllers
             PasswordHasher hasher = new();
             if (hasher.Verify(emailData.Password, user.Password))
             {
-                return Ok("Login correcto");
+                return Ok(user);
             }
             else
             {
-                return BadRequest("Login incorrecto");
+                return BadRequest();
             }
         }
 
         [HttpPost]
-        public async Task<ActionResult<string>> CreateNewPasswordResetAsync(EmailPasswordData emailData)
+        public async Task<ActionResult<string>> CreateNewPasswordResetAsync(UserPasswordData emailData)
         {
             PasswordResetToken tokenData = new();
-            tokenData.UserEmail = emailData.Email;
+            tokenData.UserEmail = emailData.UserEmail;
             tokenData.Token = TokenGenerator.GetStringToken();
             tokenData.TokenExpiry = DateTime.UtcNow.AddHours(1);//TODO: Definir cuanto tiempo vamos a dejar para expirar
 
@@ -128,11 +130,5 @@ namespace L3_WMS_API.Controllers
             _context.PasswordResetTokens.Remove(tokenData);
             await _context.SaveChangesAsync();
         }
-    }
-
-    public class EmailPasswordData
-    {
-        public string Email { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
     }
 }

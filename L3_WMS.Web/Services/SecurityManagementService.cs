@@ -32,6 +32,18 @@ namespace L3_WMS.Web.Services
             return false;
         }
 
+        public async Task<Usuario?> DoLogin(UserPasswordData pData)
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/PasswordManagement/login");
+            var response = await _http.PostAsJsonAsync(fullUri, pData);
+            Usuario? userData = null;
+            if (response.IsSuccessStatusCode)
+            {
+                userData = await response.Content.ReadFromJsonAsync<Usuario>();
+            }
+            return userData;
+        }
+
         //public async Task<List<Role>> GetAllRecordsAsync()
         //{
 

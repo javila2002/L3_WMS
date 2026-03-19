@@ -1,6 +1,13 @@
 ﻿@page "/"
+
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models.Helper;
+@using L3_WMS_Models.PasswordManagement;
+@using L3_WMS_Models;
 @layout Layout.LandingLayout
 @inject NavigationManager Navigation
+@inject ISessionManager sessionManager;
+@inject ISecurityManagementService securityService;
 
 
 <div class="w-100 vh-100  m-0 p-0 d-flex">
@@ -66,8 +73,6 @@
 
     </div>
 
-
-
 </div>
 
 
@@ -76,10 +81,50 @@
     private string correo { get; set; } = string.Empty;
     private string val_code { get; set; } = string.Empty;
 
-
-    private void OnButtonClick()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        Navigation.NavigateTo("/Home");
+        // string? correoTemp;
+
+        // if (firstRender)
+        // {
+        //     correoTemp = await sessionManager.GetDataAsync("userEmail");
+        //     if (correo != null)
+        //     {
+        //         savedCorreo = correoTemp;
+        //         StateHasChanged();
+        //     }
+        // }
+    }
+
+    private async Task OnButtonClick()
+    {
+        UserPasswordData pData = new()
+            {
+                Password = val_code,
+                UserEmail = correo
+            };
+        Usuario? user =  await securityService.DoLogin(pData);
+        if (user == null)
+        {
+            //BAD LOGIN
+        }
+        else
+        {
+            await SaveSession(user);
+            Navigation.NavigateTo("/Home");
+        }
+
+    }
+
+    private async Task SaveSession(Usuario user)
+    {
+        await sessionManager.SetDataAsync(UserSession.UserID, user.Id.ToString()!);
+        List<string> privileges = new();
+        foreach (Privilege privilege in user.Rol.Privileges)
+        {
+            privileges.Add($"{privilege.ModuleName}.{privilege.PrivilegeName}");
+        }
+        await sessionManager.SetDataListAsync(UserSession.Privileges, privileges);
     }
 
     private void RequestRegister()
