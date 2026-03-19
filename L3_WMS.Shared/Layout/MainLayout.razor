@@ -1,11 +1,23 @@
-﻿@using L3_WMS.Shared.Services;
+﻿@using L3_WMS.Shared.Code
+@using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
 @using L3_WMS.Shared.Components;
+@using L3_WMS_Models.Helper
+@using BlazorBootstrap;
+
+@inject ISessionManager sessionManager;
+@inject NavigationManager Navigation
 
 @inherits LayoutComponentBase
 
 <div class="page">
     <div class="sidebar">
+        <div style="color:aliceblue">
+            Usuario: @loggedUser
+        </div>
+        <div>
+            <Button Color="ButtonColor.Danger" Size="ButtonSize.ExtraSmall" @onclick="LogoutUser">Salir</Button>
+        </div>
         <NavMenu />
     </div>
 
@@ -31,3 +43,35 @@
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code
+{
+    private string loggedUser = "";
+    private UserSession userSession;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userSession = new(sessionManager);
+            await userSession.LoadSessionAsync();
+
+            if (string.IsNullOrWhiteSpace(userSession.UserID))
+            {
+                //if there is no user, clean all possible data and go back to login screen
+                await LogoutUser();
+            }
+            else
+            {
+                loggedUser = userSession.UserName;
+                StateHasChanged();
+            }
+        }
+    }
+
+    protected async Task LogoutUser()
+    {
+        await userSession.EndSessionAsync();
+        Navigation.NavigateTo("/");
+    }
+}

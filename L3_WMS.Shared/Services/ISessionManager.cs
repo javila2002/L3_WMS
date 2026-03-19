@@ -12,5 +12,6 @@ namespace L3_WMS.Shared.Services
         public Task SetDataAsync(string key, string content);
         public Task SetDataListAsync(string key, List<string> content);
         public Task<List<string>> GetDataListAsync(string key);
+        public Task DeleteDataAsync(string key);
     }
 }

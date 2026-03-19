@@ -63,5 +63,10 @@ namespace L3_WMS.Web.Services
             }
             return data;
         }
+
+        public async Task DeleteDataAsync(string key)
+        {
+            await localStorage.DeleteAsync(key);
+        }
     }
 }
