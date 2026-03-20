@@ -11,10 +11,10 @@ namespace L3_WMS.Shared.Code
 {
     public class UserSession
     {
-        private const string UserIDKey = "UserID";
-        private const string UserNameKey = "UserName";
-        private const string UserEmailKey = "UserEmail";
-        private const string PrivilegesKey = "Privileges";
+        public const string UserIDKey = "UserID";
+        public const string UserNameKey = "UserName";
+        public const string UserEmailKey = "UserEmail";
+        public const string PrivilegesKey = "Privileges";
 
         public string UserID { get; private set; } = "";
         public string UserName { get; private set; } = "";
