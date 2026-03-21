@@ -1,11 +1,5 @@
 ﻿using L3_WMS.Shared.Services;
 using L3_WMS_Models;
-using L3_WMS_Models.Helper;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace L3_WMS.Shared.Code
 {
@@ -14,16 +8,19 @@ namespace L3_WMS.Shared.Code
         public const string UserIDKey = "UserID";
         public const string UserNameKey = "UserName";
         public const string UserEmailKey = "UserEmail";
+        public const string RoleNameKey = "RoleName";
         public const string PrivilegesKey = "Privileges";
 
+        public bool IsLogged { get; private set; } = false;
         public string UserID { get; private set; } = "";
         public string UserName { get; private set; } = "";
         public string UserEmail { get; private set; } = "";
+        public string RoleName { get; private set; } = "";
         public List<string> Privileges { get; private set; } = new List<string>();
 
         private ISessionManager _sessionManager;
 
-        public UserSession(ISessionManager sessionManager)
+        public void SetSessionManager(ISessionManager sessionManager)
         {
             _sessionManager = sessionManager;
         }
@@ -34,6 +31,7 @@ namespace L3_WMS.Shared.Code
             await _sessionManager.SetDataAsync(UserIDKey, user.Id.ToString()!);
             await _sessionManager.SetDataAsync(UserNameKey, user.NombreCompleto);
             await _sessionManager.SetDataAsync(UserEmailKey, user.Email);
+            await _sessionManager.SetDataAsync(RoleNameKey, user.Rol.Name);
             List<string> privileges = new();
             foreach (Privilege privilege in user.Rol.Privileges)
             {
@@ -49,19 +47,31 @@ namespace L3_WMS.Shared.Code
             UserID = await _sessionManager.GetDataAsync(UserIDKey) ?? string.Empty;
             UserName = await _sessionManager.GetDataAsync(UserNameKey) ?? string.Empty;
             UserEmail = await _sessionManager.GetDataAsync(UserEmailKey) ?? string.Empty;
+            RoleName = await _sessionManager.GetDataAsync(RoleNameKey) ?? string.Empty;
             Privileges = await _sessionManager.GetDataListAsync(PrivilegesKey);
+            if (string.IsNullOrWhiteSpace(UserID))
+            {
+                IsLogged = false;
+            }
+            else
+            {
+                IsLogged = true;
+            }
         }
 
         public async Task EndSessionAsync()
         {
+            IsLogged = false;
             UserID = "";
             UserName = "";
             UserEmail = "";
+            RoleName = "";
             Privileges.Clear();
 
             await _sessionManager.DeleteDataAsync(UserIDKey);
             await _sessionManager.DeleteDataAsync(UserNameKey);
             await _sessionManager.DeleteDataAsync(UserEmailKey);
+            await _sessionManager.DeleteDataAsync(RoleNameKey);
             await _sessionManager.DeleteDataAsync(PrivilegesKey);
         }
     }

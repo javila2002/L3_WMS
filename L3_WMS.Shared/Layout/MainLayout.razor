@@ -5,20 +5,14 @@
 @using L3_WMS_Models.Helper
 @using BlazorBootstrap;
 
-@inject ISessionManager sessionManager;
 @inject NavigationManager Navigation
 
 @inherits LayoutComponentBase
 
 <div class="page">
     <div class="sidebar">
-        <div style="color:aliceblue">
-            Usuario: @loggedUser
-        </div>
-        <div>
-            <Button Color="ButtonColor.Danger" Size="ButtonSize.ExtraSmall" @onclick="LogoutUser">Salir</Button>
-        </div>
         <NavMenu />
+        <AdvWrksLogin @ref="loginComponent" OnSessionEnd="@LogOutHandle" />
     </div>
 
     <main>
@@ -46,32 +40,22 @@
 
 @code
 {
-    private string loggedUser = "";
-    private UserSession userSession;
+    private AdvWrksLogin loginComponent;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            userSession = new(sessionManager);
-            await userSession.LoadSessionAsync();
-
-            if (string.IsNullOrWhiteSpace(userSession.UserID))
-            {
-                //if there is no user, clean all possible data and go back to login screen
-                await LogoutUser();
-            }
-            else
-            {
-                loggedUser = userSession.UserName;
-                StateHasChanged();
+            await loginComponent.WaitForSessionInit();
+            if (!loginComponent.userSession.IsLogged)
+            {             
+                Navigation.NavigateTo("/");
             }
         }
     }
 
-    protected async Task LogoutUser()
+    private void LogOutHandle()
     {
-        await userSession.EndSessionAsync();
         Navigation.NavigateTo("/");
     }
 }

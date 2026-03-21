@@ -1,0 +1,62 @@
+﻿@using L3_WMS.Shared.Code
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using BlazorBootstrap;
+@inject ISessionManager sessionManager;
+
+<div class="flex-column">
+    <p>@userSession.UserName</p>
+    <p>@userSession.RoleName</p>
+    <Button Color="ButtonColor.Danger" Size="ButtonSize.ExtraSmall" @onclick="LogoutUser">Salir</Button>
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback OnSessionEnd { get; set; }
+
+    public UserSession userSession { get; private set; } = new();
+    public bool SessionAvailable { get; private set; } = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userSession.SetSessionManager(sessionManager);
+            await userSession.LoadSessionAsync();
+            SessionAvailable = true;
+            StateHasChanged();
+        }
+    }
+
+    public async Task SetNewSessionWithAsync(Usuario user)
+    {
+        await WaitForSessionInit();
+        await userSession.SaveNewUserSessionAsync(user);
+        await userSession.LoadSessionAsync();
+        StateHasChanged();
+    }
+
+    public async Task LoadSessionAsync()
+    {
+        await WaitForSessionInit();
+        await userSession.LoadSessionAsync();
+        StateHasChanged();
+
+    }
+
+    private async Task LogoutUser()
+    {
+        await WaitForSessionInit();
+        await userSession.EndSessionAsync();
+        StateHasChanged();
+        await OnSessionEnd.InvokeAsync();
+    }
+
+    public async Task WaitForSessionInit()
+    {
+        while (!SessionAvailable)
+        {
+            await Task.Delay(100);
+        }
+    }
+}

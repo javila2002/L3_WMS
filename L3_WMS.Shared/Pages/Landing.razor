@@ -88,7 +88,8 @@
     {
         if (firstRender)
         {
-            userSession = new(sessionManager);
+            userSession = new();
+            userSession.SetSessionManager(sessionManager);
             await userSession.LoadSessionAsync();
 
             if (!string.IsNullOrWhiteSpace(userSession.UserID))
