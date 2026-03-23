@@ -4,7 +4,9 @@
 @using BlazorBootstrap
 @using System.ComponentModel.DataAnnotations
 @using L3_WMS.Shared.Services;
+@using L3_WMS_Models
 
+@inject ICompaniaService CompaniaService;
 @inject IEmailService EmailService;
 
 <style>
@@ -84,10 +86,21 @@
 
                 <div class="form-group row mb-3">
                     <label class="col-md-2 col-form-label">Nombre de la Compañia: <span class="text-danger">*</span></label>
-                    <div class="col-md-10">
+                    @* <div class="col-md-10">
                         <TextInput @bind-Value="@newUser.Company" Placeholder="Introduzca el nombre de su compañia." />
                         <ValidationMessage For="@(() => newUser.Company)" />
-                    </div>
+                    </div> *@
+                    <select class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="@newUser.Company" Placeholder="i.e.: Operaciones">
+                        <option value="NoValidCompanyName">-- Selecciona la Compañia --</option>
+                        @if (companyList != null)
+                        {
+                            @foreach (var compania in companyList)
+                            {
+                                <option value="@compania.Nombre">@compania.Nombre</option>
+                            }
+                        }
+                    </select>
+                    <ValidationMessage For="@(() => newUser.Company)" />
                 </div>
 
                 <div class="row">
@@ -108,19 +121,26 @@
     private UserRegisterData newUser = new();
     private EditContext? editContext;
 
+    private List<Compania>? companyList;
+
     private bool isSendingEmail = false;
     private string sendingEmailText = "Enviando...";
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         editContext = new EditContext(newUser);
-        base.OnInitialized();
+        await FillCompanias();
+    }
+
+    private async Task FillCompanias()
+    {
+        companyList = await CompaniaService.GetAllRecordsAsync();
     }
 
     public async void HandleOnValidSubmit()
     {
         // additional check
-        if (editContext!.Validate())
+        if (editContext!.Validate() && CustomValidationPassed())
         {
             isSendingEmail = true;
             StateHasChanged();
@@ -135,10 +155,19 @@
         }
     }
 
+    private bool CustomValidationPassed()
+    {
+        if (string.IsNullOrWhiteSpace(newUser.Company)) return false;
+        if (newUser.Company == "NoValidCompanyName") return false;
+
+        return true;
+    }
+
     private void ResetForm()
     {
         newUser = new();
         editContext = new EditContext(newUser);
+        StateHasChanged();
     }
 
     private string GetEmailContent()
@@ -165,6 +194,27 @@
         public string? Phone { get; set; }
 
         [Required(ErrorMessage = "Se require el nombre de su compañia")]
+        [MustNotBeEmptyOrDefaultValue("NoValidCompanyName")]
         public string? Company { get; set; }
+    }
+
+    public class MustNotBeEmptyOrDefaultValueAttribute : ValidationAttribute
+    {
+        private readonly string _defaultValue;
+
+        public MustNotBeEmptyOrDefaultValueAttribute(string defaultValue)
+        {
+            _defaultValue = defaultValue;
+        }
+
+        protected override ValidationResult IsValid(object value, ValidationContext validationContext)
+        {
+            if (value != null && value.ToString() != _defaultValue)
+            {
+                return ValidationResult.Success;
+            }
+
+            return new ValidationResult(ErrorMessage ?? $"Se requiere seleccionar una compañia.", new[] { validationContext.MemberName });
+        }
     }
 }
