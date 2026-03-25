@@ -149,7 +149,10 @@
             StateHasChanged();
             try
             {
-                await emailService.SendEmailAsync("L3_WMS Solicitud de Registro de Usuario", GetEmailContent());
+                MessageProperties message = new();
+                message.Subject = "L3_WMS Solicitud de Registro de Usuario";
+                message.Content = GetEmailContent();
+                await emailService.SendEmailToSystemAsync(message);
             }
             catch { }
             isSendingEmail = false;
