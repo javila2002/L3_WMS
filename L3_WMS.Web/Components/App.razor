@@ -37,14 +37,16 @@
     <script src="_content/Blazor.Bootstrap/blazor.bootstrap.js"></script>
 
     <script src="_content/L3_WMS.Shared/js/L3WMS_Module.js"></script>
-    <script src="firebase-messaging-sw.js"></script> <!--DO NOT MOVE THIS FILE FROM WWWROOT ON L3_WMS.WEB: FIREBASE REQUIRES IT TO BE ON ROOT-->
+    <!--<script src="firebase-messaging-sw.js"></script> DO NOT MOVE THIS FILE FROM WWWROOT ON L3_WMS.WEB: FIREBASE REQUIRES IT TO BE ON ROOT-->
 
     <!--Firebase Related-->
     <script type="module">
+        
+
         // Import the functions you need from the SDKs you need
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
         // TODO: Add SDKs for Firebase products that you want to use
-        import { getMessaging, getToken} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-messaging.js"
+        import { getMessaging, onMessage, getToken} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-messaging.js"
 
         // Your web app's Firebase configuration
         const firebaseConfig = {
@@ -81,6 +83,34 @@
                 }).catch((err) => {
                     console.log('An error occurred while retrieving token. ', err);
                 });
+
+         // file imported as service worker
+        navigator.serviceWorker.register('/firebase-messaging-sw.js', { updateViaCache: 'none' })
+        .then((registration) => {
+          // Registration was successful
+          console.log('Service Worker registered with scope: ', registration.scope);
+          // ... get token logic using the 'messaging' object
+        }).catch((err) => {
+          // registration failed :(
+          console.log('Service Worker registration failed: ', err);
+        });
+
+        // Handle incoming messages. Called when:
+        // - a message is received while the app has focus
+        // - the user clicks on an app notification created by a service worker
+        //   `messaging.onBackgroundMessage` handler.
+
+        onMessage(messaging, (payload) => {
+            console.log('Message received. ', payload);
+
+            const notificationTitle = 'Background Message Title';
+            const notificationOptions = {
+                body: 'Background Message body.',
+                icon: '/firebase-logo.png'
+            };
+
+            const notification = new Notification(notificationTitle, notificationOptions);
+        });
 
         // Notification.requestPermission().then((permission) => {
         //       if (permission === 'granted') {
