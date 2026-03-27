@@ -15,4 +15,10 @@
     <ProjectReference Include="..\L3_WMS.Shared\L3_WMS.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="wwwroot\firebase-messaging-sw.js">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>
