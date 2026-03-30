@@ -1,0 +1,248 @@
+﻿@typeparam TItem;
+
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+@using BlazorBootstrap;
+@using L3_WMS.Shared.Components.Helpers;
+
+<div id="AdvWrksList@_uniqueId">
+	@* HEADER COMPONENTE *@
+	<div id="AdvWrksListMiniTool" class="pb-1 d-flex me-1  @GetClassforHeader()">
+		<TextInput id="txtInputAgregate" @bind-Value="txtEditItem" class="list_agregater_input aw-imageconfig aw-imageconfig-Clasification" Placeholder="Ingresa aqui nuevo valor para la lista"></TextInput>
+		<AdvWorksButton OnClick="@Add" IsEnabled="@IsActionEnabled">@((IsUpdatingItem) ? "Actualizar" : "Agregar")</AdvWorksButton>
+	</div>
+	
+	@*EMPTY COMPONENT*@
+	<div id="onlyreader" class="@GetClassforEmpty()">
+		<p> -- Sin registros -- </p>
+	</div>
+
+	<SortableList Class="list_bracer"
+				  TItem="TItem"
+				  Data="Data"
+				  AllowSorting="false"
+				 
+	Context="item"
+	IsLoading="isLoading"
+	>
+
+
+		<ItemTemplate>
+			@*LISTADO*@
+
+			<div class="d-flex">
+				<div class="w-75 list-group-item-template aw-imageconfig aw-imageconfig-ClasStar advwrks-list-item @(IsSelected(item) ? "is-active" : String.Empty)"
+					 @onclick="@(() => SelectItem(item))">
+				   @ChildContent!(item)
+				</div>
+				<div class="w-25 d-flex justify-content-end gap-1">
+					<div class="list-group-item-icon advwrks-list-edit-icon @(IsEditing ? "list-Adding-Mode" : "list-noAdding-Mode")"
+						 @onclick="@(() => EditItem(item))"></div>
+					<div class="list-group-item-icon advwrks-list-delete-icon @(IsEditing ? "list-Adding-Mode" : "list-noAdding-Mode")"
+						 @onclick="@(() => Delete((object)item))"></div>
+				</div>
+			</div>
+		</ItemTemplate>
+		<EmptyDataTemplate >
+				
+		</EmptyDataTemplate>
+	</SortableList>
+</div>
+@code {
+	bool isLoading = false;
+
+	[Parameter]
+	public List<TItem> Data { get; set; } = new List<TItem>();
+
+	[Parameter]
+	public String ClassImage { get; set; } = String.Empty;
+
+	[Parameter]
+	public RenderFragment<TItem>? @ChildContent { get; set; } = default!;
+
+	[Parameter]
+	public EventCallback<TrayFetchArgs> OnOpenAddTrayFetcher { get; set; }
+
+	[Parameter]
+	public EventCallback<TItem> OnSelected { get; set; }
+
+	[Parameter]
+	public EventCallback<TItem> OnEditRequested { get; set; }
+
+	[Parameter]
+	public bool IsConstranted { get; set; } = false;
+	private bool IsEditing { get; set; } = false;
+	private bool IsReading { get; set; } = true;
+	private bool IsUpdatingItem { get; set; } = false;
+	private bool IsActionEnabled { get; set; } = true;
+	private string txtEditItem { get; set; } = String.Empty;
+	private TItem? selectedItem;
+	private TItem? editingItem;
+	private Entity Parent = null!;
+	private string _uniqueId = Guid.NewGuid().ToString("N");
+
+
+	protected override void OnParametersSet()
+	{
+		if (!IsConstranted)
+		{
+			IsActionEnabled = true;
+		}
+	}
+
+	public async Task Edit(Entity? entity = null)
+	{
+		IsEditing = true;
+		IsReading = false;
+		Parent = entity!;
+
+		if (IsConstranted)
+		{
+			IsActionEnabled = entity is not null;
+		}
+	}
+
+	public async Task OnlyRead()
+	{
+		IsReading = true;
+		IsEditing = false;
+	}
+
+	private async Task SelectItem(TItem item)
+	{
+		selectedItem = item;
+		await OnSelected.InvokeAsync(item);
+	}
+
+	private async Task EditItem(TItem item)
+	{
+		editingItem = item;
+		txtEditItem = (item as Entity)!.Nombre ?? String.Empty;
+		IsUpdatingItem = true;
+
+		await OnEditRequested.InvokeAsync(item);
+	}
+
+	private bool IsSelected(TItem item)
+	{
+		return EqualityComparer<TItem>.Default.Equals(selectedItem, item);
+	}
+
+
+	private bool IsEmpty()
+	{
+		return Data.Count == 0;
+	}
+
+
+
+	private async Task Add()
+	{
+		if (txtEditItem != String.Empty)
+		{
+			if (IsUpdatingItem && editingItem is not null)
+			{
+				(editingItem! as Entity)!.Nombre = txtEditItem;
+				IsUpdatingItem = false;
+				editingItem = default;
+				txtEditItem = String.Empty;
+				return;
+			}
+
+			if (!Exist(txtEditItem)) {
+				Data.Add(await OnAddingWrapper());
+				txtEditItem = String.Empty;
+			}
+		}
+	}
+
+	public void Clear()
+	{
+		Data  = new List<TItem>();	
+	}
+
+	private bool Exist(String ItemNombre)
+	{
+		TItem foundItem = Data.Find((x) => (x as Entity)!.Nombre == ItemNombre)!;
+		return foundItem is not null;
+	}
+
+	public async Task<TItem> OnAddingWrapper()
+	{
+		var args = new TrayFetchArgs();
+		args.nombre = txtEditItem;
+		args.entity = Parent!;
+		await OnOpenAddTrayFetcher!.InvokeAsync(args);
+		return (TItem)args.value!;
+	}
+
+	public void Delete(object args)	
+	{
+		var item = (TItem)args;
+
+		if (EqualityComparer<TItem>.Default.Equals(selectedItem, item))
+		{
+			selectedItem = default;
+		}
+
+		Data.RemoveAll((x) => (x as Entity)!.Nombre == ((Entity)args)!.Nombre);
+        StateHasChanged();
+	}
+
+	private String GetClassforHeader()
+	{
+		if (IsReading)
+		{
+			if (IsConstranted && (IsEmpty() || !IsEmpty()) )
+			{
+				return "list-noAdding-Mode";
+			}
+			if (!IsConstranted && (IsEmpty() || !IsEmpty()))
+			{
+				return "list-noAdding-Mode";
+			}
+		}
+
+		if (IsEditing)
+		{
+			if (IsConstranted && (IsEmpty() || !IsEmpty()))
+			{
+				if (Parent == null || Parent != default){
+					return "";
+				}
+			}
+			if (!IsConstranted && (IsEmpty() || !IsEmpty()))
+			{
+				return "list-Adding-Mode";
+			}
+
+		}
+		return "";			
+	}
+
+	private String GetClassforEmpty()
+	{
+
+		if (IsReading)
+		{
+			if (IsEmpty())
+			{
+				return "list-Adding-Mode";
+			}
+			else
+			{
+				return "list-noAdding-Mode";
+			}
+		}
+
+		if (IsEditing)
+		{
+			return "list-noAdding-Mode";
+		}
+
+
+		return "";
+	}
+
+}

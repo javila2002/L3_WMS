@@ -1,5 +1,4 @@
-﻿
-body {
+﻿body {
     margin: 0;
     font-family: "Segoe UI", Arial, sans-serif;
     background-color: #F7F7F7;
@@ -53,7 +52,7 @@ border:2px solid red
     background-color: #FF3900
 }
 .text_color_azul_claro {
-    color: #4583B9;
+    color: #103352;
 }
 
 .text_color_azul_profundo {
@@ -68,7 +67,7 @@ border:2px solid red
 }
 
 .toolbar_color_drkorange_text {
-    color: #844F00
+    color: #844F00!important
 }
 
 .high_lighter1_lghorange_status {
@@ -95,9 +94,10 @@ border:2px solid red
 .textIpunt_Initial {
     border-radius: .7rem .7rem;
     border: 1px thick #2C3E50;
-    width: 19rem;
+    /*width: 19rem;*/
     height: 2.8em;
     padding-left:14px!important;
+   
     
 }
 .textIpunt_Initial_wrapper {
@@ -122,7 +122,6 @@ border:2px solid red
 
 
 
-/**/
 /* Left side with logistics image */
 .left-panel {
 }
@@ -192,8 +191,8 @@ table[id^="AdvWksGrid"] {
 
 
     table[id^="AdvWksGrid"] thead tr th span {
-        color: #4583B9 !important;
-        font-size: .76rem !important
+        color: #103352 !important;
+        font-size: .90rem !important
     }
 
     
@@ -264,24 +263,104 @@ table[id^="AdvWksGrid"] {
 
     .aw-section .aw-field span,
     .aw-section .aw-field input,
+    .aw-section .aw-field select,
     .aw-section .aw-holder-row .aw-holder-col span,
     .aw-section .aw-holder-row .aw-holder-col input,
-    .aw-section .aw-holder-row .aw-holder-col select
-    {
+    .aw-section .aw-holder-row .aw-holder-col select {
         line-height: 32px;
         height: 30px;
-        background-color: #FBFBFB;
+        background-color: #f5f2f2;
         display: flex;
         border-radius: 8px 8px;
         text-indent: 33px;
         font-size: .92rem !important;
         font-weight: 620 !important;
-        color: #4583B9;
+        color: #103352;
         letter-spacing: .02rem;
         font-variation-settings: "opsz" 40,"wght" 620;
         opacity: .8;
     }
 
+div[id="onlyreader"] {
+    line-height: 32px;
+    height: 30px;
+    background-color: #f5f2f2;
+    display: flex;
+    border-radius: 8px 8px;
+    text-indent: 33px;
+    font-size: .92rem !important;
+    font-weight: 620 !important;
+    color: #103352;
+    letter-spacing: .02rem;
+    font-variation-settings: "opsz" 40,"wght" 620;
+    opacity: .8;
+}
+    
+    
+          .aw-section .aw-holder-row .aw-holder-col .list-group-item
+        , .aw-section .aw-field .list-group-item{
+            line-height: 32px;
+            height: 30px;
+            background-color: #f5f2f2;
+            border: none;
+            margin: 0px;
+            padding: 0px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+            .aw-section .aw-holder-row .aw-holder-col .list-group-item .list-group-item-template {
+                padding: 0px !important;
+                height: 27px;
+                line-height: 27px;
+                margin: 0px;
+                text-indent: 33px;
+                font-size: .92rem !important;
+                font-weight: 620 !important;
+                color: #103352;
+                letter-spacing: .02rem;
+                font-variation-settings: "opsz" 40,"wght" 620;
+                opacity: .8;
+                margin-top: 2px;
+                margin-left: 2px;
+                margin-bottom: 8px;
+            }
+            .aw-section .aw-holder-row .aw-holder-col .list-group-item .list-group-item-icon {
+                height: 27px;
+                line-height: 27px;
+                width: 24px;
+                cursor: pointer;
+                background-repeat: no-repeat;
+                background-position: center;
+                background-size: 16px 16px;
+            }
+
+            .aw-section .aw-holder-row .aw-holder-col .list-group-item .advwrks-list-edit-icon {
+    background-image: url("img/toolbar_edit_icon.png");
+}
+
+.aw-section .aw-holder-row .aw-holder-col .list-group-item .advwrks-list-delete-icon {
+    background-image: url("img/toolbar_delete_icon.png");
+}
+
+            .aw-section .aw-holder-row .aw-holder-col .list-group-item:last-child {
+                border: none;
+            }
+
+             .aw-section .aw-holder-row .aw-holder-col .list-group-item:empty:only-child {
+                 display: none;
+              }
+
+
+            .list-noAdding-Mode {
+                display: none !important;
+                content: none !important;
+            }
+
+.list-Adding-Mode {
+    display: flex !important;
+    content: "" !important;
+}
+        
 
 
 div#title_circle {
@@ -311,8 +390,8 @@ div#title_circle p:nth-child(2) {
 }
 
 .aw-section input::placeholder {
-    opacity: .5;
-    color: #F1F2F4;
+    /*opacity: .8;*/
+    color: #C2C7D1;
 }
 
 
@@ -336,7 +415,7 @@ div#title_circle p:nth-child(2) {
 
 .aw-imageconfig {
     background-repeat:no-repeat;
-    background-position:7px 7px;
+    background-position:7px 5px;
 
 }
 
@@ -380,6 +459,40 @@ div#title_circle p:nth-child(2) {
     background-image: url("img/user_noEmpleado.png");
 }
 
+
+.aw-imageconfig-AddIcon {
+    background-image: url("img/toolbar_add_icon.png");
+}
+
+
+.aw-imageconfig-DeleteIcon {
+    background-image: url("img/toolbar_delete_icon.png");
+}
+
+
+
+.aw-imageconfig-Producto {
+    background-image: url("img/producto.png");
+}
+
+
+.aw-imageconfig-NombreCortoProducto {
+    background-image: url("img/Nombre_corto_prod.png");
+}
+
+
+.aw-imageconfig-ClasStar {
+    background-image: url("img/clasification_star.png");
+    background-size:15px 15px;
+    background-position-y:6px;
+}
+
+.aw-imageconfig-Clasification {
+    background-image: url("img/clasification.png");
+    background-size: 15px 15px;
+    background-position-y: 6px;
+}
+
 /*TITLE*/
 .circle {
     background-color: #FFA68C; /* Set the desired background color */
@@ -418,3 +531,69 @@ div#title_circle p:nth-child(2) {
 }
 
 
+/*ADVWRKSLIST*/
+.list_bracer {
+    flex: auto;
+    padding: 1px;
+   /* border: 1px solid #dee2e6;*/
+    
+}
+.list_agregater_input {
+   margin-right:5px
+}
+
+/*ADVWORKS BUTTON*/
+    .tool_icon  {
+    /* border: 1px solid red; */
+height: 14px;
+width: 14px;
+display: block;
+background-repeat: no-repeat;
+background-position: 0px 0px;
+
+
+}
+
+.AdvWrks_TB_Button {
+    border-radius: 8px 8px 8px 8px;
+    cursor: pointer;
+    height:29px;
+}
+
+.AdvWrks_TB_Button_Transparent {
+    background: transparent;
+    border: none;
+    padding: 0;
+    border:1px solid transparent!important
+}
+
+/* Additional styles for advwrks-list-item */
+.advwrks-list-item {
+    border-radius: 5px;
+    /* border: 1px solid transparent;*/
+    cursor: pointer;   
+  /*  transition: box-shadow 0.15s ease, border-color 0.15s ease,;*/
+}
+
+    .advwrks-list-item:hover {
+        /*border-color: #4583B9;*/
+        /*box-shadow: 0 0 2px rgba(69, 131, 185, 0.5);*/
+        background-color: #ddecfa;
+        
+    }
+
+    .advwrks-list-item.is-active {
+       /* border-color: #2F5E8A;*/
+       /* box-shadow: 0 0 2px rgba(47, 94, 138, 0.7);*/
+        text-decoration: dotted;
+        background-color: #e9ecef;
+    }
+
+.AdvWrks_TB_Button--disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.AdvWrks_TB_Button--disabled .tool_icon {
+    opacity: 0.9;
+}

@@ -1,0 +1,342 @@
+@page "/almacenes"
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+
+
+@using BlazorBootstrap;
+@inject IAlmacenesService AlmacenesService;
+@inject ICompaniaService CompaniaService;
+
+<PageTitle>Logistica 3 -Administracion de Almacenes</PageTitle>
+
+<div class="d-flex container-fluid container-responsive p-1 track3 flex-column">
+    <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected" >
+
+        <ContentList>
+            <ADVWrksGrid NameGrid="GrdAlmacenes"
+            Entity="new Almacen()"
+            Service="AlmacenesService"
+            Columns="@columnsDefinition"
+            OnRowSelection = "@SelectedAlmacen"
+            >
+            </ADVWrksGrid>
+
+
+
+        </ContentList>
+
+        <ContentView>
+            <AdvWrksViewer TItem="Almacen" Data="almacen" @ref="@viewer" DataChanged="@DataAlmacenChanged">
+
+                <div id="section" class="aw-section">
+
+                    <div class="aw-section-view-title">
+                        <p>Almacén</p>
+                    </div>
+
+
+                    <div class="aw-field">
+                        <p>Nombre:</p>
+                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Nombre</span>
+                    </div>
+                </div>
+
+
+
+                <div id="section" class="aw-section">
+
+                    <div class="aw-section-view-title ">
+                        <p>Detalles</p>
+                    </div>
+
+
+
+
+
+                        <div class="aw-field">
+                            <p>Ubicacion:</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Ubicacion</span>
+                        </div>
+
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Capacidad (Toneladas):</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Capacidad</span>
+                        </div>
+
+                        <div class="aw-holder-col">
+                            <p>Compania:</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Compania?.Nombre</span>
+                        </div>
+                    </div>
+
+
+
+
+                    <div class="aw-holder-row">
+
+                        
+                        <div class="aw-holder-col">
+                            <p>Bahias:</p>
+                            <AdvWrksList Data="@context.Bahias"
+                                         @ref="AdvListBahias"
+                                         Context="bahia"
+                                         TItem="Bahia"                                        
+                                         OnSelected="BahiaSelectedRead"
+                                         IsConstranted="false">
+                                @bahia.Nombre
+                            </AdvWrksList>
+                          
+                        </div>
+
+                        <div class="aw-holder-col">
+                            <p>Racks:</p>
+                            <AdvWrksList 
+                                    Data="selectedBahia?.Racks ?? new List<Rack>()" 
+                                    @ref="AdvListRacks" 
+                                    Context="rack" 
+                                    TItem="Rack" 
+                                    IsConstranted="true">
+                                @rack.Nombre
+                            </AdvWrksList>
+                        </div>
+
+                    </div>
+
+
+
+                </div>
+
+            </AdvWrksViewer>
+        </ContentView>
+
+        <ContentEdit>
+            <AdvWrksEditer @ref="editer" TItem="Almacen" Data="almacen"  Service="AlmacenesService">
+
+                <div id="section" class="aw-section">
+
+                    <div class="aw-section-view-title">
+                        <p>Configuración del Almacen</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Nombre:</p>
+                        <TextInput Placeholder="i.e.: Almacen Central" class="aw-imageconfig aw-imageconfig-Producto" @bind-Value="@context.Nombre"></TextInput>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Ubicacion:</p>
+                        <TextInput Placeholder="Ubicacion" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Ubicacion"></TextInput>
+                    </div>
+
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Compañia:</p>
+
+                            <select class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="@context.CompaniaId" Placeholder="i.e.: L3">
+                                <option value="0">-- Selecciona la Compañia --</option>
+                                @if (null != companias)
+                                {
+                                    @foreach (var compania in companias)
+                                    {
+                                        <option value="@compania.Id">@compania.Nombre</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Capacidad(Toneladas):</p>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Capacidad"></NumberInput>
+                        </div>
+                       
+
+                    </div>
+
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Bahias:</p>
+                            <AdvWrksList Data="@context.Bahias"
+                                         @ref="AdvListBahias"
+                                         Context="bahia"
+                                         TItem="Bahia"
+                                         OnOpenAddTrayFetcher="GetTrayBahia"
+                                         OnSelected="BahiaSelected"
+                                         IsConstranted="false">
+                                @bahia.Nombre
+                            </AdvWrksList>
+
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Racks:</p>
+                            <AdvWrksList Data="selectedBahia?.Racks ?? new List<Rack>()" @ref="AdvListRacks" Context="rack" TItem="Rack" IsConstranted="true" OnOpenAddTrayFetcher="GetTrayRack">
+                                @rack.Nombre
+                            </AdvWrksList>
+                        </div>
+
+
+                    </div>
+
+                
+                </div>
+
+
+            </AdvWrksEditer>
+
+        </ContentEdit>
+
+
+    </AdvWrksTabber>
+
+    <p @onclick="newAlmacen">New</p>
+
+    <p @onclick="DoSave">save</p>
+
+</div>
+
+
+
+@code {
+
+    private List<Almacen>? almacenes;
+    private  L3_WMS_Models.Almacen almacen = new();
+    private L3_WMS_Models.Producto producto = new();
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksViewer<Almacen> viewer = default!;
+    private AdvWrksEditer<Almacen> editer = default!;
+
+    private AdvWrksList<Bahia>? AdvListBahias = default!;
+    private AdvWrksList<Rack>? AdvListRacks = default!;
+
+    private List<Compania>? companias;
+    private Bahia? selectedBahia;
+
+
+  
+
+
+    /*selectedBahia?.Racks*/
+    private Boolean isEditing = false;
+
+    private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
+    {
+        new KeyValuePair<String,String>("Folio","Id"),
+        new KeyValuePair<String,String>("Nombre","Nombre"),
+        new KeyValuePair<String,String>("Ubicacion","Ubicacion"),
+    };
+
+
+
+    private async Task SelectedAlmacen(GridRowEventArgs<Entity> args)
+    {
+        await viewer.SetData((Almacen)args.Item);
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
+        await tabber.SelectTab(tabberArgs);
+    }
+
+
+
+    protected void DataAlmacenChanged(Almacen LoadedAlmacen)
+    {	   
+        almacen = LoadedAlmacen;
+    }
+
+    private async Task BahiaSelected(Bahia bahia)
+    {
+        selectedBahia = bahia;
+        await setEditRacksList(bahia);
+    }
+   
+
+    private async Task BahiaSelectedRead(Bahia bahia)
+    {
+        selectedBahia = bahia;
+        
+    }
+
+
+
+    protected async Task newAlmacen()
+    {
+        isEditing = false;
+        almacen = new Almacen();
+        selectedBahia = default;
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = almacen, tabType = AdvWrksTabber.TabType.edit };
+        await tabber.SelectTab(tabberArgs);
+    }
+
+
+    public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        if (args.tabType == AdvWrksTabber.TabType.edit)
+        {
+            if (!isEditing)            
+            {
+                await setEditBahiasList();               
+                await fillCompanias();
+            }
+        }
+
+    }
+
+
+
+    private void GetTrayBahia(TrayFetchArgs args)
+    {
+        Bahia newBahia = new Bahia()
+        {
+            Nombre = args?.nombre!              ,
+            Id = null
+        };
+
+        args!.value = newBahia;
+
+    }
+
+
+
+    private void GetTrayRack(TrayFetchArgs args)
+    {
+        Rack newRack = new Rack()
+        {
+          Nombre =  args?.nombre!
+         ,Bahia = (Bahia)args?.entity!
+         ,Id = null
+        };   
+        args!.value = newRack;
+    }
+
+    private async Task fillCompanias()
+    {
+        companias = await CompaniaService.GetAllRecordsAsync();
+    }
+
+}
+
+    @code{
+
+        private async Task setEditBahiasList()
+        {
+        await AdvListBahias!.Edit();
+        }
+
+    private async Task setEditRacksList(Entity args)
+        {
+        await AdvListRacks!.Edit(args);
+        }
+
+
+
+        private async Task DoSave()
+        {
+            await editer.DoSave();
+
+        }
+
+
+    }

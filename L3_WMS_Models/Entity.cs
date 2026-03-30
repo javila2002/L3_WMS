@@ -3,5 +3,8 @@
     public abstract class Entity
     {
         public abstract int? Id { get; set; }
+        public abstract string Nombre { get; set; }
+        public abstract string? EnitityType { get; set; }
+    
     }
 }

@@ -8,6 +8,6 @@ namespace L3_WMS_Models
 {
     public interface IValuable
     {
-        List<KeyValuePair<PropiedadInfo, Object>> Valores { get; set;}
+        List<PropiedadValue> Valores { get; set;}
     }
 }

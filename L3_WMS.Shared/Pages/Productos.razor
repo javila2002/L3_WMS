@@ -1,0 +1,212 @@
+﻿@page "/productos"
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+@using BlazorBootstrap;
+
+
+@inject IProductosService ProductosService;
+
+<PageTitle>Logistica 3 -Administracion de Productos</PageTitle>
+
+<div class="d-flex container-fluid container-responsive p-1 track3 flex-column">
+    <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected" >
+
+        <ContentList>
+            <ADVWrksGrid NameGrid="GrdProductos"
+            Entity="new Producto()"
+            Service="ProductosService"
+            Columns="@columnsDefinition"
+            OnRowSelection = "@SelectedProducto"
+            >
+            </ADVWrksGrid>
+
+
+
+        </ContentList>
+
+        <ContentView>
+            <AdvWrksViewer TItem="Producto" Data="producto" @ref="@viewer" DataChanged="@DataProductChanged">
+
+                <div id="section" class="aw-section">
+
+                    <div class="aw-section-view-title">
+                        <p>Producto Almacenable</p>
+                    </div>
+
+
+                    <div class="aw-field">
+                        <p>Nombre completo:</p>
+                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Nombre</span>
+                    </div>
+                </div>
+
+
+
+                <div id="section" class="aw-section">
+
+                    <div class="aw-section-view-title ">
+                        <p>Opciones</p>
+                    </div>
+
+
+                    <div class="aw-holder-row">
+
+                        <div class="aw-holder-col">
+                            <p>Nombre Corto:</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.NombreCorto</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Clasificaciones:</p>
+                            <AdvWrksList Data="@context.Clasificaciones" TItem="Clasificacion" Context="clasificacion">
+                                 @clasificacion.Nombre
+                            </AdvWrksList>
+                        </div>
+                       
+                    </div>
+
+
+
+                </div>
+
+            </AdvWrksViewer>
+        </ContentView>
+
+        <ContentEdit>
+            <AdvWrksEditer @ref="editer" TItem="Producto" Data="producto"  Service="ProductosService">
+
+                <div id="section" class="aw-section">
+
+                    <div class="aw-section-view-title">
+                        <p>Configuración del Producto</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Nombre:</p>
+                        <TextInput Placeholder="i.e.: Componentes Químicos" class="aw-imageconfig aw-imageconfig-Producto" @bind-Value="@context.Nombre"></TextInput>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Nombre Corto:</p>
+                            <TextInput Placeholder="PET" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.NombreCorto"></TextInput>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Clasificaciónes:</p>
+                            <AdvWrksList Data="@context.Clasificaciones" @ref="AdvListClasification" Context="clasificacion" OnOpenAddTrayFetcher="GetTrayClasification">                                
+                                    @clasificacion.Nombre
+                            </AdvWrksList>
+                        </div>
+                    </div>
+
+                </div>
+
+
+            </AdvWrksEditer>
+
+        </ContentEdit>
+
+
+    </AdvWrksTabber>
+
+    <p @onclick="newProducto">New</p>
+
+    <p @onclick="DoSave">save</p>
+
+</div>
+
+
+
+@code {
+
+    private List<Producto>? productos;
+    private  L3_WMS_Models.Producto producto =new();
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksViewer<Producto> viewer = default!;
+    private AdvWrksEditer<Producto> editer = default!;
+
+    private AdvWrksList<Clasificacion>? AdvListClasification = default!;
+
+
+    private Boolean isEditing = false;
+
+    private List<Area>? areas;
+
+    private List<Compania>? companias;  
+
+    private List<Role>? roles;
+
+
+    private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
+	{
+		new KeyValuePair<String,String>("Folio","Id"),
+		new KeyValuePair<String,String>("Nombre","Nombre"),
+
+	};
+
+    private void GetTrayClasification(TrayFetchArgs args)
+    {
+        Clasificacion newClasification = new Clasificacion()
+            {
+                Nombre = args?.nombre!
+              , Id = null
+            };
+
+        args!.value = newClasification;
+
+    }
+
+    private async Task SelectedProducto(GridRowEventArgs<Entity> args)
+    {
+        await viewer.SetData((Producto)args.Item);
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
+        await tabber.SelectTab(tabberArgs);
+    }
+
+    protected void DataProductChanged(Producto LoadedProducto)
+    {	   
+        producto = LoadedProducto;
+    }
+
+    protected async Task newProducto()
+    {
+        isEditing = false;
+        producto = new Producto();
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = producto, tabType = AdvWrksTabber.TabType.edit };
+        await tabber.SelectTab(tabberArgs);
+    }
+
+    public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        if (args.tabType == AdvWrksTabber.TabType.edit)
+        {
+            if (!isEditing)            
+            {
+                await setEditClafiicationList();
+            }
+        }
+
+    }
+
+}
+
+    @code{
+
+        private async Task setEditClafiicationList()
+        {
+           await AdvListClasification!.Edit();
+       
+        }
+
+
+
+        private async Task DoSave()
+        {
+            await editer.DoSave();
+
+        }
+    
+
+    }

@@ -1,5 +1,8 @@
 ﻿using L3_WMS_Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using System.Drawing;
+using System.Reflection.Emit;
 
 namespace L3_WMS_API.DBContext
 {
@@ -12,77 +15,50 @@ namespace L3_WMS_API.DBContext
         public DbSet<Usuario> Usuarios { get; set; }
         public DbSet<Area> Areas { get; set; }
         public DbSet<Compania> Compania { get; set; } = default!;
+        public DbSet<Almacen> Almacenes { get; set; } = default!;
+
+        public DbSet<Bahia> Bahias { get; set; } = default!;
+        public DbSet<Rack> Racks { get; set; } = default!;
+
 
         // Role Related Tables
         public DbSet<Role> Roles { get; set; }
         public DbSet<Privilege> Privileges { get; set; }
         public DbSet<RolePrivilege> RolePrivileges { get; set; }
-        
+
+        // Productos y esquema Propertiable
+        public DbSet<Producto> Productos { get; set; } = default!;
+
+        public DbSet<Clasificacion> Clasificaciones { get; set; } = default!;
+
+        public DbSet<PropiedadInfo> PropiedadesInfo { get; set; } = default!;
+
+        // ItemEstado table
+        public DbSet<ItemEstado> ItemEstados { get; set; } = default!;
+
+        // Embalaje table
+        public DbSet<Embalaje> Embalajes { get; set; } = default!;
+
+        public DbSet<InventarioItem> InventarioItems { get; set; } = default!;
+
+
         public L3_WMSDBContext(DbContextOptions<L3_WMSDBContext> options) : base(options)
         {
+        }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder.EnableSensitiveDataLogging();
+            optionsBuilder.LogTo(Console.WriteLine, LogLevel.Information);
+        
+
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             //base.OnModelCreating(modelBuilder);
 
-            //// Configuración de la tabla User
-            //modelBuilder.Entity<Usuario>(entity =>
-            //{
-            //    entity.ToTable("Usuarios");
-
-
-            //    // Relaciones con subcatálogos
-            //    entity.HasOne(u => u.Area);
-            //    entity.HasOne(u => u.Rol);
-            //    entity.HasOne(u => u.Compania);
-            //});
-
-            //// Configuración de subcatálogos
-            //modelBuilder.Entity<Area>(entity =>
-            //{
-
-            //    entity.HasKey(a => a.Id);
-            //    entity.Property(a => a.Nombre).IsRequired().HasMaxLength(100);
-            //});
-
-            //modelBuilder.Entity<Rol>(entity =>
-            //{
-            //    entity.HasKey(r => r.Id);
-            //    entity.Property(r => r.Nombre).IsRequired().HasMaxLength(100);
-            //});
-
-            //modelBuilder.Entity<Compania>(entity =>
-            //{
-            //    entity.HasKey(c => c.Id);
-            //    entity.Property(c => c.Nombre).IsRequired().HasMaxLength(150);
-            //});
-
-            ////A Role can have many AccessModules
-            //modelBuilder.Entity<Role>()
-            //    .HasMany(r => r.AccessModules)
-            //    .WithOne(am => am.Role)
-            //    .HasForeignKey(am => am.RoleId);
-
-
-
-            // Muchos a Muchos entre roles y privilegios V1
-            //modelBuilder.Entity<RolePrivilege>()
-            //    .HasOne(rp => rp.Role)
-            //    .WithMany(r => r.RolePrivileges)
-            //    .HasForeignKey(rp => rp.RoleId);
-
-            //modelBuilder.Entity<RolePrivilege>()
-            //    .HasOne(rp => rp.Privilege)
-            //    .WithMany(p => p.RolePrivileges)
-            //    .HasForeignKey(rp => rp.PrivilegeId);
-
-            //modelBuilder.Entity<Role>()
-            //    .HasMany(r => r.RolePrivileges)
-            //    .WithOne(r => r.Role)
-            //    .HasForeignKey(r => r.RoleId)
-            //    .IsRequired();
-
+         
             modelBuilder.Entity<Role>()
                 .HasMany(r => r.Privileges)
                 .WithMany(p => p.Roles);
@@ -91,8 +67,80 @@ namespace L3_WMS_API.DBContext
             modelBuilder.Entity<Usuario>()
             .Property(e => e.Creado)
             .HasDefaultValueSql("GETDATE()");
+
+
+
+            modelBuilder.Entity<Producto>()
+              .HasMany(p => p.Propiedades)
+              .WithOne(pi => (Producto)pi.Entity)
+              .HasForeignKey(pi => pi.EntityId);
+
+
+            modelBuilder.Entity<Producto>()
+              .HasMany(p => p.Valores)
+              .WithOne(pi => (Producto)pi.Entity)
+              .HasForeignKey(pi => pi.EntityId);
+
+
+            modelBuilder.Entity<Producto>()
+           .HasMany(p => p.Clasificaciones)
+           .WithOne(pi => pi.Producto)
+           .HasForeignKey(pi => pi.ProductoId);
+
+            modelBuilder.Entity<Almacen>()
+            .HasMany(b => b.Bahias)
+            .WithOne(a => a.Almacen)
+            .HasForeignKey(a => a.AlmacenId);
+
+
+            modelBuilder.Entity<Almacen>()
+                .HasOne(c => c.Compania)
+             ;
+
+            modelBuilder.Entity<Almacen>()
+              .HasMany<Bahia>(a => a.Bahias)
+              .WithOne(b => b.Almacen)
+              .HasForeignKey(b => b.AlmacenId)
+              .IsRequired(false);
+
+           ;
+
+            modelBuilder.Entity<Bahia>()
+              .HasMany<Rack>(a => a.Racks)
+              .WithOne(b => b.Bahia)
+              .HasForeignKey(b => b.BahiaId)
+              .IsRequired(false) ;
+
+            ;
+
+            modelBuilder.Entity<InventarioItem>()
+                .HasOne<Estancia>(i => i.Estancia)
+                .WithOne(e => e.InventoryItem)
+                .HasForeignKey<Estancia>(e => e.InventoryId)
+                .IsRequired();
+
+
+            modelBuilder.Entity<Estancia>()
+            .Property(e => e.Tiempo)
+            .HasComputedColumnSql("DATEDIFF(day, [FechaIngreso], [FechaEgreso])", stored: false);
+
+            modelBuilder.Entity<InventarioItem>()
+                .HasOne<Identificador>(i => i.Identificador)
+                .WithOne(e => e.InventoryItem)
+                .HasForeignKey<Identificador>(e => e.InventoryId)
+                .IsRequired();
+
+
+            modelBuilder.Entity<InventarioItem>()
+                .HasOne<Localizacion>(i => i.Localizacion)
+                .WithOne(e => e.InventoryItem)
+                .HasForeignKey<Localizacion>(e => e.InventoryId)
+                .IsRequired();
+
+
+
         }
-       
+
     }
    
 }

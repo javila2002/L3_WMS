@@ -2,6 +2,7 @@ using L3_WMS.Shared.Code;
 using L3_WMS.Shared.Services;
 using L3_WMS.Web.Components;
 using L3_WMS.Web.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,12 +24,16 @@ builder.Services.AddRazorComponents()
 builder.Services.AddBlazorBootstrap();
 
 // Add device-specific services used by the L3_WMS.Shared project
-builder.Services.AddSingleton<IFormFactor, FormFactor>();
-builder.Services.AddSingleton<IUsuariosService, UsuariosService>();
-builder.Services.AddSingleton<IAreasService, AreasService>();
-builder.Services.AddSingleton<ICompaniaService, CompaniasService>();
-builder.Services.AddSingleton<IRoleManagementService, RoleManagementService>();
-
+builder.Services.AddScoped<IFormFactor, FormFactor>();
+builder.Services.AddScoped<IUsuariosService, UsuariosService>();
+builder.Services.AddScoped<IAreasService, AreasService>();
+builder.Services.AddScoped<ICompaniaService, CompaniasService>();
+builder.Services.AddScoped<IRoleManagementService, RoleManagementService>();
+builder.Services.AddScoped<IProductosService, ProductosService>();
+builder.Services.AddScoped<IItemEstadoService, ItemEstadoService>();
+builder.Services.AddScoped<IAlmacenesService, AlmacenesService>();
+builder.Services.AddScoped<IEmbalajesService, EmbalajesService>();
+builder.Services.AddScoped<IInventarioItemsService, InventarioItemsService>();
 var app = builder.Build();
 
 

@@ -20,6 +20,10 @@ namespace L3_WMS_Models
         [Key]
         public override int? Id { get; set; } = null!;
 
+        public override String? EnitityType { get; set; } = "PRIVILEGE"!;
+
+        public override string Nombre { get; set; } = string.Empty;
+
         [MaxLength(100)]
         public string ModuleName { get; set; } = string.Empty;
         [MaxLength(100)]
