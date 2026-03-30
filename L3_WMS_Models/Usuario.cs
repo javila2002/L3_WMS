@@ -57,6 +57,8 @@ namespace L3_WMS_Models
 
         public DateTime Creado { get; set; }
 
+        public string Password { get; set; } = string.Empty;
+
     }
 
     public enum TipoUsuario

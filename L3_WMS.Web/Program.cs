@@ -6,8 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
-
 builder.Services.AddHttpClient("L3_WMS", client =>
 {
     client.BaseAddress = new Uri("https://localhost:7259/"); // URL del WebApi
@@ -34,8 +32,14 @@ builder.Services.AddScoped<IItemEstadoService, ItemEstadoService>();
 builder.Services.AddScoped<IAlmacenesService, AlmacenesService>();
 builder.Services.AddScoped<IEmbalajesService, EmbalajesService>();
 builder.Services.AddScoped<IInventarioItemsService, InventarioItemsService>();
-var app = builder.Build();
+builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<ISecurityManagementService, SecurityManagementService>();
 
+//Session variables control
+builder.Services.AddScoped<ISessionManager, SessionManager>();
+
+
+var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

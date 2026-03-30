@@ -14,13 +14,24 @@
 
 <h3>Roles</h3>
 
+@* Alerts and Dialogs *@
+
+<ConfirmDialog @ref="dialog" />
+
+@if (showAlert)
+{
+    <Alert @ref="warningAlert" Color="AlertColor.Warning" >
+        @currentAlertMessage <Button Color="ButtonColor.Primary" @onclick="CloseAlert">Close</Button>
+    </Alert>
+}
+
 <AdvWrksTabber @ref="tabber">
     <ContentList>
         <ADVWrksGrid NameGrid="GrdRoles"
                      Entity="new Role()"
                      Service="RoleManagementService"
                      Columns="@columnsDefinition"
-                     OnRowSelection="@GetPrivilegesForRole">
+                     OnRowSelection="@ChangeToRoleDetailView">
 
         </ADVWrksGrid>
 
@@ -35,12 +46,51 @@
                     <p>Privilegios del Rol</p>
                 </div>
 
+                <div>
+                    <Button Color="ButtonColor.Primary" @onclick="SetForNewRole"> Nuevo </Button>
+                    <Button Color="ButtonColor.Primary" @onclick="SetRoleForEdit"> Editar </Button>
+                    <Button Color="ButtonColor.Primary" @onclick="DeleteRole"> Borrar </Button>
+                    <Button Color="ButtonColor.Primary" @onclick="SaveActionHandler"> Actualizar </Button>
+                    <Button Color="ButtonColor.Danger" @onclick="CancelActionHandler"> Cancelar </Button>
+                </div>
 
                 <div class="aw-field">
                     <p>Nombre del Rol</p>
                     <span id="RoleName" class="aw-imageconfig aw-imageconfig-user_name">@context.Name</span>
+                    @if (editionState != EditionState.View)
+                    {
+                        <div class="mb-3">
+                            <TextInput @bind-Value="@NewRoleName" />
+                        </div>
+                    }
                 </div>
 
+                <div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Módulo</th>
+                                <th>Nombre</th>
+                                <th>Descripción</th>
+                                <th>Activo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var privilege in allPrivileges)
+                            {
+                                <tr>
+                                    <td>@privilege.Properties.ModuleName</td>
+                                    <td>@privilege.Properties.PrivilegeName</td>
+                                    <td>@privilege.Properties.Description</td>
+                                    <td>
+                                        <Switch @bind-Value="privilege.IsActive" Disabled="EditionDisabled"/>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    
+                </div>
 
                @*  <div class="aw-holder-row">
                     <div class="aw-holder-col">
@@ -130,8 +180,29 @@
 </AdvWrksTabber>
 
 @code {
+    private enum EditionState
+    {
+        View,
+        NewRole,
+        EditRole
+    }
+
+    //Alerts and Dialogs
+    private ConfirmDialog dialog = default!;
+    private Alert warningAlert = default!;
+    private bool showAlert = false;
+    private string currentAlertMessage = "";
+
     private List<Role>? rolesList;
-    private L3_WMS_Models.Role? role = new();
+    private Role? role = new();
+
+    private EditionState editionState = EditionState.View;
+    private List<PrivilegeState> allPrivileges = new();
+    private bool EditionDisabled = true;
+    private string NewRoleName = "";
+
+    private Role? backupRole = null;
+    private List<PrivilegeState> backupPrivileges = new();
 
     // private BaseMenuActions menuActions = new();
 
@@ -161,11 +232,285 @@
         role = receivedRole;
     }
 
-    protected async Task GetPrivilegesForRole(GridRowEventArgs<Entity> args)
+    protected async Task ChangeToRoleDetailView(GridRowEventArgs<Entity> args)
     {
         await viewer.SetData((Role)args.Item);
 
+        await SetPrivilegesState(((Role)args.Item).Privileges);
+
         AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
         await tabber.SelectTab(tabberArgs);
+
+
+    }
+
+    protected async Task SetPrivilegesState(List<Privilege> activePrivileges)
+    {
+        List<Privilege> privilegesList = await RoleManagementService.GetAllPrivilegesAsync();
+        allPrivileges = new();
+        foreach(var defaultPrivilege in privilegesList)
+        {
+            bool activeState = false;
+            var privFound = activePrivileges.Where(p => p.Id == defaultPrivilege.Id);
+            if (privFound.Count() > 0)
+            {
+                activeState = true;
+            }
+            allPrivileges.Add(new PrivilegeState
+            {
+                Properties = defaultPrivilege,
+                IsActive = activeState
+            }
+            );
+        }
+    }
+
+
+    protected void MakePrivilegesBackup()
+    {
+        backupPrivileges = new();
+        foreach (var priv in allPrivileges)
+        {
+
+            backupPrivileges.Add(new PrivilegeState
+                {
+                    IsActive = priv.IsActive,
+                    Properties = priv.Properties
+                });
+        }
+        //This method only ensure IsActive is not modified when modifying allPrivileges
+    }
+
+    protected async Task SetForNewRole()
+    {
+        backupRole = role;
+        MakePrivilegesBackup();
+
+        //Return to Latest State
+        EditionDisabled = false;
+        Role newRole = new();
+        newRole.Id = null;
+        newRole.Name = "Agrega un nuevo nombre";
+        newRole.SystemRole = false;
+
+        // We set the new empty Role
+        role = newRole;
+        // All privileges have to be reset
+        ResetAllPrivilegesOnView();
+
+        NewRoleName = "";
+        editionState = EditionState.NewRole;
+        SaveActionHandler = SaveNewRole;
+        CancelActionHandler = CancelRoleEdit;
+        //Now we wait for saveNewRole or Cancel
+    }
+
+    private void ResetAllPrivilegesOnView()
+    {
+        foreach (var p in allPrivileges)
+        {
+            p.IsActive = false;
+        }
+    }
+
+    protected async Task SetRoleForEdit()
+    {
+        if (role == null)
+        {
+            ShowAlert("No hay rol activo. Haga refrescado de la página.");
+            return;
+        }
+
+        if (role.SystemRole)
+        {
+            ShowAlert("Los roles de sistema no pueden ser modificados");
+            return;
+        }
+
+        backupRole = role;
+        MakePrivilegesBackup();
+
+        EditionDisabled = false;
+        NewRoleName = role.Name;
+
+        editionState = EditionState.EditRole;
+        SaveActionHandler = SaveEditChanges;
+        CancelActionHandler = CancelRoleEdit;
+    }
+
+    protected Func<Task> SaveActionHandler;
+    protected Func<Task> CancelActionHandler;
+
+    protected async Task SaveEditChanges()
+    {
+        SaveActionHandler = DoNothing; // avoid double click
+        CancelActionHandler = DoNothing;
+        EditionDisabled = true; // no handling switches until new action
+
+        // save new name if changed
+        if (NewRoleName != role.Name)
+        {
+            role.Name = NewRoleName;
+            bool roleWasUpdated = await RoleManagementService.UpdateRoleAsync(role);
+            if (!roleWasUpdated)
+            {
+                CloseEditionState();
+                ShowAlert("AVISO: El rol no pudo ser actualizado.");
+            }
+        }
+
+        List<int?> newPrivileges = [];
+        List<int?> removedPrivileges = [];
+        PrivilegeState? backupState;
+        foreach (var priv in allPrivileges)
+        {
+            backupState = backupPrivileges.Where(p => p.Properties.Id == priv.Properties.Id).FirstOrDefault();
+            if (backupState != null)
+            {
+                if (priv.IsActive)
+                {
+                    if (!backupState.IsActive) // si el nuevo está activo y el backup está inactivo, entonces es un nuevo privilegio 
+                    {
+                        newPrivileges.Add(priv.Properties.Id);
+                    }
+                }
+                else // si el nuevo está desactivado pero en el backup estaba activo, entonces se debe remover
+                {
+                    if (backupState.IsActive)
+                    {
+                        removedPrivileges.Add(priv.Properties.Id);
+                    }
+                }
+            }
+        }
+        int addCount = 0, removeCount = 0;
+
+        //Hacer los controladores para remover y agregar roles
+        foreach (var removedPrivilege in removedPrivileges)
+        {
+            bool success = await RoleManagementService.RemovePrivilegeFromRole(role.Id, removedPrivilege);
+            if (success)
+            {
+                removeCount++;
+            }
+        }
+
+        foreach (var newPrivilege in newPrivileges)
+        {
+            bool success = await RoleManagementService.AddPrivilegeToRole(role.Id, newPrivilege);
+            if (success)
+            {
+                addCount++;
+            }
+        }
+
+
+
+        ShowAlert($"Rol \"{role.Name}\": Se agregaron {addCount} privilegios. Se removieron {removeCount} privilegios.");
+        CloseEditionState();
+    }
+
+    private void CloseEditionState()
+    {
+        backupRole = null;
+        backupPrivileges.Clear();
+        EditionDisabled = true;
+        editionState = EditionState.View;
+    }
+
+    protected async Task DoNothing()
+    {
+    }
+
+    protected async Task SaveNewRole()
+    {
+        SaveActionHandler = DoNothing; //we don't want double click saves
+        CancelActionHandler = DoNothing;
+        EditionDisabled = true; // no handling switches until new action
+
+        role.Name = NewRoleName;
+
+        int? responseId = await RoleManagementService.SaveNewRoleAsync(role, GetActivePrivileges());
+        if (responseId != null)
+        {
+            role.Id = responseId;
+            //Dar a conocer que todo salió bien
+        }
+
+        editionState = EditionState.View;
+
+    }
+
+    protected async Task DeleteRole()
+    {
+        bool wasRoleDeleted = false;
+
+        if (role.SystemRole)
+        {
+            ShowAlert("Los roles de sistema no pueden ser borrados");
+            return;
+        }
+
+        var confirmation = await dialog.ShowAsync(
+            title: $"¿Confirma que desea borrar el rol \"{role.Name}\"?",
+            message1: "El borrado de un rol con todos sus privilegios no puede ser revertido una vez que confirme la desición.",
+            message2: "¿Proceder con el borrado?");
+
+        if (confirmation)
+        {
+            wasRoleDeleted = await RoleManagementService.DeleteRoleAsync(role.Id);
+        }
+
+        if (wasRoleDeleted)
+        {
+            ResetAllPrivilegesOnView();
+            string roleName = role.Name;
+            role.Id = null;
+            role.Name = "";
+            ShowAlert($"El Rol \"{roleName}\", junto con todos sus privilegios, fue borrado.");
+        }
+    }
+
+    protected async Task CancelRoleEdit()
+    {
+        role = backupRole;
+
+        for (int i = 0; i < allPrivileges.Count; i++)
+        {
+            allPrivileges[i].IsActive = backupPrivileges[i].IsActive;
+        }
+        CloseEditionState();
+        CancelActionHandler = DoNothing;
+        SaveActionHandler = DoNothing;
+    }
+
+    private void CloseAlert()
+    {
+        showAlert = false;
+    }
+
+    private void ShowAlert(string message)
+    {
+        currentAlertMessage = message;
+        showAlert = true;
+    }
+
+    protected List<int?> GetActivePrivileges()
+    {
+        var list = new List<int?>();
+        foreach (var p in allPrivileges)
+        {
+            if(p.IsActive)
+            {
+                list.Add(p.Properties.Id);
+            }
+        }
+        return list;
+    }
+
+    public class PrivilegeState()
+    {
+        public Privilege Properties { get; set; } = new();
+        public bool IsActive { get; set; } = false;
     }
  }

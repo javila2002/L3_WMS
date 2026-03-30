@@ -1,6 +1,14 @@
 ﻿@page "/"
+
+@using L3_WMS.Shared.Code
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models.Helper;
+@using L3_WMS_Models.PasswordManagement;
+@using L3_WMS_Models;
 @layout Layout.LandingLayout
 @inject NavigationManager Navigation
+@inject ISessionManager sessionManager;
+@inject ISecurityManagementService securityService;
 
 
 <div class="w-100 vh-100  m-0 p-0 d-flex">
@@ -55,7 +63,7 @@
    
         <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
 
-            <button id="btnRequestAccess" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="OnButtonClick">Solicitar Registro</button>
+            <button id="btnRequestAccess" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="RequestRegister">Solicitar Registro</button>
 
         </div>
 
@@ -66,8 +74,6 @@
 
     </div>
 
-
-
 </div>
 
 
@@ -76,9 +82,46 @@
     private string correo { get; set; } = string.Empty;
     private string val_code { get; set; } = string.Empty;
 
+    private UserSession? userSession;
 
-    private void OnButtonClick()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-		Navigation.NavigateTo("/Home");
+        if (firstRender)
+        {
+            userSession = new();
+            userSession.SetSessionManager(sessionManager);
+            await userSession.LoadSessionAsync();
+
+            if (!string.IsNullOrWhiteSpace(userSession.UserID))
+            {
+                //this means user is already logged in -> go to main page
+                Navigation.NavigateTo("/Home");
+            }
+        }
+    }
+
+    private async Task OnButtonClick()
+    {
+        UserPasswordData pData = new()
+            {
+                Password = val_code,
+                UserEmail = correo
+            };
+        Usuario? user =  await securityService.DoLogin(pData);
+        if (user == null)
+        {
+            //BAD LOGIN
+        }
+        else
+        {
+            await userSession!.SaveNewUserSessionAsync(user);
+            Navigation.NavigateTo("/Home");
+        }
+
+    }
+
+    private void RequestRegister()
+    {
+        Navigation.NavigateTo("/RegisterRequest");
     }
 }

@@ -1,12 +1,18 @@
-﻿@using L3_WMS.Shared.Services;
+﻿@using L3_WMS.Shared.Code
+@using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
 @using L3_WMS.Shared.Components;
+@using L3_WMS_Models.Helper
+@using BlazorBootstrap;
+
+@inject NavigationManager Navigation
 
 @inherits LayoutComponentBase
 
 <div class="page">
     <div class="sidebar">
         <NavMenu />
+        <AdvWrksLogin @ref="loginComponent" OnSessionEnd="@LogOutHandle" />
     </div>
 
     <main>
@@ -31,3 +37,25 @@
     <a href="." class="reload">Reload</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code
+{
+    private AdvWrksLogin loginComponent;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await loginComponent.WaitForSessionInit();
+            if (!loginComponent.userSession.IsLogged)
+            {             
+                Navigation.NavigateTo("/");
+            }
+        }
+    }
+
+    private void LogOutHandle()
+    {
+        Navigation.NavigateTo("/");
+    }
+}

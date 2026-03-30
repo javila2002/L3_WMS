@@ -23,10 +23,11 @@ namespace L3_WMS_Models
 
         public override string Nombre { get; set; } = string.Empty;
 
-        //System Roles can't are basic configuration and should not be erased or changed.
+        //System Roles are basic configuration and should not be erased or changed.
         public bool SystemRole { get; set; } = false;
 
-        // Mavigation Property
-        public List<Privilege> Privileges { get; } =  [];
+        // Navigation Properties
+        public List<Privilege> Privileges { get; set; } =  [];
+        //public List<Usuario> Users { get; set; } = []; //TODO: REVISAR ESTA RELACIÓN CON JOSUE, PARA SABER SI ES REQUERIDA U OPCIONAL
     }
 }

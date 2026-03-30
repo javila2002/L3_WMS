@@ -1,5 +1,4 @@
-﻿using L3_WMS_API.Controllers.SharedFunctions;
-using L3_WMS_API.DBContext;
+﻿using L3_WMS_API.DBContext;
 using L3_WMS_Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -29,6 +28,19 @@ namespace L3_WMS_API.Controllers
         {
             return await _context.Roles
                 .Include(r => r.Privileges)
+                .Select(r => new Role
+                {
+                    Id = r.Id,
+                    Name = r.Name,
+                    SystemRole = r.SystemRole,
+                    Privileges = r.Privileges.Select(p => new Privilege
+                        {
+                            Id = p.Id,
+                            ModuleName = p.ModuleName,
+                            PrivilegeName = p.PrivilegeName,
+                            Description = p.Description
+                        }).ToList()
+                })
                 .ToListAsync();
         }
 
@@ -118,12 +130,16 @@ namespace L3_WMS_API.Controllers
 
         // PUT: api/Roles/AddPrivilegeToRoleId/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        [HttpPut("{roleId}/AddPrivilegeToRoleId/{privilegeId}")]
-        public async Task<IActionResult> AddPrivilegeToRole(int? roleId, int privilegeId)
+        [HttpPut("{roleId}/AddPrivilegeWithId/{privilegeId}")]
+        public async Task<IActionResult> AddPrivilegeToRole(int? roleId, int? privilegeId)
         {
             //TODO: Add security
 
-            var role = await _context.Roles.FindAsync(roleId);
+            var role = await _context.Roles
+                .Include(r => r.Privileges)
+                .Where(r => r.Id == roleId)
+                .FirstOrDefaultAsync();
+
             if (role == null)
             {
                 return NotFound("Role was not found");
@@ -134,12 +150,18 @@ namespace L3_WMS_API.Controllers
                 return Conflict($"El Rol ID = {roleId} no puede ser modificado.");
             }
 
+            Privilege? existingPrivilege = role.Privileges.Find(p => p.Id == privilegeId);
+            if (existingPrivilege != null)
+            {
+                return Conflict($"El Rol ID = {roleId} ya tiene el privilegio.");
+            }
+            
             var privilege = await _context.Privileges.FindAsync(privilegeId);
             if (privilege == null)
             {
                 return NotFound("Privilege was not found");
             }
-            //TODO: Revisar que el rol no exista ya
+
             role.Privileges.Add(privilege);
             _context.Entry(role).State = EntityState.Modified;
 
@@ -227,8 +249,11 @@ namespace L3_WMS_API.Controllers
         {
             // When deleting a role,
             // we need to delete all related records on RolePrivileges
+            var role = await _context.Roles
+                .Include(r => r.Privileges)
+                .Where(r => r.Id == id)
+                .SingleOrDefaultAsync();
 
-            var role = await _context.Roles.FindAsync(id);
             if (role == null)
             {
                 return NotFound($"El rol con ID = {id} no existe.");
@@ -239,13 +264,39 @@ namespace L3_WMS_API.Controllers
                 return Conflict($"El rol {role.Name} es del sistema y no puede ser editado.");
             }
 
-            var privilegesList = await RolePrivilegeFunctions.GetPrivilegesByRoleID(_context, id);
-            if (privilegesList.Count > 0)
+            role.Privileges.Clear();
+            _context.Roles.Remove(role);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+
+        [HttpDelete("{roleId}/DeletePrivilege/{privilegeId}")]
+        public async Task<IActionResult> DeletePrivilegeFromRole(int? roleId, int privilegeId)
+        {
+            var foundRole = await _context.Roles
+                .Include(r => r.Privileges)
+                .Where(r => r.Id == roleId)
+                .SingleOrDefaultAsync();
+
+            if (foundRole == null)
             {
-                return Conflict($"El Rol {role.Name} aun tiene privilegios asociados y no puede ser borrado.");
+                return NotFound($"El rol con ID = {roleId} no existe.");
             }
 
-            _context.Roles.Remove(role);
+            if (foundRole.SystemRole)
+            {
+                // System Roles can't be deleted or modified
+                return Conflict($"El rol {foundRole.Name} es del sistema y no puede ser editado.");
+            }
+
+            var privilegeFound = foundRole.Privileges.FirstOrDefault(p => p.Id == privilegeId);
+            if (privilegeFound == null)
+            {
+                return NotFound($"El privilegio con ID = {privilegeId} no existe.");
+            }
+
+            foundRole.Privileges.Remove(privilegeFound);
             await _context.SaveChangesAsync();
 
             return NoContent();

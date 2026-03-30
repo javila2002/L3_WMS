@@ -1,4 +1,5 @@
 ﻿using L3_WMS_Models;
+using L3_WMS_Models.PasswordManagement;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System.Drawing;
@@ -41,6 +42,8 @@ namespace L3_WMS_API.DBContext
 
         public DbSet<InventarioItem> InventarioItems { get; set; } = default!;
 
+
+        public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
 
         public L3_WMSDBContext(DbContextOptions<L3_WMSDBContext> options) : base(options)
         {

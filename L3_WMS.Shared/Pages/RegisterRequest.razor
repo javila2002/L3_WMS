@@ -1,0 +1,220 @@
+﻿@page "/RegisterRequest"
+@layout Layout.LandingLayout
+@inject NavigationManager Navigation
+@using BlazorBootstrap
+@using System.ComponentModel.DataAnnotations
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models
+
+@inject ICompaniaService CompaniaService;
+@inject IEmailService EmailService;
+
+<style>
+    .valid.modified:not([type=checkbox]) {
+        outline: 1px solid #26b050;
+    }
+
+    .invalid {
+        outline: 1px solid red;
+    }
+
+    .validation-message {
+        color: red;
+    }
+
+    .request-form
+    {
+        margin-left: 1rem;
+        margin-right: 1rem;
+    }
+</style>
+
+<div class="azul_profundo_principal label_color_gris_claro" style="text-align:center!important">
+    <h3>Solicitud de Registro</h3>
+</div>
+
+<div class="right-panel request-form">
+    
+    <div class="my-0 mx-3 px-5 pb-4 pt-4" style="height:131px; text-align:center!important">
+        <picture>
+            <img src="_content/L3_WMS.Shared/img/L3_Logo_MEdium.png" style="
+                width: 157px;
+                height: 130px;
+                " />
+        </picture>
+    </div>
+
+    <div class="my-0 mx-3 px-5 pb-4 pt-4 ">
+        <p class="text_color_azul_claro font_style_title_init border-left-title border-right-title p-1" style="text-align:center!important">
+            Administracíon Integral <br /> de Inventario
+        </p>
+    </div>
+
+    <div class="my-0 mx-3 px-5 pb-4 pt-4 ">
+        <h4 style="text-align:center!important">¡Bienvenido!</h4>
+        <p>
+            Por favor, llene los siguientes campos para solicitar el accesso a la aplicación. Revisaremos los datos y le llegara una mensaje de confirmación cuando su cuenta haya sido creada.
+        </p>
+
+        <div>
+            <EditForm EditContext="@editContext" OnValidSubmit="HandleOnValidSubmit">
+                <DataAnnotationsValidator />
+
+                <div class="form-group row mb-3">
+                    <label class="col-md-2 col-form-label">Nombre Completo: <span class="text-danger">*</span></label>
+                    <div class="col-md-10">
+                        <TextInput @bind-Value="@newUser.UserFullName" Placeholder="Introduzca su nombre completo." />
+                        <ValidationMessage For="@(() => newUser.UserFullName)" />
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label class="col-md-2 col-form-label">E-Mail: <span class="text-danger">*</span></label>
+                    <div class="col-md-10">
+                        <TextInput @bind-Value="@newUser.Email" Placeholder="Introduzca su e-mail." />
+                        <ValidationMessage For="@(() => newUser.Email)" />
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label class="col-md-2 col-form-label">Teléfono: <span class="text-danger">*</span></label>
+                    <div class="col-md-10">
+                        <TextInput @bind-Value="@newUser.Phone" Placeholder="Introduzca su teléfono de contacto." />
+                        <ValidationMessage For="@(() => newUser.Phone)" />
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label class="col-md-2 col-form-label">Nombre de la Compañia: <span class="text-danger">*</span></label>
+                    @* <div class="col-md-10">
+                        <TextInput @bind-Value="@newUser.Company" Placeholder="Introduzca el nombre de su compañia." />
+                        <ValidationMessage For="@(() => newUser.Company)" />
+                    </div> *@
+                    <select class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="@newUser.Company" Placeholder="i.e.: Operaciones">
+                        <option value="NoValidCompanyName">-- Selecciona la Compañia --</option>
+                        @if (companyList != null)
+                        {
+                            @foreach (var compania in companyList)
+                            {
+                                <option value="@compania.Nombre">@compania.Nombre</option>
+                            }
+                        }
+                    </select>
+                    <ValidationMessage For="@(() => newUser.Company)" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12 text-right">
+                        <Button Type="ButtonType.Button" Color="ButtonColor.Secondary" Class="float-end" @onclick="ResetForm">Borrar</Button>
+                        <Button Type="ButtonType.Submit" Color="ButtonColor.Success" Class="float-end me-2" Loading=@isSendingEmail LoadingText=@sendingEmailText>Enviar Solicitud</Button>
+                    </div>
+                </div>
+
+            </EditForm>
+        </div>
+    </div>
+
+</div>
+
+@code {
+
+    private UserRegisterData newUser = new();
+    private EditContext? editContext;
+
+    private List<Compania>? companyList;
+
+    private bool isSendingEmail = false;
+    private string sendingEmailText = "Enviando...";
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(newUser);
+        await FillCompanias();
+    }
+
+    private async Task FillCompanias()
+    {
+        companyList = await CompaniaService.GetAllRecordsAsync();
+    }
+
+    public async void HandleOnValidSubmit()
+    {
+        // additional check
+        if (editContext!.Validate() && CustomValidationPassed())
+        {
+            isSendingEmail = true;
+            StateHasChanged();
+            try
+            {
+                await EmailService.SendEmailAsync("L3_WMS Solicitud de Registro de Usuario", GetEmailContent());
+            }
+            catch { }
+            isSendingEmail = false;
+            StateHasChanged();// this is used for the loading spinner  after the await
+            ResetForm();
+        }
+    }
+
+    private bool CustomValidationPassed()
+    {
+        if (string.IsNullOrWhiteSpace(newUser.Company)) return false;
+        if (newUser.Company == "NoValidCompanyName") return false;
+
+        return true;
+    }
+
+    private void ResetForm()
+    {
+        newUser = new();
+        editContext = new EditContext(newUser);
+        StateHasChanged();
+    }
+
+    private string GetEmailContent()
+    {
+        string emailTemplate =
+            "Solicitud de Registro de Cliente.\n"
+            + $"Nombre de Usuario: {newUser.UserFullName}\n"
+            + $"Email: {newUser.Email}\n"
+            + $"Phone: {newUser.Phone}\n"
+            + $"Company: {newUser.Company}\n";
+
+        return emailTemplate;
+    }
+
+    public class UserRegisterData
+    {
+        [Required(ErrorMessage = "Se requiere el nombre completo")]
+        public string? UserFullName { get; set; }
+
+        [Required(ErrorMessage = "Se requiere su e-mail")]
+        public string? Email { get; set; }
+
+        [Required(ErrorMessage = "Se requiere su teléfono de contacto")]
+        public string? Phone { get; set; }
+
+        [Required(ErrorMessage = "Se require el nombre de su compañia")]
+        [MustNotBeEmptyOrDefaultValue("NoValidCompanyName")]
+        public string? Company { get; set; }
+    }
+
+    public class MustNotBeEmptyOrDefaultValueAttribute : ValidationAttribute
+    {
+        private readonly string _defaultValue;
+
+        public MustNotBeEmptyOrDefaultValueAttribute(string defaultValue)
+        {
+            _defaultValue = defaultValue;
+        }
+
+        protected override ValidationResult IsValid(object value, ValidationContext validationContext)
+        {
+            if (value != null && value.ToString() != _defaultValue)
+            {
+                return ValidationResult.Success;
+            }
+
+            return new ValidationResult(ErrorMessage ?? $"Se requiere seleccionar una compañia.", new[] { validationContext.MemberName });
+        }
+    }
+}
