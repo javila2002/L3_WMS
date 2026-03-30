@@ -25,7 +25,7 @@ namespace L3_WMS_API.DBContext
         // Role Related Tables
         public DbSet<Role> Roles { get; set; }
         public DbSet<Privilege> Privileges { get; set; }
-        public DbSet<RolePrivilege> RolePrivileges { get; set; }
+      //  public DbSet<RolePrivilege> RolePrivileges { get; set; }
 
         // Productos y esquema Propertiable
         public DbSet<Producto> Productos { get; set; } = default!;
