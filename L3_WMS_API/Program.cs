@@ -1,5 +1,6 @@
 using L3_WMS_API.DBContext;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,7 +9,8 @@ var connectionString = builder.Configuration.GetConnectionString("DMSVisitorsMng
 
 // Inyeccin de dependencias para DbContext
 builder.Services.AddDbContext<L3_WMSDBContext>(options =>
-    options.UseSqlServer(connectionString));
+     options.UseSqlServer(connectionString)   
+    );
 
 builder.Services.AddControllers();
 builder.Services.AddControllers()
@@ -22,7 +24,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     L3_WMSDBContext context = scope.ServiceProvider.GetRequiredService<L3_WMSDBContext>();
-    context.Database.Migrate();
+    //context.Database.Migrate();
 }
 
 // Configure the HTTP request pipeline.

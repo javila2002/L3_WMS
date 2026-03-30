@@ -1,0 +1,177 @@
+@page "/embalajes"
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+@using BlazorBootstrap;
+
+@inject IEmbalajesService EmbalajesService;
+
+<PageTitle>Logistica 3 -Administracion de Embalajes</PageTitle>
+
+<div class="d-flex container-fluid container-responsive p-1 track3 flex-column">
+    <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected" >
+
+        <ContentList>
+            <ADVWrksGrid NameGrid="GrdEmbalajes"
+                         Entity="new Embalaje()"
+                         Service="EmbalajesService"
+                         Columns="@columnsDefinition"
+                         OnRowSelection="@SelectedEmbalaje">
+            </ADVWrksGrid>
+        </ContentList>
+
+        <ContentView>
+            <AdvWrksViewer TItem="Embalaje" Data="embalaje" @ref="@viewer" DataChanged="@DataEmbalajeChanged">
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Datos Generales</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Nombre del Embalaje:</p>
+                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Nombre</span>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Nombre Corto:</p>
+                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.NombreCorto</span>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Especificaciones Técnicas</p>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Peso Máximo:</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.PesoMaximo</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Alto:</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Alto</span>
+                        </div>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Ancho:</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Ancho</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Largo:</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Largo</span>
+                        </div>
+                    </div>
+                </div>
+            </AdvWrksViewer>
+        </ContentView>
+
+        <ContentEdit>
+            <AdvWrksEditer @ref="editer" TItem="Embalaje" Data="embalaje" Service="EmbalajesService">
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Datos Generales</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Nombre del Embalaje:</p>
+                        <TextInput Placeholder="i.e.: Caja estándar" class="aw-imageconfig aw-imageconfig-Producto" @bind-Value="@context.Nombre"></TextInput>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Nombre Corto:</p>
+                        <TextInput Placeholder="i.e.: CX-STD" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.NombreCorto"></TextInput>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Especificaciones Técnicas</p>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Peso Máximo:</p>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.PesoMaximo"></NumberInput>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Alto:</p>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Alto"></NumberInput>
+                        </div>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Ancho:</p>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Ancho"></NumberInput>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Largo:</p>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Largo"></NumberInput>
+                        </div>
+                    </div>
+                </div>
+            </AdvWrksEditer>
+        </ContentEdit>
+
+    </AdvWrksTabber>
+
+    <p @onclick="newEmbalaje">New</p>
+    <p @onclick="DoSave">save</p>
+</div>
+
+@code {
+    private List<Embalaje>? embalajes;
+    private Embalaje embalaje = new();
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksViewer<Embalaje> viewer = default!;
+    private AdvWrksEditer<Embalaje> editer = default!;
+    private Boolean isEditing = false;
+
+    private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
+    {
+        new KeyValuePair<String,String>("Folio","Id"),
+        new KeyValuePair<String,String>("Nombre","Nombre"),
+        new KeyValuePair<String,String>("Nombre Corto","NombreCorto"),
+        new KeyValuePair<String,String>("Peso Maximo","PesoMaximo"),
+    };
+
+    private async Task SelectedEmbalaje(GridRowEventArgs<Entity> args)
+    {
+        await viewer.SetData((Embalaje)args.Item);
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
+        await tabber.SelectTab(tabberArgs);
+    }
+
+    protected void DataEmbalajeChanged(Embalaje LoadedEmbalaje)
+    {
+        embalaje = LoadedEmbalaje;
+    }
+
+    protected async Task newEmbalaje()
+    {
+        isEditing = false;
+        embalaje = new Embalaje();
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = embalaje, tabType = AdvWrksTabber.TabType.edit };
+        await tabber.SelectTab(tabberArgs);
+    }
+
+    public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        if (args.tabType == AdvWrksTabber.TabType.edit)
+        {
+            if (!isEditing)
+            {
+                // reserved for future edit init
+            }
+        }
+    }
+
+    private async Task DoSave()
+    {
+        await editer.DoSave();
+    }
+}

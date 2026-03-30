@@ -1,40 +1,102 @@
 ﻿<div class="top-row navbar navbar-dark m-0">
-    <div class="container-fluid d-flex track1">
-        <div class="flex-column w-25 track1 sidebar_logo track2">
-          
-        </div>
-        <div class="flex-column w-75 track2">
-            s2
+    <div class="sidebar-header">
+            <span class="logo-mark"></span>
+        <div class="sidebar-title">
+            <div class="sidebar-title-main">Logistica 3</div>
+            <div class="sidebar-title-sub">Administración de Inventario</div>
         </div>
     </div>
 </div>
 
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
+<div class="nav-scrollable sidebar">   
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
+    <div class="sidebar-divider"></div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="users">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Usuarios
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="RolesViewer">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Roles
-            </NavLink>
-        </div>
+    <nav class="sidebar-menu">
+        <NavLink class="nav-link sidebar-item" href="" Match="NavLinkMatch.All">
+            <span class="nav-icon nav-icon-home"></span>
+            <span class="nav-text">Inicio</span>
+        </NavLink>
+
+        <details class="sidebar-group" open>
+            <summary class="sidebar-item">
+                <span class="nav-icon nav-icon-users"></span>
+                <span class="nav-text">Identidades</span>
+                <span class="nav-caret"></span>
+            </summary>
+            <div class="sidebar-submenu">
+                <NavLink class="nav-link sidebar-subitem" href="users">
+                    <span class="nav-icon nav-icon-user"></span>
+                    <span class="nav-text">Usuarios</span>
+                </NavLink>
+                <NavLink class="nav-link sidebar-subitem" href="RolesViewer">
+                    <span class="nav-icon nav-icon-shield"></span>
+                    <span class="nav-text">Roles y Privilegios</span>
+                </NavLink>
+            </div>
+        </details>
+
+        <details class="sidebar-group" open>
+            <summary class="sidebar-item">
+                <span class="nav-icon nav-icon-box"></span>
+                <span class="nav-text">Inventario</span>
+                <span class="nav-caret"></span>
+            </summary>
+            <div class="sidebar-submenu">
+                <NavLink class="nav-link sidebar-subitem" href="productos">
+                    <span class="nav-icon nav-icon-tag"></span>
+                    <span class="nav-text">Productos</span>
+                </NavLink>
+                <NavLink class="nav-link sidebar-subitem" href="inventarioitems">
+                    <span class="nav-icon nav-icon-archive"></span>
+                    <span class="nav-text">Inventario</span>
+                </NavLink>
+                <NavLink class="nav-link sidebar-subitem" href="estados">
+                    <span class="nav-icon nav-icon-flag"></span>
+                    <span class="nav-text">Estados</span>
+                </NavLink>
+                <NavLink class="nav-link sidebar-subitem" href="almacenes">
+                    <span class="nav-icon nav-icon-warehouse"></span>
+                    <span class="nav-text">Almacenes</span>
+                </NavLink>
+                <NavLink class="nav-link sidebar-subitem" href="embalajes">
+                    <span class="nav-icon nav-icon-package"></span>
+                    <span class="nav-text">Embalajes</span>
+                </NavLink>
+            </div>
+        </details>
+
+        <details class="sidebar-group" open>
+            <summary class="sidebar-item">
+                <span class="nav-icon nav-icon-doc"></span>
+                <span class="nav-text">Tarjas</span>
+                <span class="nav-caret"></span>
+            </summary>
+            <div class="sidebar-submenu">
+                <NavLink class="nav-link sidebar-subitem" href="RolePrivilegesViewer">
+                    <span class="nav-icon nav-icon-list"></span>
+                    <span class="nav-text">Modules</span>
+                </NavLink>
+            </div>
+        </details>
     </nav>
+
+    <div class="sidebar-divider sidebar-divider-bottom"></div>
+
+    <div class="sidebar-footer">
+        <div class="profile">
+            <div class="profile-avatar"></div>
+            <div class="profile-info">
+                <div class="profile-name">Albert Eisten</div>
+                <div class="profile-role">Administrador</div>
+            </div>
+        </div>
+        <button class="logout">
+            <span class="nav-icon nav-icon-logout"></span>
+            <span class="nav-text">Salir</span>
+        </button>
+    </div>
 </div>
 

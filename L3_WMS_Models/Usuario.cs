@@ -1,12 +1,21 @@
 ﻿using L3_WMS_Models.Helper;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace L3_WMS_Models
 {
 
     public class Usuario : Entity
     {
+
         public override int? Id { get; set; } = null!;
+
+        [NotMapped]
+        public override String? EnitityType { get; set; } = "USUARIO"!;
+        
+        public override string Nombre { get; set; } = string.Empty;
+
+
         [Required(ErrorMessage = "Nombre del contacto requerido")]
         public string NombreCompleto { get; set; } = string.Empty;
 
@@ -26,7 +35,7 @@ namespace L3_WMS_Models
         [Required]
         [Range(1, int.MaxValue, ErrorMessage = "Area a la que pertenece el usuario requerido")]
         public int? AreaId { get; set; } = null!;
-        public Area? Area { get; set; } = new()!;
+        public Area? Area { get; set; }
 
         // Enum: Tipo de Usuario
         public TipoUsuario TipoUsuario { get; set; } = TipoUsuario.Interno;
@@ -36,12 +45,12 @@ namespace L3_WMS_Models
         // Subcatálogo: Rol
         [Range(1, int.MaxValue, ErrorMessage = "Rol de privilegios requerido")]
         public int RolId { get; set; }
-        public Role Rol { get; set; } = new()!;
+        public Role Rol { get; set; }
 
         // Subcatálogo: Compañía
         [Range(1, int.MaxValue, ErrorMessage = "Compañia a la que pertenece requerido")]
         public int? CompaniaId { get; set; } = null!;
-        public Compania? Compania { get; set; } = new()!;
+        public Compania? Compania { get; set; } 
 
         // Enum: Estado
         public EstadoUsuario Estado { get; set; } = EstadoUsuario.Activo;
