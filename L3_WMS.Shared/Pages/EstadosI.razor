@@ -1,0 +1,159 @@
+@page "/estados"
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+
+@using BlazorBootstrap;
+@inject IItemEstadoService ItemEstadoService;
+
+<PageTitle>Logistica 3 - Estados de Producto</PageTitle>
+
+<div class="d-flex container-fluid container-responsive p-1 track3 flex-column">
+    <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected">
+
+        <ContentList>
+
+            <ADVWrksGrid  NameGrid="GrdEstados"
+                         Entity="new ItemEstado()"
+                         Service="ItemEstadoService"
+                         Columns="@columnsDefinition"
+                         OnRowSelection="@SelectedEstado">
+            </ADVWrksGrid>
+           
+        </ContentList>
+
+
+         <ContentView>
+     <AdvWrksViewer TItem="ItemEstado" Data="estado" @ref="viewer" DataChanged="@DataEstadoChanged">
+
+         <div id="section" class="aw-section">
+
+             <div class="aw-section-view-title">
+                 <p>Estado de Producto</p>
+             </div>
+
+             <div class="aw-field">
+                 <p>Id:</p>
+                 <span class="aw-imageconfig aw-imageconfig-Producto">@context.Id</span>
+             </div>
+
+             <div class="aw-field">
+                 <p>Nombre:</p>
+                 <span class="aw-imageconfig aw-imageconfig-Producto">@context.Nombre</span>
+             </div>
+         </div>
+
+     </AdvWrksViewer>
+ </ContentView>
+
+ <ContentEdit>
+     <AdvWrksEditer @ref="editer" TItem="ItemEstado" Data="estado"  Service="ItemEstadoService">
+
+         <div id="section" class="aw-section">
+
+             <div class="aw-section-view-title">
+                 <p>Configuración del Estado</p>
+             </div>
+
+             <div class="aw-field">
+                 <p>Nombre:</p>
+                 <TextInput Placeholder="Nombre del estado" class="aw-imageconfig aw-imageconfig-Producto" @bind-Value="@context.Nombre"></TextInput>
+             </div>
+
+         </div>
+
+     </AdvWrksEditer>
+
+ </ContentEdit>
+	
+  
+  
+  
+
+       
+
+    </AdvWrksTabber>
+
+    <p @onclick="newEstado">New</p>
+
+    <p @onclick="DoSave">save</p>
+
+</div>
+
+
+@code {
+
+    private List<ItemEstado>? estados;
+    private ItemEstado estado = new();
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksViewer<ItemEstado> viewer = default!;
+    private AdvWrksEditer<ItemEstado> editer = default!;
+
+    private Boolean isEditing = false;
+
+    private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
+    {
+        new KeyValuePair<String,String>("Folio","Id"),
+        new KeyValuePair<String,String>("Nombre","Nombre"),
+
+    };
+
+
+
+    private async Task SelectedEstado(GridRowEventArgs<Entity> args)
+    {
+        await viewer.SetData((ItemEstado)args.Item);
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
+        await tabber.SelectTab(tabberArgs);
+    }
+
+    protected void DataEstadoChanged(ItemEstado LoadedEstado)
+    {
+        estado = LoadedEstado;
+    }
+
+
+
+    protected async Task newEstado()
+    {
+        isEditing = false;
+        estado = new ItemEstado();
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = estado, tabType = AdvWrksTabber.TabType.edit };
+        await tabber.SelectTab(tabberArgs);
+    }
+
+
+    public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        if (args.tabType == AdvWrksTabber.TabType.edit)
+        {
+            if (!isEditing)
+            {
+                // If there are edit-specific initializations, add here
+            }
+        }
+
+    }
+
+}
+
+
+@code {
+
+    private async Task setEditClafiicationList()
+    {
+        //    await AdvListClasification!.Edit();
+
+    }
+
+
+
+    private async Task DoSave()
+    {
+        await editer.DoSave();
+
+    }
+
+
+}

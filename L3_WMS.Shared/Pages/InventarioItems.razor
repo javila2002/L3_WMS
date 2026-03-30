@@ -1,0 +1,472 @@
+@page "/inventarioitems"
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+@using BlazorBootstrap;
+@using Microsoft.AspNetCore.Components.Forms;
+
+@inject IInventarioItemsService InventarioItemsService;
+@inject IProductosService ProductosService;
+
+<PageTitle>Logistica 3 -Administracion de Inventario</PageTitle>
+
+<div class="d-flex container-fluid container-responsive p-1 track3 flex-column">
+    <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected" >
+
+        <ContentList>
+            <ADVWrksGrid NameGrid="GrdInventarioItems"
+                         Entity="new InventarioItem()"
+                         Service="InventarioItemsService"
+                         Columns="@columnsDefinition"
+                         OnRowSelection="@SelectedInventarioItem">
+            </ADVWrksGrid>
+        </ContentList>
+
+        <ContentView>
+            <AdvWrksViewer TItem="InventarioItem" Data="inventarioItem" @ref="@viewer" DataChanged="@DataInventarioItemChanged">
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Datos del Producto</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Producto a Almacenar</p>
+                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Producto?.Nombre</span>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Clasificacion</p>
+                        <span class="aw-imageconfig aw-imageconfig-Clasification">@context.Clasificacion?.Nombre</span>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Estancia</p>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Fecha de Ingreso</p>
+                            <span class="aw-imageconfig aw-imageconfig-user_main">@context.Estancia?.FechaIngreso.ToString("dd-MMMM-yyyy")</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Fecha de Egreso</p>
+                            <span class="aw-imageconfig aw-imageconfig-user_main">@context.Estancia?.FechaEgreso.ToString("dd-MMMM-yyyy")</span>
+                        </div>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Cantidad</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Estancia?.Cantidad</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Peso</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Estancia?.Peso</span>
+                        </div>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Tiempo Almacenado</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Estancia?.Tiempo</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Estado</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Estancia?.Estado</span>
+                        </div>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Cliente</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_company">@context.Cliente?.Nombre</span>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Identificación</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Embalaje</p>
+                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Identificador?.Embalaje?.Nombre</span>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Identificador</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Identificador?.Nombre</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Codigo</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Identificador?.Codigo</span>
+                        </div>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Lote</p>
+                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Identificador?.Lote</span>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Localizacion</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Almacen</p>
+                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Localizacion?.Almacen?.Nombre</span>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Bahia</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Localizacion?.Bahia?.Nombre</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Rack</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Localizacion?.Rack?.Nombre</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Observaciones</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Comentarios</p>
+                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Estancia?.Comentario</span>
+                    </div>
+                </div>
+            </AdvWrksViewer>
+        </ContentView>
+
+        <ContentEdit>
+            <AdvWrksEditer @ref="editer" TItem="InventarioItem" Data="inventarioItem" Service="InventarioItemsService">
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Datos del Producto</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Producto a Almacenar</p>
+                        <select class="form-control aw-imageconfig aw-imageconfig-user_area" @onchange="OnProductoChanged">
+                            <option value="">-- Selecciona producto --</option>
+                            @if (productos is not null)
+                            {
+                                @foreach (var producto in productos)
+                                {
+                                    <option value="@producto.Id" selected="@IsSelectedProducto(producto.Id)">@producto.Nombre</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Clasificacion</p>
+                        <select class="form-control aw-imageconfig aw-imageconfig-Clasification" @onchange="OnClasificacionChanged">
+                            <option value="">-- Selecciona clasificacion --</option>
+                            @if (clasificaciones is not null)
+                            {
+                                @foreach (var clasificacion in clasificaciones)
+                                {
+                                    <option value="@clasificacion.Id" selected="@IsSelectedClasificacion(clasificacion.Id)">@clasificacion.Nombre</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Estancia</p>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Fecha de Ingreso</p>
+                            <InputDate class="form-control aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Estancia.FechaIngreso" />
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Fecha de Egreso</p>
+                            <InputDate class="form-control aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Estancia.FechaEgreso" />
+                        </div>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Cantidad</p>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Estancia.Cantidad"></NumberInput>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Peso</p>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Estancia.Peso"></NumberInput>
+                        </div>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Tiempo Almacenado</p>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Estancia.Tiempo"></NumberInput>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Estado</p>
+
+                            <select class="form-control aw-imageconfig aw-imageconfig-NombreCortoProducto" @onchange="OnEstadoChanged">
+                                <option value="">-- Selecciona estado del producto --</option>
+                                @foreach (var estado in Enum.GetValues<EstadoInventoryItem>())
+                                {
+                                    <option value="@estado" selected="@IsSelectedEstado(estado)">@estado</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Cliente</p>
+                        <TextInput Placeholder="Cliente" class="aw-imageconfig aw-imageconfig-user_company" @bind-Value="@context.Cliente.Nombre"></TextInput>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Identificación</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Embalaje</p>
+                        <TextInput Placeholder="Embalaje" class="aw-imageconfig aw-imageconfig-Producto" @bind-Value="@context.Identificador.Embalaje.Nombre"></TextInput>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Identificador</p>
+                            <TextInput Placeholder="Identificador" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Identificador.Nombre"></TextInput>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Codigo</p>
+                            <TextInput Placeholder="Codigo" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Identificador.Codigo"></TextInput>
+                        </div>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Lote</p>
+                        <TextInput Placeholder="Lote" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Identificador.Lote"></TextInput>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Localizacion</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Almacen</p>
+                        <TextInput Placeholder="Almacen" class="aw-imageconfig aw-imageconfig-Producto" @bind-Value="@context.Localizacion.Almacen.Nombre"></TextInput>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Bahia</p>
+                            <TextInput Placeholder="Bahia" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Localizacion.Bahia.Nombre"></TextInput>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Rack</p>
+                            <TextInput Placeholder="Rack" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Localizacion.Rack.Nombre"></TextInput>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Observaciones</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Comentarios</p>
+                        <textarea class="form-control" rows="4" @bind="@context.Estancia.Comentario"></textarea>
+                    </div>
+                </div>
+            </AdvWrksEditer>
+        </ContentEdit>
+
+    </AdvWrksTabber>
+
+    <p @onclick="newInventarioItem">New</p>
+    <p @onclick="DoSave">save</p>
+</div>
+
+@code {
+    private List<InventarioItem>? inventarioItems;
+    private List<Producto>? productos;
+    private List<Clasificacion>? clasificaciones;
+    private int? selectedProductoId;
+    private int? selectedClasificacionId;
+    private InventarioItem inventarioItem = new();
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksViewer<InventarioItem> viewer = default!;
+    private AdvWrksEditer<InventarioItem> editer = default!;
+    private Boolean isEditing = false;
+
+    protected override void OnInitialized()
+    {
+        inventarioItem = EnsureDefaults(new InventarioItem());
+        clasificaciones = new List<Clasificacion>();
+    }
+
+    private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
+    {
+        new KeyValuePair<String,String>("Folio","Id"),
+        new KeyValuePair<String,String>("Nombre","Nombre"),
+        new KeyValuePair<String,String>("Cliente","Compania"),
+    };
+
+    private async Task SelectedInventarioItem(GridRowEventArgs<Entity> args)
+    {
+        await viewer.SetData((InventarioItem)args.Item);
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
+        await tabber.SelectTab(tabberArgs);
+    }
+
+    protected void DataInventarioItemChanged(InventarioItem LoadedInventarioItem)
+    {
+        inventarioItem = EnsureDefaults(LoadedInventarioItem);
+        selectedProductoId = inventarioItem.Producto?.Id;
+        clasificaciones = inventarioItem.Producto?.Clasificaciones?.ToList() ?? new List<Clasificacion>();
+        selectedClasificacionId = inventarioItem.Clasificacion?.Id;
+    }
+
+    protected async Task newInventarioItem()
+    {
+        isEditing = false;
+        inventarioItem = EnsureDefaults(new InventarioItem());
+        selectedProductoId = null;
+        selectedClasificacionId = null;
+        clasificaciones = new List<Clasificacion>();
+        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = inventarioItem, tabType = AdvWrksTabber.TabType.edit };
+        await tabber.SelectTab(tabberArgs);
+    }
+
+    public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        if (args.tabType == AdvWrksTabber.TabType.edit)
+        {
+            if (!isEditing)
+            {
+                await fillProductos();
+            }
+        }
+    }
+
+    private async Task fillProductos()
+    {
+        productos = await ProductosService.GetAllRecordsAsync();
+    }
+
+    private void OnProductoChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null)
+        {
+            return;
+        }
+
+        if (!int.TryParse(args.Value.ToString(), out var id))
+        {
+            return;
+        }
+
+        selectedProductoId = id;
+
+        var productoSeleccionado = productos?.FirstOrDefault(p => p.Id == id);
+        inventarioItem.Producto = productoSeleccionado ?? new Producto { Id = id };
+        clasificaciones = productoSeleccionado?.Clasificaciones?.ToList() ?? new List<Clasificacion>();
+
+        if (clasificaciones.Count > 0)
+        {
+            var firstClasificacion = clasificaciones[0];
+            selectedClasificacionId = firstClasificacion.Id;
+            inventarioItem.Clasificacion = firstClasificacion;
+        }
+        else
+        {
+            selectedClasificacionId = null;
+            inventarioItem.Clasificacion = new Clasificacion();
+        }
+    }
+
+    private void OnClasificacionChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null)
+        {
+            return;
+        }
+
+        if (!int.TryParse(args.Value.ToString(), out var id))
+        {
+            return;
+        }
+
+        selectedClasificacionId = id;
+        var clasificacionSeleccionada = clasificaciones?.FirstOrDefault(c => c.Id == id);
+        inventarioItem.Clasificacion = clasificacionSeleccionada ?? new Clasificacion { Id = id };
+    }
+
+    private InventarioItem EnsureDefaults(InventarioItem item)
+    {
+        item.Producto ??= new Producto();
+        item.Clasificacion ??= new Clasificacion();
+        item.Estancia ??= new Estancia();
+        item.Identificador ??= new Identificador();
+        item.Identificador.Embalaje ??= new Embalaje();
+        item.Localizacion ??= new Localizacion();
+        item.Localizacion.Almacen ??= new Almacen();
+        item.Localizacion.Bahia ??= new Bahia();
+        item.Localizacion.Rack ??= new Rack();
+        item.Cliente ??= new Compania();
+        return item;
+    }
+
+    private async Task DoSave()
+    {
+        await editer.DoSave();
+    }
+
+    private bool IsSelectedProducto(int? id)
+    {
+        return selectedProductoId.HasValue && selectedProductoId.Value == id;
+    }
+
+    private bool IsSelectedClasificacion(int? id)
+    {
+        return selectedClasificacionId.HasValue && selectedClasificacionId.Value == id;
+    }
+
+    private bool IsSelectedEstado(EstadoInventoryItem estado)
+    {
+        return inventarioItem.Estancia?.Estado == estado;
+    }
+
+    private void OnEstadoChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null)
+        {
+            return;
+        }
+
+        if (Enum.TryParse<EstadoInventoryItem>(args.Value.ToString(), out var estado))
+        {
+            if (inventarioItem.Estancia != null)
+            {
+                inventarioItem.Estancia.Estado = estado;
+            }
+        }
+    }
+}

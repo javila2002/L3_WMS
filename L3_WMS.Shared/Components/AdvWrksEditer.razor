@@ -11,11 +11,13 @@
 <Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight"  />
 <AdvWorksModal @ref="AdvWorksModal" OnModalStatusChanged="ModelChanged" />
 <div id="adv_frame_edit" class="container-fluid w-100 d-flex flex-column">
+
     <EditForm Model="@Data" @ref="AdvWrksForm"  OnValidSubmit="HandlerOnValidSubmit" OnInvalidSubmit="HandlerOnInValidVisitSubmit">
         <DataAnnotationsValidator />
         @ChildContent!(Data!)
         <button @ref="EBSubmitter" id="Submiter" type="submit" style="display:none"></button>
 	</EditForm>
+
 </div>
 
 @code  
@@ -45,6 +47,58 @@
 
     AdvWorksModal AdvWorksModal = default!;
 
+    protected override void OnParametersSet()
+    {
+        if (Data is null)
+        {
+            Data = new TItem();
+        }
+
+        Data = EnsureDefaults(Data);
+    }
+
+    private TItem EnsureDefaults(TItem item)
+    {
+        var properties = typeof(TItem).GetProperties(BindingFlags.Instance | BindingFlags.Public);
+
+        foreach (var property in properties)
+        {
+            if (!property.CanRead || !property.CanWrite)
+            {
+                continue;
+            }
+
+            if (property.PropertyType == typeof(string))
+            {
+                continue;
+            }
+
+            if (property.PropertyType.IsValueType)
+            {
+                continue;
+            }
+
+            if (property.GetValue(item) is not null)
+            {
+                continue;
+            }
+
+            if (property.PropertyType.IsAbstract || property.PropertyType.IsInterface)
+            {
+                continue;
+            }
+
+            if (property.PropertyType.GetConstructor(Type.EmptyTypes) is null)
+            {
+                continue;
+            }
+
+            var instance = Activator.CreateInstance(property.PropertyType);
+            property.SetValue(item, instance);
+        }
+
+        return item;
+    }
 
     public void HandlerOnInValidVisitSubmit()
     {

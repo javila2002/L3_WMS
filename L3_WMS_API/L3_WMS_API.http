@@ -22,3 +22,86 @@ Content-Type: application/json
 }
 
 ###
+
+POST {{L3_WMS_API_HostAddress}}/api/productos
+Content-Type: application/json
+
+{
+   "Id":null
+  ,"Nombre":"Tereftalato"
+  ,"NombreCorto":"PET"
+  ,"Propiedades":null
+  ,"Valores":null
+  ,"Clasificaciones":[
+                        {
+                            "Id":null
+                            ,"Nombre":"TURBO"                            
+                        }
+                     ]
+}
+
+###
+
+POST {{L3_WMS_API_HostAddress}}/api/productos
+Content-Type: application/json
+
+{
+  //Producto
+}
+
+###
+
+GET {{L3_WMS_API_HostAddress}}/api/itemestado
+
+###
+
+GET {{L3_WMS_API_HostAddress}}/api/itemestado
+
+###
+
+POST {{L3_WMS_API_HostAddress}}/api/itemestado
+Content-Type: application/json
+
+{
+  "Nombre":"Activo"
+}
+
+###
+
+GET {{L3_WMS_API_HostAddress}}/api/almacenes
+
+###
+
+POST {{L3_WMS_API_HostAddress}}/api/almacenes
+Content-Type: application/json
+
+{
+   "Id":null
+   ,"Nombre":"Almacen Central"
+  ,"Ubicacion":"Ave las Torres 407 NTe Tampico Tamaulipas MExico"
+  ,"Capacidad":"50000" 
+  ,"CompaniaId":1
+}
+
+###
+
+GET {{L3_WMS_API_HostAddress}}/api/almacenes
+
+###
+
+POST {{L3_WMS_API_HostAddress}}/api/almacenes
+Content-Type: application/json
+
+{
+  //Almacen
+}
+
+###
+
+GET {{L3_WMS_API_HostAddress}}/api/almacenes
+
+###
+
+GET {{L3_WMS_API_HostAddress}}/api/inventarioitems
+
+###

@@ -60,11 +60,11 @@
                 <div class="aw-holder-row">
                     <div class="aw-holder-col">
                         <p>Area:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_area">   @context.Area!.Nombre</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_area">   @context?.Area?.Nombre</span>
                     </div>
                     <div class="aw-holder-col">
                         <p>Tipo de usuário:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_tipoUsuario">@context.TipoUsuario</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_tipoUsuario">@context?.TipoUsuario</span>
                     </div>
                 </div>
 
@@ -72,11 +72,11 @@
                 <div class="aw-holder-row">
                     <div class="aw-holder-col">
                         <p>Numero de empleado:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_NoEmpleado">@context.NumeroEmpleado</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_NoEmpleado">@context?.NumeroEmpleado</span>
                     </div>
                     <div class="aw-holder-col">
                         <p>Role:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_role">   @context.Rol.Name</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_role">   @context?.Rol?.Name</span>
                     </div>
                 </div>
 
@@ -86,12 +86,12 @@
                     <div class="aw-holder-col">
                         <p>Compañia:</p>
                         <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_company">
-                            @context.Compania!.Nombre
+                            @context?.Compania?.Nombre
                         </span>
                     </div>
                     <div class="aw-holder-col">
                         <p>Estatus:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_status">@context.Estado</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_status">@context?.Estado</span>
                     </div>
                 </div>
 

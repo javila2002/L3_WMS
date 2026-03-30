@@ -1,0 +1,827 @@
+﻿{
+  "Version": 3,
+  "AreNodeDescriptionsVisible": true,
+  "ContainerNodes": [
+    {
+      "Id": 2,
+      "ZIndex": 0,
+      "Name": "L3_WMS_Models",
+      "FullyQualifiedName": "L3_WMS_Models",
+      "Stereotype": "Namespace",
+      "ToolTip": "namespace L3_WMS_Models\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "-530.4685,-244.8332",
+      "Size": "777.5055,644.4326",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}"
+      ],
+      "NamespaceLevel": 1
+    }
+  ],
+  "LeafNodes": [
+    {
+      "Id": 1,
+      "ParentId": 2,
+      "ZIndex": 1,
+      "Name": "Item",
+      "Stereotype": "Class",
+      "ToolTip": "class L3_WMS_Models.Item\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "72.878,-105.8376",
+      "MemberAreaSize": "132,0",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"Item\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}"
+      ],
+      "FullName": "class L3_WMS_Models.Item",
+      "Description": "",
+      "IsDescriptionVisible": true,
+      "IsAbstract": false,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    },
+    {
+      "Id": 3,
+      "ParentId": 2,
+      "ZIndex": 2,
+      "Name": "Almacenaje",
+      "Stereotype": "Class",
+      "ToolTip": "class L3_WMS_Models.Almacenaje\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "-160.6569,-96.0608",
+      "MemberAreaSize": "132,0",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"Almacenaje\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}"
+      ],
+      "FullName": "class L3_WMS_Models.Almacenaje",
+      "Description": "",
+      "IsDescriptionVisible": true,
+      "IsAbstract": false,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    },
+    {
+      "Id": 4,
+      "ParentId": 2,
+      "ZIndex": 3,
+      "Name": "EstadoInventoryItem",
+      "Stereotype": "Enum",
+      "ToolTip": "enum L3_WMS_Models.EstadoInventoryItem\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "-161.7557,6.7802",
+      "MemberAreaSize": "132,0",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"EstadoInventoryItem\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}"
+      ],
+      "FullName": "enum L3_WMS_Models.EstadoInventoryItem",
+      "Description": "",
+      "IsDescriptionVisible": true,
+      "IsAbstract": false,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    },
+    {
+      "Id": 9,
+      "ParentId": 2,
+      "ZIndex": 8,
+      "Name": "Producto",
+      "Stereotype": "Class",
+      "ToolTip": "class L3_WMS_Models.Producto\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "70.3153,212.7456",
+      "MemberAreaSize": "132,0",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"Producto\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}"
+      ],
+      "FullName": "class L3_WMS_Models.Producto",
+      "Description": "",
+      "IsDescriptionVisible": true,
+      "IsAbstract": false,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    },
+    {
+      "Id": 10,
+      "ParentId": 2,
+      "ZIndex": 9,
+      "Name": "Rack",
+      "Stereotype": "Class",
+      "ToolTip": "class L3_WMS_Models.Rack\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "-388.3647,145.6392",
+      "MemberAreaSize": "132,0",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"Rack\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}"
+      ],
+      "FullName": "class L3_WMS_Models.Rack",
+      "Description": "",
+      "IsDescriptionVisible": true,
+      "IsAbstract": false,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    },
+    {
+      "Id": 13,
+      "ParentId": 2,
+      "ZIndex": 12,
+      "Name": "Almacen",
+      "Stereotype": "Class",
+      "ToolTip": "class L3_WMS_Models.Almacen\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "-394.0368,-42.2062",
+      "MemberAreaSize": "132,0",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"Almacen\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}"
+      ],
+      "FullName": "class L3_WMS_Models.Almacen",
+      "Description": "",
+      "IsDescriptionVisible": true,
+      "IsAbstract": false,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    },
+    {
+      "Id": 14,
+      "ParentId": 2,
+      "ZIndex": 13,
+      "Name": "Bahia",
+      "Stereotype": "Class",
+      "ToolTip": "class L3_WMS_Models.Bahia\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "-392.7423,46.0461",
+      "MemberAreaSize": "132,0",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"Bahia\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}"
+      ],
+      "FullName": "class L3_WMS_Models.Bahia",
+      "Description": "",
+      "IsDescriptionVisible": true,
+      "IsAbstract": false,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    },
+    {
+      "Id": 21,
+      "ParentId": 2,
+      "ZIndex": 20,
+      "Name": "Localizacion",
+      "Stereotype": "Class",
+      "ToolTip": "class L3_WMS_Models.Localizacion\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "-159.8845,81.9056",
+      "MemberAreaSize": "132,0",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"Localizacion\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}"
+      ],
+      "FullName": "class L3_WMS_Models.Localizacion",
+      "Description": "",
+      "IsDescriptionVisible": true,
+      "IsAbstract": false,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    },
+    {
+      "Id": 22,
+      "ParentId": 2,
+      "ZIndex": 21,
+      "Name": "Embalaje",
+      "Stereotype": "Class",
+      "ToolTip": "class L3_WMS_Models.Embalaje\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "-158.2563,155.838",
+      "MemberAreaSize": "132,0",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"Embalaje\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}"
+      ],
+      "FullName": "class L3_WMS_Models.Embalaje",
+      "Description": "",
+      "IsDescriptionVisible": true,
+      "IsAbstract": false,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    },
+    {
+      "Id": 35,
+      "ParentId": 2,
+      "ZIndex": 34,
+      "Name": "IPropertiable",
+      "Stereotype": "Interface",
+      "ToolTip": "interface L3_WMS_Models.IPropertiable\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "69.8231,306.159",
+      "MemberAreaSize": "132,0",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"IPropertiable\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}"
+      ],
+      "FullName": "interface L3_WMS_Models.IPropertiable",
+      "Description": "",
+      "IsDescriptionVisible": true,
+      "IsAbstract": true,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    },
+    {
+      "Id": 37,
+      "ParentId": 2,
+      "ZIndex": 36,
+      "Name": "IValuable",
+      "Stereotype": "Interface",
+      "ToolTip": "interface L3_WMS_Models.IValuable\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "-104.0334,307.3041",
+      "MemberAreaSize": "132,0",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"IValuable\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}"
+      ],
+      "FullName": "interface L3_WMS_Models.IValuable",
+      "Description": "",
+      "IsDescriptionVisible": true,
+      "IsAbstract": true,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    },
+    {
+      "Id": 38,
+      "ParentId": 2,
+      "ZIndex": 37,
+      "Name": "Compania",
+      "Stereotype": "Class",
+      "ToolTip": "class L3_WMS_Models.Compania\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "-157.4549,225.838",
+      "MemberAreaSize": "132,0",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"Compania\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}"
+      ],
+      "FullName": "class L3_WMS_Models.Compania",
+      "Description": "",
+      "IsDescriptionVisible": true,
+      "IsAbstract": false,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    },
+    {
+      "Id": 39,
+      "ParentId": 2,
+      "ZIndex": 38,
+      "Name": "Inventario",
+      "Stereotype": "Class",
+      "ToolTip": "class L3_WMS_Models.Inventario\r\nassembly: L3_WMS_Models, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Position": "-258.6878,-192.1615",
+      "MemberAreaSize": "132,0",
+      "IsPinned": true,
+      "Symbols": [
+        "{\"K\":\"NamedType\",\"N\":\"Inventario\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}"
+      ],
+      "FullName": "class L3_WMS_Models.Inventario",
+      "Description": "",
+      "IsDescriptionVisible": true,
+      "IsAbstract": false,
+      "IsStatic": false,
+      "Accessibility": "Public",
+      "Origin": "SourceCode",
+      "IsDisposable": false
+    }
+  ],
+  "Connectors": [
+    {
+      "Id": 5,
+      "SourceId": 3,
+      "TargetId": 4,
+      "ZIndex": 4,
+      "Stereotype": "Association",
+      "RoutePoints": [
+        [
+          -94.9240113660894,
+          -46.0608,
+          true
+        ],
+        [
+          -95.4885886339106,
+          6.7802,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    },
+    {
+      "Id": 7,
+      "SourceId": 1,
+      "TargetId": 3,
+      "ZIndex": 6,
+      "Stereotype": "Association",
+      "RoutePoints": [
+        [
+          72.878,
+          -78.074549166912519,
+          true
+        ],
+        [
+          -28.656900000000007,
+          -73.823850833087477,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    },
+    {
+      "Id": 11,
+      "SourceId": 1,
+      "TargetId": 9,
+      "ZIndex": 10,
+      "Stereotype": "Association",
+      "RoutePoints": [
+        [
+          138.67689868643419,
+          -55.837599999999995,
+          true
+        ],
+        [
+          136.51640131356578,
+          212.7456,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    },
+    {
+      "Id": 15,
+      "SourceId": 14,
+      "TargetId": 13,
+      "ZIndex": 14,
+      "Stereotype": "Association",
+      "RoutePoints": [
+        [
+          -327.1090043238533,
+          46.0461,
+          true
+        ],
+        [
+          -327.67009567614673,
+          7.7937999999999974,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    },
+    {
+      "Id": 17,
+      "SourceId": 14,
+      "TargetId": 10,
+      "ZIndex": 16,
+      "Stereotype": "Association",
+      "RoutePoints": [
+        [
+          -325.64342869265039,
+          96.0461,
+          true
+        ],
+        [
+          -323.46357130734964,
+          145.6392,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    },
+    {
+      "Id": 19,
+      "SourceId": 13,
+      "TargetId": 14,
+      "ZIndex": 18,
+      "Stereotype": "Association",
+      "RoutePoints": [
+        [
+          -327.67009567614673,
+          7.7937999999999974,
+          true
+        ],
+        [
+          -327.1090043238533,
+          46.0461,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    },
+    {
+      "Id": 23,
+      "SourceId": 21,
+      "TargetId": 1,
+      "ZIndex": 22,
+      "Stereotype": "Association",
+      "RoutePoints": [
+        [
+          -62.889702318912242,
+          81.9056,
+          true
+        ],
+        [
+          107.8832023189122,
+          -55.837599999999995,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    },
+    {
+      "Id": 25,
+      "SourceId": 21,
+      "TargetId": 13,
+      "ZIndex": 24,
+      "Stereotype": "Association",
+      "RoutePoints": [
+        [
+          -141.05009988655388,
+          81.9056,
+          true
+        ],
+        [
+          -280.87120011344609,
+          7.7937999999999974,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    },
+    {
+      "Id": 27,
+      "SourceId": 21,
+      "TargetId": 14,
+      "ZIndex": 26,
+      "Stereotype": "Association",
+      "RoutePoints": [
+        [
+          -159.8845,
+          96.7417704009915,
+          true
+        ],
+        [
+          -260.7423,
+          81.20992959900849,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    },
+    {
+      "Id": 29,
+      "SourceId": 21,
+      "TargetId": 10,
+      "ZIndex": 28,
+      "Stereotype": "Association",
+      "RoutePoints": [
+        [
+          -159.8845,
+          125.31602506090242,
+          true
+        ],
+        [
+          -256.3647,
+          152.22877493909755,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    },
+    {
+      "Id": 31,
+      "SourceId": 1,
+      "TargetId": 21,
+      "ZIndex": 30,
+      "Stereotype": "Association",
+      "RoutePoints": [
+        [
+          107.8832023189122,
+          -55.837599999999995,
+          true
+        ],
+        [
+          -62.889702318912242,
+          81.9056,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    },
+    {
+      "Id": 33,
+      "SourceId": 1,
+      "TargetId": 22,
+      "ZIndex": 32,
+      "Stereotype": "Association",
+      "RoutePoints": [
+        [
+          116.79585898264872,
+          -55.837599999999995,
+          true
+        ],
+        [
+          -70.174158982648748,
+          155.838,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    },
+    {
+      "Id": 36,
+      "SourceId": 9,
+      "TargetId": 35,
+      "ZIndex": 35,
+      "Stereotype": "Implementation",
+      "RoutePoints": [
+        [
+          136.18357371661881,
+          262.74559999999997,
+          true
+        ],
+        [
+          135.95482628338118,
+          306.159,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    },
+    {
+      "Id": 40,
+      "SourceId": 39,
+      "TargetId": 1,
+      "ZIndex": 39,
+      "Stereotype": "Association",
+      "RoutePoints": [
+        [
+          -126.68782005649712,
+          -149.97823228341997,
+          true
+        ],
+        [
+          72.878,
+          -98.020841916203352,
+          true
+        ]
+      ],
+      "IsCreatedFromModelItem": true
+    }
+  ],
+  "Labels": [
+    {
+      "Id": 6,
+      "ConnectorId": 5,
+      "ZIndex": 5,
+      "AnchorKind": "End",
+      "AnchorVector": "0,0",
+      "Size": "56,17.5",
+      "IsPinned": false,
+      "Entries": [
+        {
+          "TextColumn1": "",
+          "TextColumn2": "Estado",
+          "Tooltip": "public EstadoInventoryItem Estado { get; set; }",
+          "CanBeHidden": false,
+          "Symbol": "{\"K\":\"Property\",\"N\":\"Estado\",\"C\":{\"K\":\"NamedType\",\"N\":\"Almacenaje\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}}"
+        }
+      ]
+    },
+    {
+      "Id": 8,
+      "ConnectorId": 7,
+      "ZIndex": 7,
+      "AnchorKind": "End",
+      "AnchorVector": "0,0",
+      "Size": "61.2467,17.5",
+      "IsPinned": false,
+      "Entries": [
+        {
+          "TextColumn1": "",
+          "TextColumn2": "Almacenaje",
+          "Tooltip": "public Almacenaje Almacenaje { get; set; }",
+          "CanBeHidden": true,
+          "Symbol": "{\"K\":\"Property\",\"N\":\"Almacenaje\",\"C\":{\"K\":\"NamedType\",\"N\":\"Item\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}}"
+        }
+      ]
+    },
+    {
+      "Id": 12,
+      "ConnectorId": 11,
+      "ZIndex": 11,
+      "AnchorKind": "End",
+      "AnchorVector": "0,0",
+      "Size": "56,17.5",
+      "IsPinned": false,
+      "Entries": [
+        {
+          "TextColumn1": "",
+          "TextColumn2": "Producto",
+          "Tooltip": "public Producto Producto { get; set; }",
+          "CanBeHidden": true,
+          "Symbol": "{\"K\":\"Property\",\"N\":\"Producto\",\"C\":{\"K\":\"NamedType\",\"N\":\"Item\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}}"
+        }
+      ]
+    },
+    {
+      "Id": 16,
+      "ConnectorId": 15,
+      "ZIndex": 15,
+      "AnchorKind": "End",
+      "AnchorVector": "0,0",
+      "Size": "56,17.5",
+      "IsPinned": false,
+      "Entries": [
+        {
+          "TextColumn1": "",
+          "TextColumn2": "Almacen",
+          "Tooltip": "public Almacen Almacen { get; set; }",
+          "CanBeHidden": true,
+          "Symbol": "{\"K\":\"Property\",\"N\":\"Almacen\",\"C\":{\"K\":\"NamedType\",\"N\":\"Bahia\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}}"
+        }
+      ]
+    },
+    {
+      "Id": 18,
+      "ConnectorId": 17,
+      "ZIndex": 17,
+      "AnchorKind": "End",
+      "AnchorVector": "0,0",
+      "Size": "56,17.5",
+      "IsPinned": false,
+      "Entries": [
+        {
+          "TextColumn1": "*",
+          "TextColumn2": "Racks",
+          "Tooltip": "private List<Rack> Racks { get; set; }",
+          "CanBeHidden": false,
+          "Symbol": "{\"K\":\"Property\",\"N\":\"Racks\",\"C\":{\"K\":\"NamedType\",\"N\":\"Bahia\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}}"
+        }
+      ]
+    },
+    {
+      "Id": 20,
+      "ConnectorId": 19,
+      "ZIndex": 19,
+      "AnchorKind": "End",
+      "AnchorVector": "0,0",
+      "Size": "56,17.5",
+      "IsPinned": false,
+      "Entries": [
+        {
+          "TextColumn1": "*",
+          "TextColumn2": "Bahias",
+          "Tooltip": "private List<Bahia> Bahias { get; set; }",
+          "CanBeHidden": false,
+          "Symbol": "{\"K\":\"Property\",\"N\":\"Bahias\",\"C\":{\"K\":\"NamedType\",\"N\":\"Almacen\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}}"
+        }
+      ]
+    },
+    {
+      "Id": 24,
+      "ConnectorId": 23,
+      "ZIndex": 23,
+      "AnchorKind": "End",
+      "AnchorVector": "0,0",
+      "Size": "56,17.5",
+      "IsPinned": false,
+      "Entries": [
+        {
+          "TextColumn1": "",
+          "TextColumn2": "Item",
+          "Tooltip": "public Item Item { get; set; }",
+          "CanBeHidden": true,
+          "Symbol": "{\"K\":\"Property\",\"N\":\"Item\",\"C\":{\"K\":\"NamedType\",\"N\":\"Localizacion\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}}"
+        }
+      ]
+    },
+    {
+      "Id": 26,
+      "ConnectorId": 25,
+      "ZIndex": 25,
+      "AnchorKind": "End",
+      "AnchorVector": "0,0",
+      "Size": "56,17.5",
+      "IsPinned": false,
+      "Entries": [
+        {
+          "TextColumn1": "",
+          "TextColumn2": "Almacen",
+          "Tooltip": "public Almacen Almacen { get; set; }",
+          "CanBeHidden": true,
+          "Symbol": "{\"K\":\"Property\",\"N\":\"Almacen\",\"C\":{\"K\":\"NamedType\",\"N\":\"Localizacion\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}}"
+        }
+      ]
+    },
+    {
+      "Id": 28,
+      "ConnectorId": 27,
+      "ZIndex": 27,
+      "AnchorKind": "End",
+      "AnchorVector": "0,0",
+      "Size": "56,17.5",
+      "IsPinned": false,
+      "Entries": [
+        {
+          "TextColumn1": "",
+          "TextColumn2": "Bahia",
+          "Tooltip": "public Bahia Bahia { get; set; }",
+          "CanBeHidden": true,
+          "Symbol": "{\"K\":\"Property\",\"N\":\"Bahia\",\"C\":{\"K\":\"NamedType\",\"N\":\"Localizacion\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}}"
+        }
+      ]
+    },
+    {
+      "Id": 30,
+      "ConnectorId": 29,
+      "ZIndex": 29,
+      "AnchorKind": "End",
+      "AnchorVector": "0,0",
+      "Size": "56,17.5",
+      "IsPinned": false,
+      "Entries": [
+        {
+          "TextColumn1": "",
+          "TextColumn2": "Rack",
+          "Tooltip": "public Rack Rack { get; set; }",
+          "CanBeHidden": true,
+          "Symbol": "{\"K\":\"Property\",\"N\":\"Rack\",\"C\":{\"K\":\"NamedType\",\"N\":\"Localizacion\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}}"
+        }
+      ]
+    },
+    {
+      "Id": 32,
+      "ConnectorId": 31,
+      "ZIndex": 31,
+      "AnchorKind": "End",
+      "AnchorVector": "0,0",
+      "Size": "64.03,17.5",
+      "IsPinned": false,
+      "Entries": [
+        {
+          "TextColumn1": "",
+          "TextColumn2": "Localizacion",
+          "Tooltip": "public Localizacion Localizacion { get; set; }",
+          "CanBeHidden": true,
+          "Symbol": "{\"K\":\"Property\",\"N\":\"Localizacion\",\"C\":{\"K\":\"NamedType\",\"N\":\"Item\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}}"
+        }
+      ]
+    },
+    {
+      "Id": 34,
+      "ConnectorId": 33,
+      "ZIndex": 33,
+      "AnchorKind": "End",
+      "AnchorVector": "0,0",
+      "Size": "56,17.5",
+      "IsPinned": false,
+      "Entries": [
+        {
+          "TextColumn1": "",
+          "TextColumn2": "Embalaje",
+          "Tooltip": "public Embalaje Embalaje { get; set; }",
+          "CanBeHidden": true,
+          "Symbol": "{\"K\":\"Property\",\"N\":\"Embalaje\",\"C\":{\"K\":\"NamedType\",\"N\":\"Item\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}}"
+        }
+      ]
+    },
+    {
+      "Id": 41,
+      "ConnectorId": 40,
+      "ZIndex": 40,
+      "AnchorKind": "End",
+      "AnchorVector": "0,0",
+      "Size": "56,17.5",
+      "IsPinned": false,
+      "Entries": [
+        {
+          "TextColumn1": "*",
+          "TextColumn2": "Items",
+          "Tooltip": "public List<Item> Items { get; set; }",
+          "CanBeHidden": false,
+          "Symbol": "{\"K\":\"Property\",\"N\":\"Items\",\"C\":{\"K\":\"NamedType\",\"N\":\"Inventario\",\"C\":{\"K\":\"Namespace\",\"N\":\"L3_WMS_Models\",\"C\":{\"K\":\"Assembly\",\"N\":\"L3_WMS_Models\",\"V\":\"1.0.0.0\"}}}}"
+        }
+      ]
+    }
+  ]
+}

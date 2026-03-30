@@ -1,9 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using L3_WMS_Models.Helper;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 
 namespace L3_WMS_Models
 {
@@ -17,7 +15,13 @@ namespace L3_WMS_Models
 
         [Key]
         public override int? Id { get; set; } = null!;
+
+        [NotMapped]
+        public override String? EnitityType { get; set; } = "ROL"!;
+
         public string Name { get; set; } = string.Empty;
+
+        public override string Nombre { get; set; } = string.Empty;
 
         //System Roles are basic configuration and should not be erased or changed.
         public bool SystemRole { get; set; } = false;

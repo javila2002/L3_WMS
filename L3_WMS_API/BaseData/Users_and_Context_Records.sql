@@ -21,6 +21,7 @@ select 'Direccion'
 insert into Compania
 select 'Operaciones'
 
+select * from Usuarios
 
 insert into Usuarios
 select
@@ -33,4 +34,8 @@ select
 ,1
 ,1
 ,1
+,GETDATE()
 
+
+
+s

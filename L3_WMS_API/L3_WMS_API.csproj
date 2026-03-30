@@ -24,6 +24,7 @@
   <ItemGroup>
     <Folder Include="BaseData\" />
     <Folder Include="Migrations\" />
+    <Folder Include="Scripts\" />
     <Folder Include="Access\" />
   </ItemGroup>
 
