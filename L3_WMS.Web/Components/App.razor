@@ -37,7 +37,6 @@
     <script src="_content/Blazor.Bootstrap/blazor.bootstrap.js"></script>
 
     <script src="_content/L3_WMS.Shared/js/L3WMS_Module.js"></script>
-    <!--<script src="firebase-messaging-sw.js"></script> DO NOT MOVE THIS FILE FROM WWWROOT ON L3_WMS.WEB: FIREBASE REQUIRES IT TO BE ON ROOT-->
 
     <!--Firebase Related-->
     <script type="module">
@@ -103,10 +102,10 @@
         onMessage(messaging, (payload) => {
             console.log('Message received. ', payload);
 
-            const notificationTitle = 'Background Message Title';
+            const notificationTitle = payload.notification.title;
             const notificationOptions = {
-                body: 'Background Message body.',
-                icon: '/firebase-logo.png'
+                body: payload.notification.body
+                //icon: '/firebase-logo.png'
             };
 
             const notification = new Notification(notificationTitle, notificationOptions);

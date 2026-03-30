@@ -1,4 +1,8 @@
-﻿importScripts('https://www.gstatic.com/firebasejs/12.11.0/firebase-app-compat.js');
+﻿/*
+*   DO NOT MOVE THIS FILE FROM WWWROOT AS IT IS NEEDED BY FIREBASE CLOUD MESSAGE
+*/
+
+importScripts('https://www.gstatic.com/firebasejs/12.11.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/12.11.0/firebase-messaging-compat.js');
 
 console.log("Service Worker started");
@@ -7,6 +11,7 @@ console.log("Service Worker started");
 // https://firebase.google.com/docs/web/setup#config-object
 // Your web app's Firebase configuration
 
+//FIREBASE ALLOWS THIS DATA TO BE EXPOSED
 firebase.initializeApp({
     apiKey: "AIzaSyAu9AxbJk7EJ8RfxfBw1z_QCvp64kCMF6M",
     authDomain: "l3-wms.firebaseapp.com",
