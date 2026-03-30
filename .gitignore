@@ -363,3 +363,4 @@ MigrationBackup/
 FodyWeavers.xsd
 /L3_WMS_API/Migrations
 /L3_WMS_API/appsettings.Development.json
+/L3_WMS_API/Access/Firebase_PrivateKey.json
