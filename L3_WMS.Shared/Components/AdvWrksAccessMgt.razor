@@ -1,0 +1,217 @@
+﻿@using L3_WMS.Shared.Code
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models.Helper;
+@using L3_WMS_Models.PasswordManagement;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components.Helpers;
+
+@layout Layout.LandingLayout
+@inject NavigationManager Navigation
+@inject ISessionManager sessionManager;
+@inject ISecurityManagementService securityService;
+@inject ICompaniaService CompaniaService;
+@inject IEmailService EmailService;
+
+<div class="adv-accessmgt-container">
+    <AdvWrksTabber @ref="tabber" ActivateToolBar="false">
+        <ContentList>
+            <AdvWrksEditer @ref="LoginEditer" TItem="UserPasswordData" Data="pData" OnOverrideService="OnOverrideServiceHandler">
+                <div>
+                    <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
+                        <label for="textCorreo" class="row m-1 label_color_gris_claro font_style_label_init">Correo Electrónico:</label>
+                        <InputText id="textCorreo" class="row m-1 d-flex textIpunt_Initial" @bind-Value="@context.UserEmail"></InputText>
+                    </div>
+
+                    <div class="my-1  flex-column textIpunt_Initial_wrapper d-flex">
+                        <label for="textCode" class="row m-1 label_color_gris_claro font_style_label_init">Clave de Acceso:</label>
+                        <InputText id="textCode" type="password" class="row m-1  textIpunt_Initial" @bind-Value="@context.Password"></InputText>
+                    </div>
+                </div>
+
+                <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
+                    <button id="btnAccept" class="row m-1  Button_Initial azul_profundo_principal font_style_label_init align-self-center  " @onclick="DoSave">Acceder</button>
+                </div>
+
+                <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
+                    <button id="btnRequestAccess" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="RequestRegister">Solicitar Registro</button>
+                </div>
+            </AdvWrksEditer>
+        </ContentList>
+        <ContentView>
+            <AdvWrksEditer @ref="RegistrationEditer" TItem="UserRegisterData" Data="registerData" OnOverrideService="OnOverrideSrcRequestRegistration">
+                <div>
+
+                    <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
+                        <label for="textNombre" class="row m-1 label_color_gris_claro font_style_label_init">Nombre completo:</label>
+                        <InputText Id="textNombre" Placeholder="i.e.: Roberto Hernandez" class="row m-1 d-flex textIpunt_Initial" @bind-Value="@context.UserFullName"></InputText>
+                    </div>
+
+                    <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
+                        <label for="textCorreo" class="row m-1 label_color_gris_claro font_style_label_init">Correo electrónico:</label>
+                        <InputText Id="textCorreo" Placeholder="jose.lopez@logistica3.com" Role="TextRole.Email" class="row m-1 d-flex textIpunt_Initial" @bind-Value="@context.Email"></InputText>
+                    </div>
+                    <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
+                        <label for="textTelefono" class="row m-1 label_color_gris_claro font_style_label_init">Teléfono:</label>
+                        <InputText Id="textTelefono" Placeholder="+52 8192256478" Role="TextRole.Telephone" class="row m-1 d-flex textIpunt_Initial" @bind-Value="@context.Phone"></InputText>
+                    </div>
+                  
+
+                        <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
+                        <label for="textTelefono" class="row m-1 label_color_gris_claro font_style_label_init">Compañía:</label>
+                        <select class="row m-1 d-flex textIpunt_Initial" @bind="@context.Company" Placeholder="i.e.: Donalson Ltd.">
+                                <option value="">-- Selecciona la Compañia --</option>
+                                @if (companias != null)
+                                {
+                                    @foreach (var compania in companias)
+                                    {
+                                        <option value="@compania.Nombre">@compania.Nombre</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                   
+                </div>
+            </AdvWrksEditer>
+             
+
+                <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
+                    <button id="btnAcceptRegistration" class="row m-1  Button_Initial azul_profundo_principal font_style_label_init align-self-center  " @onclick="DoRegister">Enviar Solilicitud</button>
+                </div>
+
+                <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
+                <button id="btnCancelRegistration" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="GoBackInitialState">Cancelar</button>
+                </div>
+        </ContentView>
+        <ContentOtherOptions>
+            <p>Contenido de opciones</p>
+        </ContentOtherOptions>
+    </AdvWrksTabber>
+</div>
+
+@code {
+    private UserPasswordData pData = new UserPasswordData();
+    private UserRegisterData registerData = new UserRegisterData();
+    private UserSession? userSession;
+    private AdvWrksEditer<UserPasswordData> LoginEditer = default!;
+    private AdvWrksEditer<UserRegisterData> RegistrationEditer = default!;
+    private AdvWrksTabber tabber = default!;
+    private Usuario registroUsuario = new();
+    private List<Compania>? companias;
+
+    protected override async Task OnInitializedAsync()
+    {
+        companias = await CompaniaService.GetAllRecordsAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userSession = new();
+            userSession.SetSessionManager(sessionManager);
+            await userSession.LoadSessionAsync();
+        }
+    }
+
+    private async Task OnOverrideServiceHandler(TrayFetchArgs args)
+    {
+        args.value = await DoLogin();
+        if (args.value != null)
+        {
+            Navigation.NavigateTo("/Home");
+        }
+    }
+
+    private async Task OnOverrideSrcRequestRegistration(TrayFetchArgs args)
+    {
+        args.value = await DoRequestRegistration();
+        if (args.value != null)
+        {
+            await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.list
+            });
+        }
+    }
+
+
+    private async Task<UserRegisterData> DoRequestRegistration()
+    {
+
+        // additional check
+
+        try
+        {
+            bool isValid = await  EmailService.SendEmailAsync("L3_WMS Solicitud de Registro de Usuario", GetEmailContent());
+            if (isValid)
+            {
+                return registerData;
+            }
+            else
+            {
+                // Handle the case where email sending failed
+                // You might want to show an error message to the user
+                return null!;
+            }
+        }
+        catch
+        {
+            return null!;
+        }
+         
+
+
+    }
+    private string GetEmailContent()
+    {
+        string emailTemplate =
+            "Solicitud de Registro de Cliente.\n"
+            + $"Nombre de Usuario: {registerData.UserFullName}\n"
+            + $"Email: {registerData.Email}\n"
+            + $"Phone: {registerData.Phone}\n"
+            + $"Company: {registerData.Company}\n";
+
+        return emailTemplate;
+    }
+
+
+    private async Task<UserPasswordData> DoLogin()
+    {
+        Usuario? user = await securityService.DoLogin(pData);
+        if (user == null)
+        {
+            return null!;
+        }
+        else
+        {
+            await userSession!.SaveNewUserSessionAsync(user);
+            return new UserPasswordData() { UserEmail = user.Email, Password = user.Password };
+        }
+    }
+
+    private async Task DoSave()
+    {
+        await LoginEditer.DoSave();
+    }
+
+
+    private async Task DoRegister()
+    {
+        await RegistrationEditer.DoSave();
+    }
+
+    private async Task GoBackInitialState()   
+        {
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+        {
+            tabType = AdvWrksTabber.TabType.list
+        });
+    }
+    private async Task RequestRegister()
+    {
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+        {
+            tabType = AdvWrksTabber.TabType.view
+        });
+    }
+}   

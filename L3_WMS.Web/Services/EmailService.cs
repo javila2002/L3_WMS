@@ -26,10 +26,20 @@ namespace L3_WMS.Web.Services
             _config = config;
         }
 
-        public async Task SendEmailAsync(string subject, string body)
+        public async Task<bool> SendEmailAsync(string subject, string body)
         {
-            var mailMessage = new MailMessage(_config["AppEmailAuth:Email"]!, _config["AppEmailAuth:ToEmail"]!, subject, body);
-            await _smtpClient.SendMailAsync(mailMessage);
+            try
+            {
+                var mailMessage = new MailMessage(_config["AppEmailAuth:Email"]!, _config["AppEmailAuth:ToEmail"]!, subject, body);
+                await _smtpClient.SendMailAsync(mailMessage);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                // Log the exception or handle it as needed
+                
+                return false;
+            }
         }
     }
 }

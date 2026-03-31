@@ -5,6 +5,7 @@
 @using System.Reflection;
 @using BlazorBootstrap;
 @using L3_WMS.Shared.Services
+@using L3_WMS.Shared.Components.Helpers;
 
 @inject IJSRuntime JSRuntime
 
@@ -37,6 +38,10 @@
 
     // [Parameter]
     // public EventCallback<OnSavigDataArgs>? OnSaveActionPerformed { get; set; } = default!;
+
+
+    [Parameter]
+    public EventCallback<TrayFetchArgs> OnOverrideService { get; set; }
 
 
     EditForm AdvWrksForm = default!;
@@ -132,12 +137,24 @@
         try
         {
             AdvWorksModal.setSpinner(new List<bool> { true, true, false, false });
+            TItem? savedItem = default!;
 
-
-            // await OnSaveActionPerformed.InvokeAsync(new OnSavigDataArgs(Data!));
-
-            TItem? savedItem = await Service!.SaveRecordAsync(Data!);		
-
+            if (OnOverrideService.HasDelegate)
+            {
+                TrayFetchArgs args = new TrayFetchArgs();
+                args.entity = null;
+                args.nombre = String.Empty;
+                await OnOverrideService.InvokeAsync(args);
+                
+                if (args.value is not null)
+                {
+                    savedItem = (TItem)args.value;
+                }
+            }
+            else
+            {
+                savedItem = await Service!.SaveRecordAsync(Data!);
+            }
 
             if (savedItem == null)
             {

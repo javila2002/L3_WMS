@@ -5,11 +5,16 @@
 
 @inject IJSRuntime JS
 
-<div class="container-fluid w-100 d-flex my-2 ">
-	<div class="title_toolbar d-flex toolbar_color_gris_bg ">
+@if (IsVisible)
+{
+    <div class="container-fluid w-100 d-flex my-2 ">
+        <div class="title_toolbar d-flex toolbar_color_gris_bg ">
 
-	</div>
-</div>
+        </div>
+    </div>
+}
+
 @code {
-
+    [Parameter]
+    public bool IsVisible { get; set; } = true;
 }

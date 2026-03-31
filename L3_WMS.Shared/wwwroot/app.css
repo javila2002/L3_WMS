@@ -92,12 +92,11 @@ border:2px solid red
     margin-right: 7rem
 }
 .textIpunt_Initial {
-    border-radius: .7rem .7rem;
+    border-radius: .2rem .2rem;
     border: 1px thick #2C3E50;
-    /*width: 19rem;*/
-    height: 2.8em;
+    height: 2.3em;
     padding-left:14px!important;
-   
+   font-size:12px
     
 }
 .textIpunt_Initial_wrapper {
@@ -597,3 +596,7 @@ background-position: 0px 0px;
 .AdvWrks_TB_Button--disabled .tool_icon {
     opacity: 0.9;
 }
+
+
+/***/
+/****************************/

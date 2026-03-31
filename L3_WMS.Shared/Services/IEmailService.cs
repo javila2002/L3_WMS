@@ -8,6 +8,6 @@ namespace L3_WMS.Shared.Services
 {
     public interface IEmailService
     {
-        public Task SendEmailAsync(string subject, string body);
+        public Task<bool> SendEmailAsync(string subject, string body);
     }
 }
