@@ -77,7 +77,7 @@ namespace L3_WMS_API.Controllers
             PasswordResetToken tokenData = new();
             tokenData.UserEmail = emailData.UserEmail;
             tokenData.Token = TokenGenerator.GetStringToken();
-            tokenData.TokenExpiry = DateTime.UtcNow.AddHours(1);//TODO: Definir cuanto tiempo vamos a dejar para expirar
+            tokenData.TokenExpiry = DateTime.UtcNow.AddDays(1);//TODO: Definir cuanto tiempo vamos a dejar para expirar
 
             _context.PasswordResetTokens.Add(tokenData);
             await _context.SaveChangesAsync();

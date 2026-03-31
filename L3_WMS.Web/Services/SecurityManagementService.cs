@@ -21,7 +21,7 @@ namespace L3_WMS.Web.Services
             return response;
         }
 
-        public async Task<bool> SubmitPasswordChange(UserPasswordData pData)
+        public async Task<bool> SubmitPasswordChangeAsync(UserPasswordData pData)
         {
             Uri fullUri = new Uri(_http.BaseAddress!, $"api/PasswordManagement");
             var response = await _http.PutAsJsonAsync(fullUri, pData);
@@ -32,7 +32,7 @@ namespace L3_WMS.Web.Services
             return false;
         }
 
-        public async Task<Usuario?> DoLogin(UserPasswordData pData)
+        public async Task<Usuario?> DoLoginAsync(UserPasswordData pData)
         {
             Uri fullUri = new Uri(_http.BaseAddress!, $"api/PasswordManagement/login");
             var response = await _http.PostAsJsonAsync(fullUri, pData);
@@ -42,6 +42,18 @@ namespace L3_WMS.Web.Services
                 userData = await response.Content.ReadFromJsonAsync<Usuario>();
             }
             return userData;
+        }
+
+        public async Task<string> RequestPasswordResetAsync(UserPasswordData pData)
+        {
+            string token = "";
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/PasswordManagement");
+            var response = await _http.PostAsJsonAsync(fullUri, pData);
+            if (response.IsSuccessStatusCode)
+            {
+                token = await response.Content.ReadAsStringAsync();
+            }
+            return token;
         }
 
         //public async Task<List<Role>> GetAllRecordsAsync()

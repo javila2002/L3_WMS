@@ -11,7 +11,8 @@ namespace L3_WMS.Shared.Services
     public interface ISecurityManagementService
     {
         public Task<bool> IsEmailAllowedForPasswordChangeAsync(UserPasswordData pData);
-        public Task<bool> SubmitPasswordChange(UserPasswordData pData);
-        public Task<Usuario?> DoLogin(UserPasswordData pData);
+        public Task<bool> SubmitPasswordChangeAsync(UserPasswordData pData);
+        public Task<string> RequestPasswordResetAsync(UserPasswordData pData);
+        public Task<Usuario?> DoLoginAsync(UserPasswordData pData);
     }
 }

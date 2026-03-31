@@ -37,6 +37,8 @@
 
     // [Parameter]
     // public EventCallback<OnSavigDataArgs>? OnSaveActionPerformed { get; set; } = default!;
+    [Parameter]
+    public EventCallback OnSuccessfulSave { get; set; }
 
 
     EditForm AdvWrksForm = default!;
@@ -149,6 +151,9 @@
                 AdvWorksModal.MostrarCompletedOk = true;
                 AdvWorksModal.MostrarSpinner = true;
                 AdvWorksModal.MostrarCompletedFail = false;
+
+                // If anyone wants to know if a save was completed, subscribe to this function
+                await OnSuccessfulSave.InvokeAsync();
             }
         }
         catch (Exception ex)
