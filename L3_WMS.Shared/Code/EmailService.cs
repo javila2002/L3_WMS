@@ -24,7 +24,8 @@ namespace L3_WMS.Shared.Code
         public async Task SendEmailAsync(MessageProperties messageProperties)
         {
             MimeMessage message = new();
-            message.From.Add(new MailboxAddress(string.Empty, messageProperties.From));
+            message.From.Add(new MailboxAddress(string.Empty, _emailSettings.FromEmail));
+
             foreach (var toAddress in messageProperties.To)
             {
                 message.To.Add(new MailboxAddress(string.Empty, toAddress));
@@ -63,7 +64,6 @@ namespace L3_WMS.Shared.Code
         /// <returns></returns>
         public async Task SendEmailToSystemAsync(MessageProperties messageProperties)
         {
-            messageProperties.From = _emailSettings.FromEmail;
             messageProperties.To.Clear();
             messageProperties.To.Add(_emailSettings.ToEmail);
 

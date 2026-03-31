@@ -1,14 +1,19 @@
 ﻿@page "/users"
 @layout Layout.MainLayout
+@using L3_WMS.Shared.Code
 @using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
 @using L3_WMS.Shared.Components;
 
 @using BlazorBootstrap;
+@using L3_WMS_Models.PasswordManagement
 @inject IUsuariosService UsuariosService;
 @inject ICompaniaService CompaniaService;
 @inject IAreasService AreasService;
 @inject IRoleManagementService RoleManagementService;
+@inject ISecurityManagementService SecurityManagementService;
+@inject EmailService emailService;
+@inject NavigationManager Navigator;
 
 <PageTitle>Logistica 3 -Administracion de Usuarios</PageTitle>
 
@@ -131,7 +136,7 @@
 
 
     <ContentEdit>
-        <AdvWrksEditer @ref="editer" TItem="Usuario" Data="usuario"  Service="UsuariosService">
+            <AdvWrksEditer @ref="editer" TItem="Usuario" Data="usuario" Service="UsuariosService" OnSuccessfulSave="OnSaveSuccessful">
 
             <div id="section" class="aw-section">
 
@@ -249,6 +254,8 @@
 
 <p @onclick="DoSave">save</p>
 
+<p @onclick="RequestPasswordChange">Iniciar Proceso de Reset de Password</p>
+
 </div>
 
 
@@ -353,8 +360,39 @@
     private async Task DoSave()
     {
         await editer.DoSave();
-
     }
-    
+
+    private async Task OnSaveSuccessful()
+    {
+        if (isEditing == true) //TODO: CHECK IF isEditing is actually being used for checking if edit or new save
+        {
+            return; //Editing an existing user does not require a password change
+        }
+
+        await RequestPasswordChange();
+    }
+
+    private async Task RequestPasswordChange()
+    {
+        //If user saved successfully, send email for passsword reset
+        UserPasswordData userPasswordData = new()
+        {
+            UserEmail = usuario.Email
+        };
+
+        //TODO: WHERE CAN I SHOW THE RESULT OF THE PASSWORD CHANGE SUBMISSION?
+        string resetToken = await SecurityManagementService.RequestPasswordResetAsync(userPasswordData);
+        if (!string.IsNullOrWhiteSpace(resetToken))
+        {
+            MessageProperties message = new()
+                {
+                    To = new List<string>() { userPasswordData.UserEmail },
+                Content = $"Siga este link para actualizar su password:\n {Navigator.BaseUri}"
+                        + $"PasswordChange?userEmail={userPasswordData.UserEmail}&token={resetToken}"
+                };
+            await emailService.SendEmailAsync(message);
+        }
+    }
+
 
 }
