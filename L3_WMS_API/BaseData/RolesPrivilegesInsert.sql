@@ -1,9 +1,9 @@
 USE [L3_WMS]
 GO
 
-INSERT INTO [dbo].[RolePrivileges]
-           ([RoleId]
-           ,[PrivilegeId])
+INSERT INTO [dbo].[PrivilegeRole]
+           ([RolesId]
+           ,[PrivilegesId])
      VALUES
            (1,1),
            (1,2),

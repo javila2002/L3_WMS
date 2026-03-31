@@ -1,13 +1,16 @@
 ﻿@page "/RegisterRequest"
 @layout Layout.LandingLayout
-@inject NavigationManager Navigation
+
 @using BlazorBootstrap
 @using System.ComponentModel.DataAnnotations
 @using L3_WMS.Shared.Services;
+@using L3_WMS.Shared.Code;
+@using L3_WMS.Shared.Code.Config;
 @using L3_WMS_Models
 
-@inject ICompaniaService CompaniaService;
-@inject IEmailService EmailService;
+@inject ICompaniaService CompaniaService
+@inject NavigationManager Navigation
+@inject EmailService emailService;
 
 <style>
     .valid.modified:not([type=checkbox]) {
@@ -146,7 +149,10 @@
             StateHasChanged();
             try
             {
-                await EmailService.SendEmailAsync("L3_WMS Solicitud de Registro de Usuario", GetEmailContent());
+                MessageProperties message = new();
+                message.Subject = "L3_WMS Solicitud de Registro de Usuario";
+                message.Content = GetEmailContent();
+                await emailService.SendEmailToSystemAsync(message);
             }
             catch { }
             isSendingEmail = false;
