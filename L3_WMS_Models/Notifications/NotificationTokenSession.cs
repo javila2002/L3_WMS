@@ -9,8 +9,9 @@ namespace L3_WMS_Models.Notifications
 {
     public class NotificationTokenSession
     {
+
+        //public int? Id { get; set; } = null!;
         [Key]
-        public int? Id { get; set; } = null!;
         public string RegisterToken { get; set; } = string.Empty;
         public DateTime TokenExpiry { get; set; } = DateTime.Now;
 
