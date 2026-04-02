@@ -13,11 +13,11 @@ namespace L3_WMS_API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class FirebaseController : ControllerBase
+    public class NotificationController : ControllerBase
     {
         private readonly FirebaseSettings _fbSettings;
 
-        public FirebaseController(IOptions<FirebaseSettings> options)
+        public NotificationController(IOptions<FirebaseSettings> options)
         {
             _fbSettings = options.Value;
             
@@ -30,7 +30,13 @@ namespace L3_WMS_API.Controllers
             );
         }
 
-        //POST: api/Firebase
+        // Functions:
+        // POST - SendNotificationToUser: request a notification to be sent to a specific user
+        // POST - SessionLogin: registers a device token related to a user ID (removes any other register with that token)
+        // DELETE - SessionLogout: deletes a register with the defined device token
+
+
+        //POST: api/Notification
         [HttpPost]
         public async Task<ActionResult<Role>> SendNotification(NotificationData notification)
         {
@@ -53,6 +59,7 @@ namespace L3_WMS_API.Controllers
             }
             return Ok();
         }
+
     }
 
     public class NotificationData
