@@ -2,13 +2,9 @@
 @using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
 @using L3_WMS.Shared.Components;
-@using L3_WMS_Models.Config
 @using L3_WMS_Models.Helper
 @using BlazorBootstrap;
-@using Microsoft.Extensions.Options
 
-@inject IJSRuntime JS
-@inject IOptions<FirebaseSettings> FirebaseSettings
 @inject NavigationManager Navigation
 @inherits LayoutComponentBase
 
@@ -45,9 +41,6 @@
 {
     private AdvWrksLogin loginComponent;
 
-    //firebase related
-    private IJSObjectReference? _firebaseAppModule;
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -57,21 +50,6 @@
             {             
                 Navigation.NavigateTo("/");
             }
-
-            //Call Firebase
-            //TODO: CHECK HOW TO IMPLEMENT IDISPOSE FOR THE JSOBJECTREFERENCE
-            //TODO: ADD VAPID KEY TO PARAMETERS
-            _firebaseAppModule = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/L3_WMS.Shared/js/firebase-app.js");
-            var token = await _firebaseAppModule.InvokeAsync<string>("StartFirebaseApp",
-                FirebaseSettings.Value.ApiKey,
-                FirebaseSettings.Value.AuthDomain,
-                FirebaseSettings.Value.ProjectId,
-                FirebaseSettings.Value.StorageBucket,
-                FirebaseSettings.Value.MessagingSenderId,
-                FirebaseSettings.Value.AppId
-            );
-            //TODO: TOKEN OBTAINED, NOW REGISTER SESSION WITH API
-            Console.WriteLine($"Token in C# is {token}");
         }
     }
 

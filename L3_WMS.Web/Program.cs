@@ -36,6 +36,7 @@ builder.Services.AddScoped<IAlmacenesService, AlmacenesService>();
 builder.Services.AddScoped<IEmbalajesService, EmbalajesService>();
 builder.Services.AddScoped<IInventarioItemsService, InventarioItemsService>();
 builder.Services.AddScoped<ISecurityManagementService, SecurityManagementService>();
+builder.Services.AddScoped<INotificationManagement, NotificationManagement>();
 
 //Session variables control
 builder.Services.AddScoped<ISessionManager, SessionManager>();

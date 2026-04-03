@@ -1,7 +1,14 @@
 ﻿@using L3_WMS.Shared.Code
 @using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
+@using L3_WMS_Models.Config
+@using L3_WMS_Models.Notifications
+@using Microsoft.Extensions.Options
 @using BlazorBootstrap;
+
+@inject IJSRuntime JS
+@inject IOptions<FirebaseSettings> FirebaseSettings
+@inject INotificationManagement NotificationManagement
 @inject ISessionManager sessionManager;
 
 <div class="flex-column">
@@ -17,6 +24,9 @@
     public UserSession userSession { get; private set; } = new();
     public bool SessionAvailable { get; private set; } = false;
 
+    //firebase related
+    private IJSObjectReference? _firebaseAppModule;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -25,6 +35,12 @@
             await userSession.LoadSessionAsync();
             SessionAvailable = true;
             StateHasChanged();
+
+            if (userSession.IsLogged)
+            {
+                string currentDeviceToken = await FirebaseNotificationsConfiguration();
+                await EnsureNotificationSession(currentDeviceToken);
+            }
         }
     }
 
@@ -47,6 +63,7 @@
     private async Task LogoutUser()
     {
         await WaitForSessionInit();
+        await StopNotificationSession();
         await userSession.EndSessionAsync();
         StateHasChanged();
         await OnSessionEnd.InvokeAsync();
@@ -58,5 +75,74 @@
         {
             await Task.Delay(100);
         }
+    }
+
+    private async Task<string> FirebaseNotificationsConfiguration()
+    {
+        //Start firebase app and service worker
+        //TODO: CHECK HOW TO IMPLEMENT IDISPOSE FOR THE JSOBJECTREFERENCE
+        _firebaseAppModule = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/L3_WMS.Shared/js/firebase-app.js");
+        var token = await _firebaseAppModule.InvokeAsync<string>("StartFirebaseApp",
+            FirebaseSettings.Value.ApiKey,
+            FirebaseSettings.Value.AuthDomain,
+            FirebaseSettings.Value.ProjectId,
+            FirebaseSettings.Value.StorageBucket,
+            FirebaseSettings.Value.MessagingSenderId,
+            FirebaseSettings.Value.AppId,
+            FirebaseSettings.Value.VapidKey
+        );
+
+        return token;
+    }
+
+    private async Task EnsureNotificationSession(string token)
+    {
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return; // An empty token means that User did not give permission for notification.
+        }
+
+        //start notification Session
+
+        string cacheDeviceToken = userSession.DeviceToken;
+        if (string.IsNullOrEmpty(cacheDeviceToken))
+        {
+            // No device registered. Save current device and send login start
+            await StartNotificationSession(token);
+        }
+        else
+        {
+            if (cacheDeviceToken != token)
+            {
+                // token mismatch, new token should be reported and set as new
+                await StartNotificationSession(token);
+            }
+            else
+            {
+                // NOTHING: because saved token is the same as current token. Saved tokens were already reported to API
+            }
+        }
+    }
+
+    public async Task StartNotificationSession(string token)
+    {
+        await userSession.SetDeviceToken(token);
+
+        NotificationTokenData tokenData = new()
+        {
+            RegisterToken = token,
+            UserId = int.Parse(userSession.UserID)
+        };
+        await NotificationManagement.NotificationSessionStartAsync(tokenData);
+    }
+
+    public async Task StopNotificationSession()
+    {
+        NotificationTokenData tokenData = new()
+        {
+            RegisterToken = userSession.DeviceToken,
+            UserId = int.Parse(userSession.UserID)
+        };
+        await NotificationManagement.NotificationSessionStopAsync(tokenData);
     }
 }

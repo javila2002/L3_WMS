@@ -41,7 +41,7 @@ namespace L3_WMS_API.Controllers
         // POST - SendNotificationToUser: request a notification to be sent to a specific user
         // POST - SessionLogin: registers a device token related to a user ID (removes any other register with that token)
         // DELETE - SessionLogout: deletes a register with the defined device token
-        [HttpPost("Session")]
+        [HttpPost("Session/Login")]
         public async Task<ActionResult> SessionLogin(NotificationTokenData tokenData)
         {
             Usuario? user = await _context.Usuarios.FindAsync(tokenData.UserId);
@@ -75,7 +75,7 @@ namespace L3_WMS_API.Controllers
             return Ok();
         }
 
-        [HttpDelete("Session")]
+        [HttpPost("Session/Logout")]
         public async Task<ActionResult> SessionLogout(NotificationTokenData tokenData)
         {
             NotificationTokenSession? session = await _context.NotificationTokenSessions.FindAsync(tokenData.RegisterToken);

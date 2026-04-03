@@ -2,7 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/fireba
 import { getMessaging, onMessage, getToken } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-messaging.js"
 
 
-export async function StartFirebaseApp(apiKeyVal, authDomainVal, projectIdVal, storageBucketVal, messagingSenderIdVal, appIdVal)
+export async function StartFirebaseApp(apiKeyVal, authDomainVal, projectIdVal, storageBucketVal, messagingSenderIdVal, appIdVal, vapidKeyVal)
 {
     console.log("Start firebase called with:" + apiKeyVal);
 
@@ -42,7 +42,7 @@ export async function StartFirebaseApp(apiKeyVal, authDomainVal, projectIdVal, s
     //    });
     let currentToken = "";
     try {
-        currentToken = await getToken(messaging, { vapidKey: 'BGGOaTaleQtTy7C60xUHOK5t-p1SgrjtSyTBWtTqncL5vnsioKk-xRAbFlO5AM_KRVGCk5kmI-bypDhWcKPwic0' });
+        currentToken = await getToken(messaging, { vapidKey: vapidKeyVal });
         if (currentToken) {
             console.log("Token received:", currentToken);
         } else {
