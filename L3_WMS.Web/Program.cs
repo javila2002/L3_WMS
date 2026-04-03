@@ -3,7 +3,9 @@ using L3_WMS.Shared.Code.Config;
 using L3_WMS.Shared.Services;
 using L3_WMS.Web.Components;
 using L3_WMS.Web.Services;
+using L3_WMS_Models.Config;
 using Microsoft.Extensions.DependencyInjection;
+using System.Runtime;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,6 +43,7 @@ builder.Services.AddScoped<ISessionManager, SessionManager>();
 //Config
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddScoped<EmailService>();
+builder.Services.Configure<FirebaseSettings>(builder.Configuration.GetSection("FirebaseSettings"));
 
 var app = builder.Build();
 
