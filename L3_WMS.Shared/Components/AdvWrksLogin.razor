@@ -6,6 +6,8 @@
 @using Microsoft.Extensions.Options
 @using BlazorBootstrap;
 
+@implements IAsyncDisposable
+
 @inject IJSRuntime JS
 @inject IOptions<FirebaseSettings> FirebaseSettings
 @inject INotificationManagement NotificationManagement
@@ -134,6 +136,18 @@
             UserId = int.Parse(userSession.UserID)
         };
         await NotificationManagement.NotificationSessionStartAsync(tokenData);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if(_firebaseAppModule!=null)
+        {
+            try
+            {
+                await _firebaseAppModule.InvokeVoidAsync("DisposeAsync");
+            }
+            catch { }//Not pretty, but seems unavoidable
+        }
     }
 
     public async Task StopNotificationSession()
