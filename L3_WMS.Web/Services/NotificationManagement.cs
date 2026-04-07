@@ -27,7 +27,8 @@ namespace L3_WMS.Web.Services
 
         public async Task SendNotificationToUserAsync(NotificationProperties notification)
         {
-            throw new NotImplementedException();
+            Uri roleUri = new Uri(_http.BaseAddress!, $"api/Notification/Session/Logout");
+            var response = await _http.PostAsJsonAsync(roleUri, notification);
         }
     }
 }

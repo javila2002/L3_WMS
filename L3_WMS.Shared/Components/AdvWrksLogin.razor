@@ -142,11 +142,19 @@
     {
         if(_firebaseAppModule!=null)
         {
+            //THESE ONLY WORK WHEN RELOADING A PAGE,
+            // ON BROWSER CLOSE, THESE GET DESTROYED, SO TRY-CATCH AVOIDS ERRORS FOR LOST SCRIPT CONNECTION
             try
             {
                 await _firebaseAppModule.InvokeVoidAsync("DisposeAsync");
             }
-            catch { }//Not pretty, but seems unavoidable
+            catch (JSDisconnectedException e) { }
+
+            try
+            {
+                await _firebaseAppModule.DisposeAsync();
+            }
+            catch (JSDisconnectedException e) { }
         }
     }
 

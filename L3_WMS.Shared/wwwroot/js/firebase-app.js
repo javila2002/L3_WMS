@@ -57,6 +57,8 @@ export async function StartFirebaseApp(apiKeyVal, authDomainVal, projectIdVal, s
     }
 
     // file imported as service worker
+    // NOTE: Multiple calls to same file with same scope makes no new installations, unless the js file content is changed,
+    // in this case, the service worker is updated to new file, but installation scope remains the same.
     navigator.serviceWorker.register('/firebase-messaging-sw.js', { updateViaCache: 'none' })
         .then((registration) => {
             // Registration was successful
@@ -88,8 +90,8 @@ export async function StartFirebaseApp(apiKeyVal, authDomainVal, projectIdVal, s
     return currentToken;
 }
 
-export function DisposeAsync() {
-    // Firebase claims that firebase app does not need to be Disposed, only listener must be cancelled 
+export async function DisposeAsync() {
+    // Firebase claims that firebase app does not need to be Disposed, only listeners must be cancelled 
     console.log("Cleaning OnMessage");
     if (unsubscribeOnMessage != null) {
         unsubscribeOnMessage();
