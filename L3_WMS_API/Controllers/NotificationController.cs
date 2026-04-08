@@ -122,7 +122,22 @@ namespace L3_WMS_API.Controllers
             foreach (var token in registrationTokens)
             {
                 message.Token = token.RegisterToken;
-                string response = await FirebaseMessaging.DefaultInstance.SendAsync(message);
+                string response = "";
+                try
+                {
+                    response = await FirebaseMessaging.DefaultInstance.SendAsync(message);
+                }
+                catch (FirebaseMessagingException e)
+                {
+                    // When this exception arises, it means token expired, remove it from the database
+                    NotificationTokenSession? session = await _context.NotificationTokenSessions.FindAsync(token.RegisterToken);
+                    if (session != null) 
+                    {
+                        _context.NotificationTokenSessions.Remove(session);
+                        await _context.SaveChangesAsync();
+                    }
+                }
+
                 if (string.IsNullOrWhiteSpace(response))
                 {
                     //TODO: Se require saber la respuesta de multiples sesiones?

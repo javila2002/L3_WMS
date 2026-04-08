@@ -8,10 +8,9 @@
 
 @implements IAsyncDisposable
 
-@inject IJSRuntime JS
-@inject IOptions<FirebaseSettings> FirebaseSettings
 @inject INotificationManagement NotificationManagement
-@inject ISessionManager sessionManager;
+@inject ISessionManager sessionManager
+@inject INotificationClient NotificationClient
 
 <div class="flex-column">
     <p>@userSession.UserName</p>
@@ -26,9 +25,6 @@
     public UserSession userSession { get; private set; } = new();
     public bool SessionAvailable { get; private set; } = false;
 
-    //firebase related
-    private IJSObjectReference? _firebaseAppModule;
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -40,7 +36,7 @@
 
             if (userSession.IsLogged)
             {
-                string currentDeviceToken = await FirebaseNotificationsConfiguration();
+                string currentDeviceToken = await NotificationClient.GetDeviceToken();
                 await EnsureNotificationSession(currentDeviceToken);
             }
         }
@@ -77,24 +73,6 @@
         {
             await Task.Delay(100);
         }
-    }
-
-    private async Task<string> FirebaseNotificationsConfiguration()
-    {
-        //Start firebase app and service worker
-        //TODO: CHECK HOW TO IMPLEMENT IDISPOSE FOR THE JSOBJECTREFERENCE
-        _firebaseAppModule = await JS.InvokeAsync<IJSObjectReference>("import", "./js/firebase-app.js");
-        var token = await _firebaseAppModule.InvokeAsync<string>("StartFirebaseApp",
-            FirebaseSettings.Value.ApiKey,
-            FirebaseSettings.Value.AuthDomain,
-            FirebaseSettings.Value.ProjectId,
-            FirebaseSettings.Value.StorageBucket,
-            FirebaseSettings.Value.MessagingSenderId,
-            FirebaseSettings.Value.AppId,
-            FirebaseSettings.Value.VapidKey
-        );
-
-        return token;
     }
 
     private async Task EnsureNotificationSession(string token)
@@ -140,21 +118,13 @@
 
     public async ValueTask DisposeAsync()
     {
-        if(_firebaseAppModule!=null)
+        // IAsyncDisposable may not be implemented in other builds
+        if (NotificationManagement is IAsyncDisposable asyncDisposable)
         {
-            //THESE ONLY WORK WHEN RELOADING A PAGE,
-            // ON BROWSER CLOSE, THESE GET DESTROYED, SO TRY-CATCH AVOIDS ERRORS FOR LOST SCRIPT CONNECTION
-            try
+            await using (asyncDisposable)
             {
-                await _firebaseAppModule.InvokeVoidAsync("DisposeAsync");
-            }
-            catch (JSDisconnectedException e) { }
-
-            try
-            {
-                await _firebaseAppModule.DisposeAsync();
-            }
-            catch (JSDisconnectedException e) { }
+                await asyncDisposable.DisposeAsync();
+            } // DisposeAsync is automatically called here
         }
     }
 
