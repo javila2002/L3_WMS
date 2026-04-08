@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>ffce487f-afcc-4a0c-b2ef-1266b9448f48</UserSecretsId>
+    <AssemblyName>L3_WMS.Web</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,10 +17,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Update="wwwroot\firebase-app_ModuleRef.js">
+    <Content Update="wwwroot\firebase-messaging-sw.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Update="wwwroot\firebase-messaging-sw.js">
+    <Content Update="wwwroot\js\firebase-app.js">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

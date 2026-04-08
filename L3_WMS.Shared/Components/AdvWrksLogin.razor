@@ -83,7 +83,7 @@
     {
         //Start firebase app and service worker
         //TODO: CHECK HOW TO IMPLEMENT IDISPOSE FOR THE JSOBJECTREFERENCE
-        _firebaseAppModule = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/L3_WMS.Shared/js/firebase-app.js");
+        _firebaseAppModule = await JS.InvokeAsync<IJSObjectReference>("import", "./js/firebase-app.js");
         var token = await _firebaseAppModule.InvokeAsync<string>("StartFirebaseApp",
             FirebaseSettings.Value.ApiKey,
             FirebaseSettings.Value.AuthDomain,
