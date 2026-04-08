@@ -24,6 +24,7 @@ namespace L3_WMS
 
             // Add device-specific services used by the L3_WMS.Shared project
             builder.Services.AddSingleton<IFormFactor, FormFactor>();
+            builder.Services.AddSingleton<INotificationClient, NotificationClient>();
 
             builder.Services.AddMauiBlazorWebView();
 
