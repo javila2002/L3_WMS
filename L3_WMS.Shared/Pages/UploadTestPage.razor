@@ -1,0 +1,26 @@
+﻿@using BlazorBootstrap
+@using Code;
+
+@page "/UploadTest"
+@layout Layout.LandingLayout
+
+@inject CloudFileManager cloudFileManager;
+
+<h3>UploadTestPage</h3>
+<InputFile id="file-upload" OnChange="@OnFilesSelected"></InputFile>
+<Button Color="ButtonColor.Primary" onclick="UploadFile"> Upload </Button>
+
+@code {
+    private string filePath;
+
+    private async Task UploadFile()
+    {
+    }
+
+    private async void OnFilesSelected(InputFileChangeEventArgs e)
+    {
+        Console.WriteLine("OnFileCalled");
+        //await cloudFileManager.UploadSmallFile(e.File);
+        await cloudFileManager.UploadSmallFile (e.File);
+    }
+}
