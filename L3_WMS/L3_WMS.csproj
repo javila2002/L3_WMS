@@ -61,10 +61,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\L3_WMS.Shared\Pages\Component.razor" Link="Component.razor" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
     <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.0" />
@@ -72,6 +68,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\L3_WMS.Shared\L3_WMS.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BlazorColumGridAdvWorks">
+      <HintPath>..\..\BlazorColumGridAdvWorks\bin\Debug\net9.0\BlazorColumGridAdvWorks.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>

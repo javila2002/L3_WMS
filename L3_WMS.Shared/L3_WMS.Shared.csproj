@@ -8,12 +8,25 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Components\GridColumn\**" />
+    <Content Remove="Components\GridColumn\**" />
+    <EmbeddedResource Remove="Components\GridColumn\**" />
+    <None Remove="Components\GridColumn\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Components\AdvWrksColumnGrid.razor" />
+  </ItemGroup>
+
+  <ItemGroup>
     <SupportedPlatform Include="browser" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Blazor.Bootstrap" Version="3.5.0" />
+    <PackageReference Include="BlazorTime" Version="1.0.3" />
     <PackageReference Include="MailKit" Version="4.15.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.DataAnnotations.Validation" Version="3.2.0-rc1.20223.4" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="9.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="6.0.1" />
   </ItemGroup>
@@ -24,6 +37,12 @@
 
   <ItemGroup>
     <Folder Include="wwwroot\img\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BlazorColumnGridAdvWorks">
+      <HintPath>..\..\BlazorColumGridAdvWorks\bin\Debug\net9.0\BlazorColumnGridAdvWorks.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>

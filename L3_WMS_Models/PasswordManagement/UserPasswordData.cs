@@ -9,9 +9,7 @@ namespace L3_WMS_Models.PasswordManagement
 {
     public class UserPasswordData
     {
-        [Required(ErrorMessage = "Correo electronico requerido")]
-        public string UserEmail { get; set; } = string.Empty;
-        [Required(ErrorMessage = "Clave de acceso requerido")]
+        public string UserEmail { get; set; } = string.Empty; 
         public string Password { get; set; } = string.Empty;
         public string Token { get; set; } = string.Empty;
     }

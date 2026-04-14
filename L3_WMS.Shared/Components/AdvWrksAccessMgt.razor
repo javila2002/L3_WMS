@@ -4,61 +4,86 @@
 @using L3_WMS_Models.PasswordManagement;
 @using L3_WMS_Models;
 @using L3_WMS.Shared.Components.Helpers;
+@using System.ComponentModel.DataAnnotations;
+@using BlazorBootstrap;
+@inject ISecurityManagementService securityManagementService
 
 @layout Layout.LandingLayout
 @inject NavigationManager Navigation
 @inject ISessionManager sessionManager;
 @inject ISecurityManagementService securityService;
 @inject ICompaniaService CompaniaService;
-@inject IEmailService EmailService;
+@inject EmailService EmailService;
+@inject IJSRuntime JSRuntime;
+
+    
 
 <div class="adv-accessmgt-container">
     <AdvWrksTabber @ref="tabber" ActivateToolBar="false">
+        @* LOGIN *@
         <ContentList>
-            <AdvWrksEditer @ref="LoginEditer" TItem="UserPasswordData" Data="pData" OnOverrideService="OnOverrideServiceHandler">
+            <AdvWrksEditer @ref="LoginEditer"
+                           TItem="UserPasswordContainer"
+                           Data="userPasswordContainer"     
+                           OnOverrideService="OnOverrideServiceHandler"
+                IsOkDialogOverride="true">
                 <div>
                     <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
-                        <label for="textCorreo" class="row m-1 label_color_gris_claro font_style_label_init">Correo Electrónico:</label>
-                        <InputText id="textCorreo" class="row m-1 d-flex textIpunt_Initial" @bind-Value="@context.UserEmail"></InputText>
+                        <label for="textCorreo" class="row m-1 label_color_gris_claro font_style_label_init ">Correo Electrónico:</label>
+                        <InputText Placeholder="i.e.:  josue_avila@gcc.com" type="email" id="textCorreo" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.UserEmail" autocomplete="off"></InputText>
                     </div>
-
                     <div class="my-1  flex-column textIpunt_Initial_wrapper d-flex">
                         <label for="textCode" class="row m-1 label_color_gris_claro font_style_label_init">Clave de Acceso:</label>
-                        <InputText id="textCode" type="password" class="row m-1  textIpunt_Initial" @bind-Value="@context.Password"></InputText>
+                        <InputText id="textCode" type="password" class="row m-1  textIpunt_Initial text_color_azul_profundo aw-imageconfig adjust_icon_code_for_input aw-imageconfig-keycode" @bind-Value="@context.Password" autocomplete="off"></InputText>
+                    </div>
+                    <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex flex-lg-row-reverse" @onclick="gotoResetPassword">
+                        <p class="text_color_azul_claro font_style_label_init adjust_text_label">Olvide mi clave de accesso</p>
                     </div>
                 </div>
-
-                <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
-                    <button id="btnAccept" class="row m-1  Button_Initial azul_profundo_principal font_style_label_init align-self-center  " @onclick="DoSave">Acceder</button>
-                </div>
-
-                <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
-                    <button id="btnRequestAccess" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="RequestRegister">Solicitar Registro</button>
-                </div>
+         
             </AdvWrksEditer>
+
+
+            <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
+                <button id="btnAccept" class="row m-1  Button_Initial azul_profundo_principal font_style_label_init align-self-center  " @onclick="DoSave">Acceder</button>
+            </div>
+
+            <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
+                <button id="btnRequestAccess" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="RequestRegister">Solicitar Registro</button>
+            </div>
+
+
         </ContentList>
+        @* NEW REGISTRATION REQUEST *@
         <ContentView>
-            <AdvWrksEditer @ref="RegistrationEditer" TItem="UserRegisterData" Data="registerData" OnOverrideService="OnOverrideSrcRequestRegistration">
+            <AdvWrksEditer 
+                @ref="RegistrationEditer" 
+                TItem="UserRegisterData" 
+                Data="registerData" OnOverrideService="OnOverrideSrcRequestRegistration">
                 <div>
 
                     <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
                         <label for="textNombre" class="row m-1 label_color_gris_claro font_style_label_init">Nombre completo:</label>
-                        <InputText Id="textNombre" Placeholder="i.e.: Roberto Hernandez" class="row m-1 d-flex textIpunt_Initial" @bind-Value="@context.UserFullName"></InputText>
+                        <InputText Id="textNombre" Placeholder="i.e.: Roberto Hernandez" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_name" @bind-Value="@context.UserFullName" autocomplete="off"></InputText>
                     </div>
+
+
 
                     <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
                         <label for="textCorreo" class="row m-1 label_color_gris_claro font_style_label_init">Correo electrónico:</label>
-                        <InputText Id="textCorreo" Placeholder="jose.lopez@logistica3.com" Role="TextRole.Email" class="row m-1 d-flex textIpunt_Initial" @bind-Value="@context.Email"></InputText>
+                        <InputText Id="textCorreo" Placeholder="jose.lopez@logistica3.com" Role="TextRole.Email" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Email" autocomplete="off"></InputText>
                     </div>
+
+
                     <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
                         <label for="textTelefono" class="row m-1 label_color_gris_claro font_style_label_init">Teléfono:</label>
-                        <InputText Id="textTelefono" Placeholder="+52 8192256478" Role="TextRole.Telephone" class="row m-1 d-flex textIpunt_Initial" @bind-Value="@context.Phone"></InputText>
+                        <InputText Id="textTelefono" Placeholder="+52 8192256478" Role="TextRole.Telephone" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_telphone" @bind-Value="@context.Phone" autocomplete="off"></InputText>
                     </div>
                   
 
                         <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
                         <label for="textTelefono" class="row m-1 label_color_gris_claro font_style_label_init">Compañía:</label>
-                        <select class="row m-1 d-flex textIpunt_Initial" @bind="@context.Company" Placeholder="i.e.: Donalson Ltd.">
+                        <select class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_company" @bind="@context.Company" Placeholder="i.e.: Donalson Ltd.">
                                 <option value="">-- Selecciona la Compañia --</option>
                                 @if (companias != null)
                                 {
@@ -71,29 +96,86 @@
                         </div>
                    
                 </div>
+
+
             </AdvWrksEditer>
-             
 
-                <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
-                    <button id="btnAcceptRegistration" class="row m-1  Button_Initial azul_profundo_principal font_style_label_init align-self-center  " @onclick="DoRegister">Enviar Solilicitud</button>
-                </div>
+            <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
+                <button id="btnAcceptRegistration" class="row m-1  Button_Initial azul_profundo_principal font_style_label_init align-self-center  " @onclick="DoRegister">Enviar Solilicitud</button>
+            </div>
 
-                <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
+            <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
                 <button id="btnCancelRegistration" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="GoBackInitialState">Cancelar</button>
-                </div>
+            </div>
+
         </ContentView>
-        <ContentOtherOptions>
-            <p>Contenido de opciones</p>
+        @*  PASSWORD CHANGE REQUEST *@
+        <ContentEdit>
+            <AdvWrksEditer @ref="PasswrodChanger" TItem="PasswordContainer" Data="pPasswordContainer" OnOverrideService="OnOverrideSrcPasswrodChanger">
+                 <div>
+                     
+                    <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
+                        <label for="txtPassword_a" class="row m-1 label_color_gris_claro font_style_label_init ">Nueva clave de acceso:</label>
+                        <InputText id="txtPassword_a" Placeholder="i.e.:  ******" type="password" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Password_a" autocomplete="off"></InputText>
+                    </div>
+                
+                    <div class="my-1  flex-column textIpunt_Initial_wrapper d-flex">
+                        <label for="txtPassword_b" class="row m-1 label_color_gris_claro font_style_label_init">Confirma clave de acceso:</label>
+                        <InputText id="txtPassword_b" Placeholder="i.e.:  ******" type="password" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Password_b" autocomplete="off"></InputText>
+                    </div>
+         
+                 </div>
+            </AdvWrksEditer>
+       </ContentEdit>
+        @* NEW LINK TO CHANGE MY PASSWORD REQUEST (FORGOT MY PASSWORD)*@
+       <ContentOtherOptions>
+            <AdvWrksEditer @ref="SendResetEmailEditer" TItem="EmailContainer" Data="emailData" OnOverrideService="OnOverrideSrcRequestReset">
+                            
+
+                <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
+                    <label for="textCorreo" class="row m-1 label_color_gris_claro font_style_label_init ">¿Olvidaste tu contraseña? Escribe tu correo aquí:</label>
+                    <InputText Placeholder="i.e.:  josue_avila@gcc.com" type="email" id="textCorreo" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.UserEmail" autocomplete="off"></InputText>
+                </div>
+
+
+            </AdvWrksEditer>
+            <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
+                <button id="btnReset" class="row m-1  Button_Initial azul_profundo_principal font_style_label_init align-self-center" @onclick="DoSendEmail">Enviar</button>
+            </div>
+
+            <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
+                <button id="btnCancelRegistration" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="GoBackInitialState">Cancelar</button>
+            </div>
         </ContentOtherOptions>
     </AdvWrksTabber>
 </div>
 
 @code {
+
+
+
+    [SupplyParameterFromQuery(Name = "token")]
+    public string token { get; set; } = string.Empty;
+
+
+    [SupplyParameterFromQuery(Name = "userEmail")]
+    public string userEmail { get; set; } = ""; // Default value if not provided
+
     private UserPasswordData pData = new UserPasswordData();
+
+
+    private PasswordContainer pPasswordContainer = new PasswordContainer();
+    private EmailContainer emailData = new EmailContainer();
+    private UserPasswordContainer userPasswordContainer = new UserPasswordContainer();
     private UserRegisterData registerData = new UserRegisterData();
+
     private UserSession? userSession;
-    private AdvWrksEditer<UserPasswordData> LoginEditer = default!;
+    private AdvWrksEditer<UserPasswordContainer> LoginEditer = default!;
+    private AdvWrksEditer<PasswordContainer> PasswrodChanger = default!;
     private AdvWrksEditer<UserRegisterData> RegistrationEditer = default!;
+    private AdvWrksEditer<EmailContainer> SendResetEmailEditer = default!;
+
+
     private AdvWrksTabber tabber = default!;
     private Usuario registroUsuario = new();
     private List<Compania>? companias;
@@ -110,12 +192,69 @@
             userSession = new();
             userSession.SetSessionManager(sessionManager);
             await userSession.LoadSessionAsync();
+
+            await JSRuntime.InvokeVoidAsync("applyEmailMask");
+            await JSRuntime.InvokeVoidAsync("applyPhoneMask");
+
+            /*Setting Messages for Login Data*/
+
+            LoginEditer?.Modal.SetProgressMessages("Validando credenciales de acceso", "Estamos validando tus credenciales de acceso y preparando todo para tu session, espera unos segundos" );
+            LoginEditer?.Modal.SetCompletedFailMessages("No fue posible validar tus credenciales", "Revisa tus usuario y clave de acceso; verifica que tengas red de conexión");
+
+
+            if (await IsComingfromTokenValid())
+            {
+                await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+                {
+                    tabType = AdvWrksTabber.TabType.edit
+                });
+            }
         }
+    }
+
+    private async Task OnOverrideSrcPasswrodChanger(TrayFetchArgs args)
+    {
+        args.value = await ChangePassword();
+
+        if (args.value != null)
+        {
+            await GoBackInitialState();
+        }
+
+    }
+
+    private async Task<Boolean> IsComingfromTokenValid(){
+
+        if (token == null || userEmail == null)
+        {
+            return false;
+        }
+
+        if ((token != String.Empty) && (userEmail != String.Empty) && !(await securityManagementService.IsEmailAllowedForPasswordChangeAsync(pData)))
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+        
+
     }
 
     private async Task OnOverrideServiceHandler(TrayFetchArgs args)
     {
         args.value = await DoLogin();
+
+        if (args.value != null)
+        {
+            Navigation.NavigateTo("/Home");
+        }
+    }
+
+    private async Task OnOverrideSrcRequestReset(TrayFetchArgs args)
+    {
+        args.value = await DoReset();
         if (args.value != null)
         {
             Navigation.NavigateTo("/Home");
@@ -134,16 +273,19 @@
         }
     }
 
-
     private async Task<UserRegisterData> DoRequestRegistration()
     {
 
         // additional check
 
         try
-        {
-            bool isValid = await  EmailService.SendEmailAsync("L3_WMS Solicitud de Registro de Usuario", GetEmailContent());
-            if (isValid)
+        {   
+            MessageProperties message = new();
+            message.Subject = "L3_WMS Solicitud de Registro de Usuario";
+            message.Content = GetEmailContent();
+            string stringOutcome = await EmailService.SendEmailToSystemAsync(message);
+
+            if (stringOutcome == string.Empty)
             {
                 return registerData;
             }
@@ -158,10 +300,11 @@
         {
             return null!;
         }
-         
+
 
 
     }
+ 
     private string GetEmailContent()
     {
         string emailTemplate =
@@ -174,10 +317,16 @@
         return emailTemplate;
     }
 
-
-    private async Task<UserPasswordData> DoLogin()
+    private async Task<UserPasswordContainer> DoLogin()
     {
-        Usuario? user = await securityService.DoLogin(pData);
+
+        pData = new UserPasswordData()
+        {
+            UserEmail = userPasswordContainer.UserEmail,    
+            Password = userPasswordContainer.Password
+        };
+
+        Usuario? user = await securityService.DoLoginAsync(pData);
         if (user == null)
         {
             return null!;
@@ -185,8 +334,39 @@
         else
         {
             await userSession!.SaveNewUserSessionAsync(user);
-            return new UserPasswordData() { UserEmail = user.Email, Password = user.Password };
+            return new UserPasswordContainer() { UserEmail = user.Email, Password = user.Password };
         }
+    }
+
+    private async Task<EmailContainer> DoReset()
+    {
+
+        string token = await securityService.RequestPasswordResetAsync(new UserPasswordData() { UserEmail = emailData.UserEmail });
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return null!;
+        }
+        else
+        {
+
+            MessageProperties message = new()
+                {
+                To = new List<string>() { emailData.UserEmail },
+                Content = $"Siga este link para actualizar su password:\n {Navigation.BaseUri}"
+                    + $"PasswordChange?userEmail={emailData.UserEmail}&token={token}"
+                };
+            string enviado = await EmailService.SendEmailAsync(message);
+
+            if (enviado == string.Empty)
+            {
+                return emailData;
+            }
+            else
+            {
+                return null!;    
+            }
+        }
+
     }
 
     private async Task DoSave()
@@ -194,19 +374,24 @@
         await LoginEditer.DoSave();
     }
 
-
     private async Task DoRegister()
     {
         await RegistrationEditer.DoSave();
     }
 
+    private async Task DoSendEmail()
+    {
+        await SendResetEmailEditer.DoSave();
+    }
+
     private async Task GoBackInitialState()   
-        {
+    {
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
         {
             tabType = AdvWrksTabber.TabType.list
         });
     }
+
     private async Task RequestRegister()
     {
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
@@ -214,4 +399,65 @@
             tabType = AdvWrksTabber.TabType.view
         });
     }
+
+    private async Task gotoResetPassword()
+    {
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+        {
+            tabType = AdvWrksTabber.TabType.other
+        });
+    }
+
+    private async Task<PasswordContainer> ChangePassword()
+    {
+        pData = new()
+        {
+            UserEmail = userEmail,
+            Token = token,
+            Password = pPasswordContainer.Password_a
+
+        };
+
+        if (await securityManagementService.SubmitPasswordChangeAsync(pData))
+        {
+            return pPasswordContainer;
+        }
+        else
+        {
+            return null!;
+        }
+
+    }
 }   
+
+@code{
+    public class EmailContainer
+    {
+        [Required(ErrorMessage = "Correo electronico requerido")]
+        public string UserEmail { get; set; } = string.Empty;
+     
+    }
+
+
+    public class UserPasswordContainer
+    {
+        [Required(ErrorMessage = "Correo electronico requerido")]
+        public string UserEmail { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Clave de acceso requerida")]
+        public string Password { get; set; } = string.Empty;
+    }
+
+
+    public class PasswordContainer
+    {
+        [Required(ErrorMessage = "Se requiere clave.")]
+        [DataType(DataType.Password)]
+        public string Password_a { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Se requiere clave de confirmación.")]
+        [DataType(DataType.Password)]
+        [Compare("Password_a", ErrorMessage = "Las claves no coinciden.")]
+        public string Password_b { get; set; } = string.Empty;
+
+    }
+    
+}

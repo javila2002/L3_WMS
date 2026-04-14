@@ -1,131 +1,217 @@
-﻿@using L3_WMS.Shared.Services
+﻿@typeparam TItem;
+
+
+@using L3_WMS.Shared.Services
 @using L3_WMS_Models;
+@using L3_WMS_Models.Helper;
 @using BlazorBootstrap;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap
 
 @inject IJSRuntime JS
 
 
 <div id="DivWrapperADVWrks" class="container-fluid">
 
-    <Grid TItem="Entity" id="AdvWksGrid"
+    <BlazorColumnGridAdvWorks.BlazorBootstrap.Grid TItem="TItem" id="AdvWksGrid"
     AllowFiltering="true"
     AllowPaging="true"
     AllowSorting="true"
     AllowSelection="false"
-    Class="table table-hover "
+    Class="table table-hover custom-grid-style"
     DataProvider="EntityDataProvider"
-    PageSize="5"
+    PageSize="20"
     Responsive="true"                   
-    SelectionMode="GridSelectionMode.Single"          
+    SelectionMode="BlazorColumnGridAdvWorks.BlazorBootstrap.GridSelectionMode.Single"          
     AllowRowClick="true"
     OnRowClick="@OnRowClick"
     @bind-SelectedItem="@selectedEntity"
-    @ref="TADVWKSGrid"    
+    @ref="TADVWKSGrid"
+    
 
-    >
-        <GridColumns>
+     FiltersRowCssClass="bb-grid-filter-row">
+       
+   
+        <BlazorColumnGridAdvWorks.BlazorBootstrap.GridColumns >       
+
             @foreach (KeyValuePair<String,String> columnDefinition in Columns)
             {
-                <GridColumn TItem="Entity" HeaderText="@columnDefinition.Key" PropertyName="@columnDefinition.Value" SortKeySelector="item => item.Id">
-                    @getValue(context, @columnDefinition.Value)
-                </GridColumn>
+
+                <BlazorColumnGridAdvWorks.BlazorBootstrap.GridColumn 
+                                TItem="TItem"
+                                FilterButtonCSSClass="aw-imageconfig"
+                                Context="item"
+                                HeaderText="@columnDefinition.Key"
+                                PropertyName="@columnDefinition.Value.ToString()"
+                                SortKeySelector="item => GetComparableKey(item, columnDefinition.Value)">
+
+
+                    @getValue(item, columnDefinition.Value)
+                </BlazorColumnGridAdvWorks.BlazorBootstrap.GridColumn>
             }
 
-        </GridColumns>
-    </Grid>
+        </BlazorColumnGridAdvWorks.BlazorBootstrap.GridColumns>
+    </BlazorColumnGridAdvWorks.BlazorBootstrap.Grid>
 
 </div>
 
 
-@typeparam EntityDataType //EntityDataType es solo un tipo generico <T>, nos sirve para hacer saber que IServiceable recibirá diferentes tipos.
 @code {
 
     [Parameter]
     public String NameGrid { get; set; } = "GrdVisitas";
-
     [Parameter]
-    public Entity Entity { get; set; } = null!;
-
-    [Parameter]
-    public IServiceable<EntityDataType>? Service { get; set; } = null!;
-
+    public TItem Entity { get; set; } = default!;
+    //[Parameter]
+    // public IServiceable<EntityDataType>? Service { get; set; } = null!;
     [Parameter]
     public List< KeyValuePair<String,String>> Columns { get; set; } = null!;
+    [Parameter]
+    public EventCallback<BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<TItem>> OnRowSelection { get; set; }
 
     [Parameter]
-    public EventCallback<GridRowEventArgs<Entity>> OnRowSelection { get; set; }
-
-    HashSet<Entity> selectedEntity = new HashSet<Entity>();
+    public IServiceable<TItem>? Service { get; set; } = null!;
 
 
-    private IEnumerable<Entity>? lstEntities;
-
-    private Grid<Entity> TADVWKSGrid = default!;
+    private HashSet<TItem> selectedEntity = new HashSet<TItem>();
+    private IEnumerable<TItem>? lstEntities;
+    private BlazorColumnGridAdvWorks.BlazorBootstrap.Grid<TItem> TADVWKSGrid = default!;
 
 
 
 
-    public async Task<GridDataProviderResult<Entity>> EntityDataProvider(GridDataProviderRequest<Entity> request)
+
+    public async Task<BlazorColumnGridAdvWorks.BlazorBootstrap.GridDataProviderResult<TItem>> EntityDataProvider(BlazorColumnGridAdvWorks.BlazorBootstrap.GridDataProviderRequest<TItem> request)
     {
-        IEnumerable<Entity> rawEntity = await reviewData(); // call a service or an API to pull the employees    
-        GridDataProviderResult<Entity> prcEntity = request.ApplyTo(rawEntity!);
-        //    //  GridDataProviderResult<Visita> prcVistas = request.ApplyTo(rawEntity!);
-        // //     visitas = prcVistas.Data!.ToList();
+        var result = await ReviewData(request);
 
-        // StateHasChanged();
-
-        return await Task.FromResult(prcEntity);
+        return new BlazorColumnGridAdvWorks.BlazorBootstrap.GridDataProviderResult<TItem>
+        {
+            Data = result.Data,
+            TotalCount = result.TotalCount
+        };
     }
 
+    public async Task<PagedResult<TItem>> ReviewData(BlazorColumnGridAdvWorks.BlazorBootstrap.GridDataProviderRequest<TItem> request)
+    {
+        if (Service != null)
+        {
+            var pageNumber = request.PageNumber <= 0 ? 1 : request.PageNumber;
+            var pageSize = request.PageSize <= 0 ? 20 : request.PageSize;
 
-    public async Task OnRowClick(GridRowEventArgs<Entity> args)
+             GridFilter filter = await GetGridFilter(request)!;
+            // var sort = GetGridSort(request);
+
+
+            //var filter = new GridFilter();
+            var sort = new GridSort(); ;
+
+
+            var result = await Service.GetAllRecordsAsyncPaged(pageNumber, pageSize, filter, sort);
+            return result ?? new PagedResult<TItem>();
+        }
+
+        return new PagedResult<TItem>();
+    }
+
+    public async Task OnRowClick(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<TItem> args)
     {
         await OnRowSelection.InvokeAsync(args);
     }
 
+   
 
+    private async Task<GridFilter>? GetGridFilter(BlazorColumnGridAdvWorks.BlazorBootstrap.GridDataProviderRequest<TItem> request)
+    {
+        var filtersProp = request.GetType().GetProperty("Filters");
+        var filtersValue = filtersProp?.GetValue(request);
 
-
-    public async Task< IEnumerable<Entity>> reviewData(){
-
-        if (Service != null)
+        if (filtersValue is System.Collections.IEnumerable filters)
         {
-            // NOTA: La interfaz IServiceable da garantía de que el método GetAllRecords es implementado. 
-            // No existe caso en el que el método no exista
-            List<EntityDataType> lstResults = await Service.GetAllRecordsAsync();
-            return (lstResults as IEnumerable<Entity>) ?? Enumerable.Empty<Entity>();
+            foreach (var filterItem in filters)
+            {
+                var field = GetStringProperty(filterItem, "Field")
+                            ?? GetStringProperty(filterItem, "Column")
+                            ?? GetStringProperty(filterItem, "ColumnName")
+                            ?? GetStringProperty(filterItem, "PropertyName");
+
+                var op = GetStringProperty(filterItem, "Operator")
+                         ?? GetStringProperty(filterItem, "FilterOperator");
+
+                var value = GetStringProperty(filterItem, "Value")
+                            ?? GetStringProperty(filterItem, "FilterValue");
+
+
+                if (!string.IsNullOrWhiteSpace(field) && !string.IsNullOrWhiteSpace(op))
+                {
+                    GridFilter gf =  new GridFilter
+                    {
+                        Field = field,
+                        Operator = op.ToLowerInvariant(),
+                        Value = value ?? string.Empty
+                    };
+                    return gf;
+                }
+            }
+
+
         }
-        else
-        {
-            // Manejar el caso donde el método no existe
-            return null!;
-        }
-
-
-
+        return null!;
     }
 
+    private static GridSort? GetGridSort(BlazorColumnGridAdvWorks.BlazorBootstrap.GridDataProviderRequest<TItem> request)
+    {
+        var field = GetStringProperty(request, "SortColumn")
+                    ?? GetStringProperty(request, "SortColumnName")
+                    ?? GetStringProperty(request, "SortField");
+
+        var direction = GetStringProperty(request, "SortDirection")
+                        ?? GetStringProperty(request, "SortOrder");
+
+        if (string.IsNullOrWhiteSpace(field))
+        {
+            return null;
+        }
+
+        return new GridSort
+        {
+            Field = field,
+            Direction = string.IsNullOrWhiteSpace(direction) ? "asc" : direction.ToLowerInvariant()
+        };
+    }
+
+    private static string? GetStringProperty(object? target, string propertyName)
+    {
+        if (target is null)
+        {
+            return null;
+        }
+
+        var prop = target.GetType().GetProperty(propertyName);
+        var value = prop?.GetValue(target);
+        return value?.ToString();
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
-        {         
-
+        {      
             await JS.InvokeVoidAsync("markLifeCycle", "OnAfterRenderAsync firstRender");
+
+
+
+
+
+
+
+
+
         }
         else
         {
             await JS.InvokeVoidAsync("markLifeCycle", "OnAfterRenderAsync NO firsRender");
-        
+
         }
 
-    }
-
-
-
-    protected override async Task OnParametersSetAsync()    
-    {
-     //   await JS.InvokeVoidAsync("markLifeCycle", "OnParametersSetAsync ");
     }
 
 
@@ -134,39 +220,53 @@
     {
         if (firstRender)
         {
+         
             JS.InvokeVoidAsync("markLifeCycle", "OnAfterRender firstRender");
+   
 
         }
         else
         {
             JS.InvokeVoidAsync("markLifeCycle", "OnAfterRender firstRender");
         }
-        
-         
+
+
     }
 
 
-	public object getValue(Entity obj, string propertyName)
-	{
-		var propertyInfo = obj.GetType().GetProperty(propertyName);
-		if (propertyInfo != null)
-		{
-			return propertyInfo.GetValue(obj)!;
-		}
-		return null!;
-	}
-
-    
-public Type? ObtenerTipoElementoLista(object lista)
-{
-    var tipoLista = lista.GetType();
-    if (tipoLista.IsGenericType)
+    public object getValue(TItem obj, string propertyName)
     {
-        // Obtiene el tipo genérico (por ejemplo, Usuario en List<Usuario>)
-        return tipoLista.GetGenericArguments().FirstOrDefault();
+        if (obj is null || string.IsNullOrWhiteSpace(propertyName))
+        {
+            return string.Empty;
+        }
+
+        object? current = obj;
+        foreach (var part in propertyName.Split('.', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (current is null)
+            {
+                return string.Empty;
+            }
+
+            var propertyInfo = current.GetType().GetProperty(part);
+            if (propertyInfo is null)
+            {
+                return string.Empty;
+            }
+
+            current = propertyInfo.GetValue(current);
+        }
+
+        return current ?? string.Empty;
     }
-    return null;
+
+
+
+    public IComparable? GetComparableKey(TItem obj, string propertyName)
+{
+    var value = getValue(obj, propertyName);
+    return value as IComparable;
 }
 
-}
-
+        }

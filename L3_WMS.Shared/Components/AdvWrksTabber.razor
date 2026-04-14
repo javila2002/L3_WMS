@@ -20,20 +20,18 @@
         <button class="nav-link" id="other-tab" data-bs-toggle="tab" data-bs-target="#other" type="button" role="tab" aria-controls="other" aria-selected="false">Other</button>
     </li>
 </ul>
-<AdvWrksToolBar IsVisible="ActivateToolBar">
-</AdvWrksToolBar>
 <!-- Tab panes -->
 <div class="tab-content">
-    <div class="tab-pane active" id="list" role="tabpanel" aria-labelledby="list-tab">
+    <div class="tab-pane aw-wrapper-tabpanel active" id="list" role="tabpanel" aria-labelledby="list-tab">
         @ContentList
     </div>
-    <div class="tab-pane" id="view" role="tabpanel" aria-labelledby="view-tab">
+    <div class="tab-pane aw-wrapper-tabpanel" id="view" role="tabpanel" aria-labelledby="view-tab">
         @ContentView
     </div>
-    <div class="tab-pane" id="edit" role="tabpanel" aria-labelledby="edit-tab">
+    <div class="tab-pane aw-wrapper-tabpanel" id="edit" role="tabpanel" aria-labelledby="edit-tab" style="overflow-y:auto">
         @ContentEdit
     </div>
-    <div class="tab-pane" id="other" role="tabpanel" aria-labelledby="other-tab">
+    <div class="tab-pane aw-wrapper-tabpanel" id="other" role="tabpanel" aria-labelledby="other-tab">
         @ContentOtherOptions
     </div>
 </div>

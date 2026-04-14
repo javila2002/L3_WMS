@@ -1,0 +1,75 @@
+﻿@using L3_WMS.Shared.Services
+@using L3_WMS_Models;
+@using BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+
+@inject IJSRuntime JS
+@inject IToolbarEventManager ToolbarEvents
+
+<button class="@GetButtonClass()"
+        disabled="@(!IsEnabled)"
+        @onclick="ButtonClick">
+    <div class="m-0 py-1 d-flex align-items-center gris_claro_principal AdvWrks_TB_Button">
+        <p class="@GetButtonIconClass() tool_icon d-flex toolbar_color_drkorange_text mx-1" style="text-indent:0px!important">@ChildContent</p>
+    </div>
+</button>
+
+@code {
+    [Parameter]
+    public EventCallback OnClick { get; set; } = default;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public bool IsEnabled { get; set; } = true;
+
+    [Parameter]
+    public string? CssClass { get; set; }
+
+
+    [Parameter]
+    public string? CssIconClass { get; set; } = String.Empty;
+
+
+    [Parameter]
+    public string ButtonId { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Text { get; set; }
+
+    private string GetButtonClass()
+    {
+        var disabledClass = IsEnabled ? string.Empty : "AdvWrks_TB_Button--disabled";
+        var extraClass = string.IsNullOrWhiteSpace(CssClass) ? string.Empty : $" {CssClass}";
+
+
+        return $"AdvWrks_TB_Button AdvWrks_TB_Button_Transparent {disabledClass}{extraClass}";
+    }
+
+    private string GetButtonIconClass()
+    {       
+        return CssIconClass == String.Empty ? "aw-imageconfig-AddIcon" : $"{CssIconClass}";
+    }
+
+
+
+
+
+    public void ButtonClick()
+    {
+        if (!IsEnabled)
+        {
+            return;
+        }
+
+        ToolbarEvents.Notify(new ToolbarButtonClickedEventArgs
+        {
+            ButtonId = ButtonId,
+            Text = Text,
+            CssClass = CssClass
+        });
+
+        OnClick.InvokeAsync();
+    }
+}

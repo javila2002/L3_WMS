@@ -6,15 +6,23 @@
 @using BlazorBootstrap;
 @using L3_WMS.Shared.Services
 @using L3_WMS.Shared.Components.Helpers;
+@using System.ComponentModel.DataAnnotations
+
 
 @inject IJSRuntime JSRuntime
 
-<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight"  />
-<AdvWorksModal @ref="AdvWorksModal" OnModalStatusChanged="ModelChanged" />
+<Toasts  class="p-3" Messages="messages" AutoHide="true" Delay="4000"  Placement="ToastsPlacement.TopRight" />
+<AdvWorksModal @ref="AdvWorksModal" OnModalStatusChanged="ModelChanged"
+               OnModalClosedOk="HandleModalClosedOk"
+               OnParentStateChanged="OnStateHasChange"
+               TitleText="Acceso" 
+   />
+
+
 <div id="adv_frame_edit" class="container-fluid w-100 d-flex flex-column">
 
-    <EditForm Model="@Data" @ref="AdvWrksForm"  OnValidSubmit="HandlerOnValidSubmit" OnInvalidSubmit="HandlerOnInValidVisitSubmit">
-        <DataAnnotationsValidator />
+    <EditForm Model="@Data" @ref="AdvWrksForm" OnValidSubmit="HandlerOnValidSubmit" OnInvalidSubmit="HandlerOnInValidVisitSubmit">
+        <ObjectGraphDataAnnotationsValidator /> 
         @ChildContent!(Data!)
         <button @ref="EBSubmitter" id="Submiter" type="submit" style="display:none"></button>
 	</EditForm>
@@ -36,15 +44,14 @@
     [Parameter]
     public IServiceable<TItem>? Service { get; set; } = null!;
 
-    // [Parameter]
-    // public EventCallback<OnSavigDataArgs>? OnSaveActionPerformed { get; set; } = default!;
     [Parameter]
     public EventCallback OnSuccessfulSave { get; set; }
-
 
     [Parameter]
     public EventCallback<TrayFetchArgs> OnOverrideService { get; set; }
 
+    [Parameter]
+    public Boolean IsOkDialogOverride { get; set; } = false;
 
     EditForm AdvWrksForm = default!;
 
@@ -53,6 +60,8 @@
     ElementReference EBSubmitter = default!;
 
     AdvWorksModal AdvWorksModal = default!;
+
+    public AdvWorksModal Modal => AdvWorksModal;
 
     protected override void OnParametersSet()
     {
@@ -110,16 +119,24 @@
     public void HandlerOnInValidVisitSubmit()
     {
         IEnumerable<string> mserrors = AdvWrksForm.EditContext!.GetValidationMessages();
-        string Errors = string.Join("\r\n<br/>", mserrors);
+        string Errors = BuildValidationErrors(mserrors);
         messages.Add(CreateToastMessage(ToastType.Warning, Errors));
+    }
+
+    private string BuildValidationErrors(IEnumerable<string> errors)
+    {
+        var items = string.Join("", errors.Select(error =>
+            $"<li class='adv-error_list_box'><span class='font_style_label_init' style='padding-left:2px;'>{error}</span></li>"));
+
+        return $"<ul class='m-0 p-0' style='list-style-position:inside;'>{items}</ul>";
     }
 
     private ToastMessage CreateToastMessage(ToastType toastType, string Errors)
        => new ToastMessage
        {
            Type = toastType,
-           Title = "Campos requiere tu atencion",
-           HelpText = "Revisa",
+           Title = "Algunos campos requieren tu atención",
+           HelpText = "Verifica",
            Content = StringToRenderFragment(Errors),
        };
 
@@ -134,6 +151,12 @@
 
     }
 
+    private string getToastUniqueID()
+    {
+
+        return $"Toas_{ Guid.NewGuid().ToString()}";
+    }
+
     public async Task HandlerOnValidSubmit()
     {
         try
@@ -141,13 +164,14 @@
             AdvWorksModal.setSpinner(new List<bool> { true, true, false, false });
             TItem? savedItem = default!;
 
+
             if (OnOverrideService.HasDelegate)
             {
                 TrayFetchArgs args = new TrayFetchArgs();
                 args.entity = null;
                 args.nombre = String.Empty;
                 await OnOverrideService.InvokeAsync(args);
-                
+
                 if (args.value is not null)
                 {
                     savedItem = (TItem)args.value;
@@ -164,13 +188,20 @@
             }
             else
             {
-                AdvWorksModal.MostrarPogress = false;
-                AdvWorksModal.MostrarCompletedOk = true;
-                AdvWorksModal.MostrarSpinner = true;
-                AdvWorksModal.MostrarCompletedFail = false;
 
-                // If anyone wants to know if a save was completed, subscribe to this function
-                await OnSuccessfulSave.InvokeAsync();
+                if (!IsOkDialogOverride)
+                {
+                    AdvWorksModal.MostrarPogress = false;
+                    AdvWorksModal.MostrarCompletedOk = true;
+                    AdvWorksModal.MostrarSpinner = true;
+                    AdvWorksModal.MostrarCompletedFail = false;
+                }
+                else
+                {
+                    AdvWorksModal.Spinner_CloseAll();
+                }
+
+
             }
         }
         catch (Exception ex)
@@ -187,7 +218,6 @@
 
     }
 
-
     public class OnSavigDataArgs : EventArgs
     {
 
@@ -200,10 +230,18 @@
 
     }
 
-
     public void ModelChanged()
     {
-         
+
     }
 
+    public async Task HandleModalClosedOk()
+    {
+        await OnSuccessfulSave.InvokeAsync(null);
+    }
+
+    protected async Task OnStateHasChange()
+    {
+        await InvokeAsync(StateHasChanged);
+    }
 }

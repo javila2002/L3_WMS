@@ -1,86 +1,158 @@
-﻿ @using BlazorBootstrap;
-<div class="modal fade continer @(MostrarSpinner ? " show d-flex" : "" )" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+﻿@using BlazorBootstrap;
+<div class=" modal fade continer @(MostrarSpinner ? " show d-flex" : "")" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
 
-    <div class="align-self-center modal-dialog fade @(MostrarPogress ? "show d-block" : "d-none")">
+    <div class="adv-modal_general align-self-center modal-dialog fade @(MostrarPogress ? "show d-block" : "d-none")">
 
-
-        <div class="modal-content text-center p-4 dms-dialog">
-            <div class="flex-column">
-                <img src="_content/DMSVisitorMgmt.Shared/img/spinner3-bluey.gif" />
+        <div class="adv-modal_general_content modal-content text-center p-4 dms-dialog">
+            <div class="adv-modal-title azul_profundo_principal">
+                <div class="adv-modal-title-icon aw-imageconfig @IconClass"></div>
+                <span class="adv-modal-title-text">@TitleText</span>
             </div>
-            <p class="dms_ptitle_prdialog">Generando Registro ...</p>
-            <p class="dms_pmessage_prdialog">Estamos guardando el registro </p>
+            <div class="flex-column @(MostrarPogress ? "d-block" : "d-none")">
+                <img src="_content/L3_WMS.Shared/img/spinner3-bluey.gif" />
+            </div>
+            <p id="msg_title_progress_@(Guid.NewGuid())" class="dms_ptitle_prdialog label_color_gris_claro">@MsgTitleProgress</p>
+            <p id="msg_content_progress_@(Guid.NewGuid())" class="dms_pmessage_prdialog label_color_gris_claro">@MsgContentProgress</p>
         </div>
     </div>
 
+    <div class="adv-modal_general align-self-center modal-dialog fade @(MostrarCompletedOk ? "show d-block" : "d-none")">
 
-    <div class="align-self-center modal-dialog fade @(MostrarCompletedOk ? "show d-block" : "d-none")">
-
-        <div class="modal-content text-center p-4 dms-dialog">
-            <div class="flex-column">
-                <img src="_content/DMSVisitorMgmt.Shared/img/task_completed.png" />
+        <div class="adv-modal_general_content modal-content text-center p-4 dms-dialog">
+            <div class="adv-modal-title azul_profundo_principal">
+                <div class="adv-modal-title-icon aw-imageconfig @IconClass"></div>
+                <span class="adv-modal-title-text">@TitleText</span>
             </div>
-            <p class="dms_ptitle_prdialog">Registro Completado</p>
-            <p class="dms_pmessage_prdialog">Se realizo el registro exitosamente</p>
             <div class="flex-column">
-                <Button class="btn-success w-1 btn-primary" @onclick="@Spinner_CloseAll"> Ok </Button>
+                <img src="_content/L3_WMS.Shared/img/task_completed.png" />
+            </div>
+            <p id="msg_title_CompletedOk_@(Guid.NewGuid())" class="dms_ptitle_prdialog">@MsgTitleCompletedOk</p>
+            <p id="msg_content_CompletedOk_@(Guid.NewGuid())" class="dms_pmessage_prdialog">@MsgContentCompletedOk</p>
+            <div class="flex-column">
+                <button class="dms_btn_initial_adjs Button_Initial azul_profundo_principal font_style_label_init no-hover" @onclick="@Spinner_CloseAll">Ok</button>
             </div>
         </div>
     </div>
 
-    <div class="align-self-center modal-dialog fade @(MostrarCompletedFail ? "show d-block" : "d-none")">
+    <div class="adv-modal_general align-self-center modal-dialog fade @(MostrarCompletedFail ? "show d-block" : "d-none")">
 
-        <div class="modal-content text-center p-4 dms-dialog">
-            <div class="flex-column">
-                <img src="_content/DMSVisitorMgmt.Shared/img/exclamation_confirmation.png" />
+        <div class=" adv-modal_general_content modal_general modal-content text-center p-4 dms-dialog">
+            <div class="adv-modal-title azul_profundo_principal">
+                <div class="adv-modal-title-icon aw-imageconfig @IconClass"></div>
+                <span class="adv-modal-title-text">@TitleText</span>
             </div>
-            <p class="dms_ptitle_prdialog">Error en la generacion!</p>
-            <p class="dms_pmessage_prdialog">No fue posible generar el registro de Visita ; por favor contacte el adminitrador del sistema</p>
             <div class="flex-column">
-                <Button class="btn-success w-1 btn-primary" @onclick="@Spinner_CloseAll"> Ok </Button>
+                <img src="_content/L3_WMS.Shared/img/exclamation_confirmation.png" />
             </div>
-
+            <p id="msg_title_CompletedFail_@(Guid.NewGuid())" class="dms_ptitle_prdialog">@MsgTitleCompletedFail</p>
+            <p id="msg_content_CompletedFail_@(Guid.NewGuid())" class="dms_pmessage_prdialog">@MsgContentCompletedFail</p>
+            <div class="flex-column">
+                <button class="dms_btn_initial_adjs Button_Initial azul_profundo_principal font_style_label_init no-hover" @onclick="@Spinner_CloseAll">Ok</button>
+            </div>
         </div>
     </div>
 </div>
 
 @code {
+    [Parameter]
+    public string IconClass { get; set; } = "aw-imageconfig-user_main";
+
+    [Parameter]
+    public string TitleText { get; set; } = string.Empty;
+
+    [Parameter]
+    public string MsgTitleProgress { get; set; } = string.Empty;
+
+    [Parameter]
+    public string MsgContentProgress { get; set; } = string.Empty;
+
+    [Parameter]
+    public string MsgTitleCompletedOk { get; set; } = string.Empty;
+
+    [Parameter]
+    public string MsgContentCompletedOk { get; set; } = string.Empty;
+
+    [Parameter]
+    public string MsgTitleCompletedFail { get; set; } = string.Empty;
+
+    [Parameter]
+    public string MsgContentCompletedFail { get; set; } = string.Empty;
+
+
+    [CascadingParameter]
+    public ComponentBase Parent { get; set; } = default!;
+
 
     public bool MostrarSpinner { get; set; } = false;
     public bool MostrarPogress { get; set; } = false;
     public bool MostrarCompletedOk { get; set; } = false;
     public bool MostrarCompletedFail { get; set; } = false;
 
-
-
-
     [Parameter]
     public EventCallback OnModalStatusChanged { get; set; }
 
+    [Parameter]
+    public EventCallback OnModalClosedOk { get; set; }
 
-    protected void Spinner_CloseAll()
+    [Parameter]
+    public EventCallback OnParentStateChanged { get; set; }
+
+    public async Task SetTitle(string title)
+    {
+        TitleText = title ?? string.Empty;
+        StateHasChanged();
+        await NotifyParentStateChangedAsync();
+    }
+
+    public async Task SetProgressMessages(string title, string content)
+    {
+        MsgTitleProgress = title ?? string.Empty;
+        MsgContentProgress = content ?? string.Empty;
+        StateHasChanged();
+        await NotifyParentStateChangedAsync();
+
+    }
+
+    public async Task  SetCompletedOkMessages(string title, string content)
+    {
+        MsgTitleCompletedOk = title ?? string.Empty;
+        MsgContentCompletedOk = content ?? string.Empty;
+        StateHasChanged();
+        await NotifyParentStateChangedAsync();
+    }
+
+    public async Task SetCompletedFailMessages(string title, string content)
+    {
+        MsgTitleCompletedFail = title ?? string.Empty;
+        MsgContentCompletedFail = content ?? string.Empty;
+        StateHasChanged();
+        await NotifyParentStateChangedAsync();
+    }
+
+    public void Spinner_CloseAll()
     {
         MostrarPogress = false;
         MostrarCompletedFail = false;
         MostrarCompletedOk = false;
         MostrarSpinner = false;
 
-
+        StateHasChanged();
+        OnModalClosedOk.InvokeAsync(null);
     }
 
     public void setSpinner(List<bool> values)
     {
-
         MostrarSpinner = values[0];
         MostrarPogress = values[1];
         MostrarCompletedOk = values[2];
         MostrarCompletedFail = values[3];
 
         StateHasChanged();
-
-      
         OnModalStatusChanged!.InvokeAsync(null);
-      
     }
 
+    public async Task NotifyParentStateChangedAsync()
+    {
+        await OnParentStateChanged.InvokeAsync();
+    }
 }

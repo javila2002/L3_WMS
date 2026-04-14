@@ -21,39 +21,55 @@ namespace L3_WMS.Shared.Code
         /// </summary>
         /// <param name="message"></param>
         /// <returns></returns>
-        public async Task SendEmailAsync(MessageProperties messageProperties)
+        public async Task<string> SendEmailAsync(MessageProperties messageProperties)
         {
-            MimeMessage message = new();
-            message.From.Add(new MailboxAddress(string.Empty, _emailSettings.FromEmail));
-
-            foreach (var toAddress in messageProperties.To)
-            {
-                message.To.Add(new MailboxAddress(string.Empty, toAddress));
-            }
-            
-            message.Subject = messageProperties.Subject;
-
-            BodyBuilder messageBody = new();
-            messageBody.TextBody = messageProperties.Content;
-
-            message.Body = messageBody.ToMessageBody();
-
             SmtpClient smtpClient = new();
+            try
+            {
+                MimeMessage message = new();
+                message.From.Add(new MailboxAddress(string.Empty, _emailSettings.FromEmail));
 
-            //smtp config
-            smtpClient.CheckCertificateRevocation = false;
-            await smtpClient.ConnectAsync(
-                _emailSettings.SmtpServer,
-                _emailSettings.Port,
-                MailKit.Security.SecureSocketOptions.StartTls);
+                foreach (var toAddress in messageProperties.To)
+                {
+                    message.To.Add(new MailboxAddress(string.Empty, toAddress));
+                }
 
-            await smtpClient.AuthenticateAsync(
-                _emailSettings.FromEmail,
-                _emailSettings.AppPassword);
+                message.Subject = messageProperties.Subject;
 
-            await smtpClient.SendAsync(message);
+                BodyBuilder messageBody = new();
+                messageBody.TextBody = messageProperties.Content;
 
-            smtpClient.Disconnect(true);
+                message.Body = messageBody.ToMessageBody();
+
+              
+                //smtp config
+                smtpClient.CheckCertificateRevocation = false;
+                await smtpClient.ConnectAsync(
+                    _emailSettings.SmtpServer,
+                    _emailSettings.Port,
+                    MailKit.Security.SecureSocketOptions.StartTls);
+
+                await smtpClient.AuthenticateAsync(
+                    _emailSettings.FromEmail,
+                    _emailSettings.AppPassword);
+
+                await smtpClient.SendAsync(message);
+                return string.Empty;
+            }
+            catch (Exception ex)
+            {
+                // Log the exception or handle it as needed
+             //    Console.WriteLine($"Error sending email: {ex.Message}");
+                return ex.Message;
+            }
+            finally
+            {
+                if (smtpClient.IsConnected)
+                {
+                    await smtpClient.DisconnectAsync(true);
+                }
+                smtpClient.Dispose();
+            }
         }
 
 
@@ -62,12 +78,12 @@ namespace L3_WMS.Shared.Code
         /// </summary>
         /// <param name="message"></param>
         /// <returns></returns>
-        public async Task SendEmailToSystemAsync(MessageProperties messageProperties)
+        public async Task<string> SendEmailToSystemAsync(MessageProperties messageProperties)
         {
             messageProperties.To.Clear();
             messageProperties.To.Add(_emailSettings.ToEmail);
 
-            await SendEmailAsync(messageProperties);
+            return await SendEmailAsync(messageProperties);
         }
     }
 }

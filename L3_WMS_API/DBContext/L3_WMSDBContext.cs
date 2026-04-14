@@ -20,7 +20,9 @@ namespace L3_WMS_API.DBContext
 
         public DbSet<Bahia> Bahias { get; set; } = default!;
         public DbSet<Rack> Racks { get; set; } = default!;
-
+        public DbSet<Transportista> Transportistas { get; set; } = default!;
+        public DbSet<Operador> Operadores { get; set; } = default!;
+        public DbSet<Vehiculo> Vehiculos { get; set; } = default!;
 
         // Role Related Tables
         public DbSet<Role> Roles { get; set; }
@@ -66,7 +68,7 @@ namespace L3_WMS_API.DBContext
                 .HasMany(r => r.Privileges)
                 .WithMany(p => p.Roles);
 
-
+         
             modelBuilder.Entity<Usuario>()
             .Property(e => e.Creado)
             .HasDefaultValueSql("GETDATE()");
@@ -116,18 +118,7 @@ namespace L3_WMS_API.DBContext
 
             ;
 
-            modelBuilder.Entity<InventarioItem>()
-                .HasOne<Estancia>(i => i.Estancia)
-                .WithOne(e => e.InventoryItem)
-                .HasForeignKey<Estancia>(e => e.InventoryId)
-                .IsRequired();
-
-
-            modelBuilder.Entity<Estancia>()
-            .Property(e => e.Tiempo)
-            .HasComputedColumnSql("DATEDIFF(day, [FechaIngreso], [FechaEgreso])", stored: false);
-
-            modelBuilder.Entity<InventarioItem>()
+      modelBuilder.Entity<InventarioItem>()
                 .HasOne<Identificador>(i => i.Identificador)
                 .WithOne(e => e.InventoryItem)
                 .HasForeignKey<Identificador>(e => e.InventoryId)
@@ -141,7 +132,49 @@ namespace L3_WMS_API.DBContext
                 .IsRequired();
 
 
+            modelBuilder.Entity<InventarioItem>()
+                .HasOne<Estancia>(i => i.Estancia)
+                .WithOne(e => e.InventoryItem)
+                .HasForeignKey<Estancia>(e => e.InventoryId)
+                .IsRequired();
 
+            modelBuilder.Entity<InventarioItem>()
+             .HasOne<Compania>(i => i.Compania);
+
+
+            modelBuilder.Entity<InventarioItem>()
+                .HasOne(i => i.Clasificacion)
+                .WithMany()
+                .HasForeignKey(i => i.ClasificacionId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Estancia>()
+                .HasOne<ItemEstado>(i => i.Estado);
+
+            modelBuilder.Entity<Identificador>()
+                .HasOne<Embalaje>(i => i.Embalaje);
+
+
+
+            modelBuilder.Entity<Estancia>()
+            .Property(e => e.Tiempo)
+            .HasComputedColumnSql("DATEDIFF(day, [FechaIngreso], [FechaEgreso])", stored: false);
+
+
+
+
+            modelBuilder.Entity<Transportista>()
+    .HasMany(t => t.Operadores)
+    .WithOne(o => o.Transportista)
+    .HasForeignKey(o => o.TransportistaId)
+    .IsRequired();
+
+            modelBuilder.Entity<Transportista>()
+    .HasMany(t => t.Vehiculos)
+    .WithOne(v => v.Transportista)
+    .HasForeignKey(v => v.TransportistaId)
+    .IsRequired();
         }
 
     }

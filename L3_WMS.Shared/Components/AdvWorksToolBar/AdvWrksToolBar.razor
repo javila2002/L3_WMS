@@ -1,0 +1,58 @@
+﻿@using L3_WMS.Shared.Services
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+
+@inject IToolbarEventManager ToolbarEvents
+
+@if (IsVisible)
+{
+    <div class="container-fluid w-100 d-flex my-2 ">
+        <div class="title_toolbar d-flex toolbar_color_toolbar_bg ">
+            @if (ChildContent is not null)
+            {
+                @ChildContent
+            }
+            else if (buttons.Count > 0)
+            {
+                <AdvWorksButtons>
+                    @foreach (var button in buttons)
+                    {
+                        <AdvWorksButton ButtonId="@button.ButtonId"
+                                        Text="@button.Text"
+                                        CssClass="@button.CssClass"
+                                        CssIconClass="@button.CssIconClass"
+                                        IsEnabled="@button.IsEnabled">
+                            @button.Text
+                        </AdvWorksButton>
+                    }
+                </AdvWorksButtons>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool IsVisible { get; set; } = true;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private IReadOnlyList<ToolbarButton> buttons = [];
+
+    protected override void OnInitialized()
+    {
+        buttons = ToolbarEvents.Buttons;
+        ToolbarEvents.ButtonsChanged += OnButtonsChanged;
+    }
+
+    private void OnButtonsChanged(IReadOnlyList<ToolbarButton> updatedButtons)
+    {
+        buttons = updatedButtons;
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        ToolbarEvents.ButtonsChanged -= OnButtonsChanged;
+    }
+}

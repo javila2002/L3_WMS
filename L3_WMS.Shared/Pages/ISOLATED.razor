@@ -1,0 +1,55 @@
+﻿@page "/ISOLATED"
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Components
+@using L3_WMS.Shared.Services
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+
+@inject IToolbarEventManager ToolbarEvents
+@inject IJSRuntime JSRuntime
+
+<h3>ISOLATED</h3>
+
+<button class="btn btn-primary mb-2" @onclick="ResetToolbarButtons">Actualizar Toolbar</button>
+
+<AdvWrksToolBar />
+
+@code {
+
+    private readonly IEnumerable<ToolbarButton> toolbarButtons =
+     [
+            new ToolbarButton { ButtonId = "add", Text = "Agregar", CssClass = "aw-imageconfig-AddIcon advwrks-toolbar-extra" },
+            new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "aw-imageconfig-DeleteIcon advwrks-toolbar-extra" },
+            new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "aw-imageconfig-AddIcon advwrks-toolbar-extra" },
+            new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "aw-imageconfig-AddIcon advwrks-toolbar-extra" },
+            new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "aw-imageconfig-DeleteIcon advwrks-toolbar-extra" }
+     ];
+
+    protected override void OnInitialized()
+    {
+        ToolbarEvents.SetButtons(toolbarButtons);
+        ToolbarEvents.ButtonClicked += OnToolbarClicked;
+    }
+
+    private void ResetToolbarButtons()
+    {
+        ToolbarEvents.SetButtons(
+        [
+            new ToolbarButton { ButtonId = "add", Text = "Agregar", CssClass = "aw-imageconfig-AddIcon advwrks-toolbar-extra" },
+            new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "aw-imageconfig-DeleteIcon advwrks-toolbar-extra" },
+            new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "aw-imageconfig-AddIcon advwrks-toolbar-extra" },
+            new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "aw-imageconfig-AddIcon advwrks-toolbar-extra" },
+            new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "aw-imageconfig-DeleteIcon advwrks-toolbar-extra" }
+        ]);
+    }
+
+    private async void OnToolbarClicked(ToolbarButtonClickedEventArgs args)
+    {
+        var message = $"ButtonId: {args.ButtonId}\nText: {args.Text}\nCssClass: {args.CssClass}";
+        await JSRuntime.InvokeVoidAsync("alert", message);
+    }
+
+    public void Dispose()
+    {
+        ToolbarEvents.ButtonClicked -= OnToolbarClicked;
+    }
+}

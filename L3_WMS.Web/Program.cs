@@ -1,9 +1,11 @@
 using L3_WMS.Shared.Code;
 using L3_WMS.Shared.Code.Config;
+using L3_WMS.Shared.Components.AdvWorksToolBar;
+using L3_WMS.Shared.Components.AdvWorksToolBar.Services;
 using L3_WMS.Shared.Services;
 using L3_WMS.Web.Components;
 using L3_WMS.Web.Services;
-using Microsoft.Extensions.DependencyInjection;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +14,7 @@ builder.Services.AddHttpClient("L3_WMS", client =>
     client.BaseAddress = new Uri("https://localhost:7259/"); // URL del WebApi
 });
 
+// Registra todos los validadores automáticamente
 
 
 
@@ -34,9 +37,15 @@ builder.Services.AddScoped<IAlmacenesService, AlmacenesService>();
 builder.Services.AddScoped<IEmbalajesService, EmbalajesService>();
 builder.Services.AddScoped<IInventarioItemsService, InventarioItemsService>();
 builder.Services.AddScoped<ISecurityManagementService, SecurityManagementService>();
+builder.Services.AddScoped<ITransportistasService, TransportistasService>();
+builder.Services.AddScoped<IOperadoresService, OperadoresService>();
+builder.Services.AddScoped<IVehiculosService, VehiculosService>();
+builder.Services.AddScoped<IToolbarEventManager, ToolbarEventManager>();
 
 //Session variables control
 builder.Services.AddScoped<ISessionManager, SessionManager>();
+
+//builder.Services.AddValidation();
 
 //Config
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));

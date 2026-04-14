@@ -6,6 +6,7 @@
 @using BlazorBootstrap;
 @using L3_WMS.Shared.Components.Helpers;
 
+
 <div id="AdvWrksList@_uniqueId">
 	@* HEADER COMPONENTE *@
 	<div id="AdvWrksListMiniTool" class="pb-1 d-flex me-1  @GetClassforHeader()">
@@ -36,6 +37,7 @@
 					 @onclick="@(() => SelectItem(item))">
 				   @ChildContent!(item)
 				</div>
+
 				<div class="w-25 d-flex justify-content-end gap-1">
 					<div class="list-group-item-icon advwrks-list-edit-icon @(IsEditing ? "list-Adding-Mode" : "list-noAdding-Mode")"
 						 @onclick="@(() => EditItem(item))"></div>

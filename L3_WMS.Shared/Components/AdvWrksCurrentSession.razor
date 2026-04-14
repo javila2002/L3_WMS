@@ -1,0 +1,109 @@
+﻿@using L3_WMS.Shared.Code
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using BlazorBootstrap;
+@using L3_WMS.Shared.Components;
+@using L3_WMS_Models.Helper
+@inject ISessionManager sessionManager;
+@inject NavigationManager Navigation;
+
+
+<div class="flex-column">
+
+    <div class="sidebar-footer">
+        @if (Mode is ShowMode.Complete or ShowMode.Top)
+        {
+            <div class="profile">
+                <div class="profile-avatar"></div>
+                <div class="profile-info">
+                    <div class="nav-text text_color_azul_claro adjust_login_text">@userSession.UserName</div>
+                    <div class="profile-role">@userSession.RoleName</div>
+                </div>
+            </div>
+        }
+
+        @if (Mode is ShowMode.Complete or ShowMode.Bottom)
+        {
+            <button class="logout" @onclick="LogoutUser">
+                <span class="nav-icon aw-imageconfig nav-icon-logout"></span>
+                <span class="nav-text">
+                  Salir
+                </span>
+            </button>
+        }
+    </div>
+
+
+   
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback OnSessionEnd { get; set; }
+
+    [Parameter]
+    public ShowMode Mode { get; set; } = ShowMode.Complete;
+
+    public UserSession userSession { get; private set; } = new();
+    public bool SessionAvailable { get; private set; } = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userSession.SetSessionManager(sessionManager);
+            SessionAvailable = await userSession.LoadSessionAsync();
+            //SessionAvailable = true;
+      
+
+            //SessionAvailable = await WaitForSessionInit()!;
+            if (userSession.IsLogged)
+            {
+               // Navigation.NavigateTo("/Home");
+            }
+
+            StateHasChanged();
+        }
+    }
+
+    public async Task SetNewSessionWithAsync(Usuario user)
+    {
+      //  await WaitForSessionInit();
+        await userSession.SaveNewUserSessionAsync(user);
+        await userSession.LoadSessionAsync();
+        StateHasChanged();
+    }
+
+    public async Task LoadSessionAsync()
+    {
+       // await WaitForSessionInit();
+        await userSession.LoadSessionAsync();
+        StateHasChanged();
+
+    }
+
+    private async Task LogoutUser()
+    {
+       // await WaitForSessionInit();
+        await userSession.EndSessionAsync();
+        await OnSessionEnd.InvokeAsync();
+        Navigation.NavigateTo("/");
+    }
+
+    // public async Task<Boolean> WaitForSessionInit()
+    // {
+    //     while (!SessionAvailable)
+    //     {
+    //         await Task.Delay(100);
+    //     }
+    //     if (SessionAvailable)
+    //     {
+    //         return true;    
+    //     }
+    //     return false;
+
+    // }
+
+
+
+}
