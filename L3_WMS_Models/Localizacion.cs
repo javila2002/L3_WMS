@@ -19,8 +19,11 @@ namespace L3_WMS_Models
         public int InventoryId { get; set; }
         public InventarioItem?  InventoryItem { get; set; }
 
-        public Almacen Almacen { get; set; } = null!;
-        public Bahia Bahia { get; set; } = null!;
-        public Rack Rack { get; set; } = null!;
+        public int? AlmacenId { get; set; } = null!;
+        public Almacen? Almacen { get; set; }
+        public int? BahiaId { get; set; } = null!;
+        public Bahia? Bahia { get; set; }
+        public int? RackId { get; set; } = null!;
+        public Rack? Rack { get; set; }
     }
 }

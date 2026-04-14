@@ -2,6 +2,8 @@ using L3_WMS_API.DBContext;
 using L3_WMS_Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using L3_WMS_Models.Helper;
+using L3_WMS_API.Helpers;
 
 namespace L3_WMS_API.Controllers
 {
@@ -97,6 +99,62 @@ namespace L3_WMS_API.Controllers
             await _context.SaveChangesAsync();
 
             return NoContent();
+        }
+
+        // GET: api/Almacenes/paged
+        [HttpGet("paged")]
+        public async Task<ActionResult<PagedResult<Almacen>>> GetAlmacenesPaged(
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 20,
+            [FromQuery] GridFilter? filter = null,
+            [FromQuery] GridSort? sort = null)
+        {
+            if (pageNumber < 1)
+            {
+                pageNumber = 1;
+            }
+
+            if (pageSize < 1)
+            {
+                pageSize = 20;
+            }
+
+            IQueryable<Almacen> query = _context.Almacenes
+                .Include(a => a.Compania!)
+                .Include(a => a.Bahias!)
+                    .ThenInclude(a => a.Racks);
+
+            if (filter is not null && !string.IsNullOrWhiteSpace(filter.Field) && !string.IsNullOrWhiteSpace(filter.Operator))
+            {
+                var value = filter.Value ?? string.Empty;
+                var propertyType = PagingHelpers.ResolvePropertyType(typeof(Almacen), filter.Field);
+
+                query = PagingHelpers.ApplyFilter(query, filter.Field!, filter.Operator!, value, propertyType);
+            }
+
+            if (sort is not null && !string.IsNullOrWhiteSpace(sort.Field))
+            {
+                var desc = string.Equals(sort.Direction, "desc", StringComparison.OrdinalIgnoreCase);
+                query = desc
+                    ? query.OrderByDescending(a => EF.Property<object>(a, sort.Field!))
+                    : query.OrderBy(a => EF.Property<object>(a, sort.Field!));
+            }
+
+            var sql = query.ToQueryString();
+            Console.WriteLine(sql);
+
+            var totalCount = await query.CountAsync();
+
+            var data = await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return new PagedResult<Almacen>
+            {
+                Data = data,
+                TotalCount = totalCount
+            };
         }
 
         private bool AlmacenExists(int? id)

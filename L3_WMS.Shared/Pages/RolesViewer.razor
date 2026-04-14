@@ -6,15 +6,13 @@
 @using L3_WMS.Shared.Components;
 @using L3_WMS.Shared.Code;
 @using BlazorBootstrap;
+@using BCZ=BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
 
 @inject IRoleManagementService RoleManagementService;
+@inject IToolbarEventManager ToolbarEvents
 
 <PageTitle>Roles</PageTitle>
-@* <EditionMenu MenuActions="@menuActions"></EditionMenu> *@
-
-<h3>Roles</h3>
-
-@* Alerts and Dialogs *@
 
 <ConfirmDialog @ref="dialog" />
 
@@ -25,33 +23,24 @@
     </Alert>
 }
 
+<AdvWrksToolBar />
+
 <AdvWrksTabber @ref="tabber">
     <ContentList>
         <ADVWrksGrid NameGrid="GrdRoles"
+                     TItem="Role"
                      Entity="new Role()"
                      Service="RoleManagementService"
                      Columns="@columnsDefinition"
                      OnRowSelection="@ChangeToRoleDetailView">
-
         </ADVWrksGrid>
-
     </ContentList>
 
     <ContentView>
         <AdvWrksViewer TItem="Role" Data="role" @ref="@viewer" DataChanged="@OnViewDataChange">
-
-           <div id="section" class="aw-section">
-
+            <div id="section" class="aw-section">
                 <div class="aw-section-view-title">
                     <p>Privilegios del Rol</p>
-                </div>
-
-                <div>
-                    <Button Color="ButtonColor.Primary" @onclick="SetForNewRole"> Nuevo </Button>
-                    <Button Color="ButtonColor.Primary" @onclick="SetRoleForEdit"> Editar </Button>
-                    <Button Color="ButtonColor.Primary" @onclick="DeleteRole"> Borrar </Button>
-                    <Button Color="ButtonColor.Primary" @onclick="SaveActionHandler"> Actualizar </Button>
-                    <Button Color="ButtonColor.Danger" @onclick="CancelActionHandler"> Cancelar </Button>
                 </div>
 
                 <div class="aw-field">
@@ -89,94 +78,13 @@
                             }
                         </tbody>
                     </table>
-                    
                 </div>
-
-               @*  <div class="aw-holder-row">
-                    <div class="aw-holder-col">
-                        <p>Correo electrónico:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_main ">Tereftalato de Polietileno</span>
-                    </div>
-                    <div class="aw-holder-col">
-                        <p>Teléfono:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_telphone">Tereftalato de Polietileno</span>
-                    </div>
-                </div>
-
-                <div class="aw-holder-row">
-                    <div class="aw-holder-col">
-                        <p>Area:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_area">Tereftalato de Polietileno</span>
-                    </div>
-                    <div class="aw-holder-col">
-                        <p>Tipo de usuário:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_tipoUsuario">Tereftalato de Polietileno</span>
-                    </div>
-                </div>
-
-
-                <div class="aw-holder-row">
-                    <div class="aw-holder-col">
-                        <p>Numero de empleado:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_NoEmpleado">Tereftalato de Polietileno</span>
-                    </div>
-                    <div class="aw-holder-col">
-                        <p>Role:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_role">Tereftalato de Polietileno</span>
-                    </div>
-                </div>
-
-
-
-                <div class="aw-holder-row">
-                    <div class="aw-holder-col">
-                        <p>Compañia:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_company">Tereftalato de Polietileno</span>
-                    </div>
-                    <div class="aw-holder-col">
-                        <p>Estatus:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_status">Tereftalato de Polietileno</span>
-                    </div>
-                </div>
-
-
-
             </div>
-
-            <div id="section" class="aw-section">
-
-                <div class="aw-section-view-title ">
-                    <p>Opciones</p>
-                </div>
-
-
-                <div class="aw-holder-row">
-                    <div class="aw-holder-col">
-                        <p>Estatus:</p>
-                        <span id="ProdName">Activo</span>
-                    </div>
-                    <div class="aw-holder-col">
-                        <p>Resetear:</p>
-                        <span id="ProdName">Tereftalato de Polietileno</span>
-                    </div>
-                </div>
-
-
-                <div class="aw-field">
-                    <p>Resetear:</p>
-                    <span id="ProdName">Tereftalato de Polietileno</span>
-                </div>*@
-
-
-            </div>
-
         </AdvWrksViewer> 
     </ContentView>
 
     <ContentEdit>
-
     </ContentEdit>
-
 </AdvWrksTabber>
 
 @code {
@@ -187,7 +95,6 @@
         EditRole
     }
 
-    //Alerts and Dialogs
     private ConfirmDialog dialog = default!;
     private Alert warningAlert = default!;
     private bool showAlert = false;
@@ -204,51 +111,109 @@
     private Role? backupRole = null;
     private List<PrivilegeState> backupPrivileges = new();
 
-    // private BaseMenuActions menuActions = new();
-
     private AdvWrksViewer<Role>? viewer = default;
     private AdvWrksTabber? tabber = default;
 
     private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
     {
-        new KeyValuePair<String,String>("Id","Id"),
-        new KeyValuePair<String,String>("Nombre","Name"),
-        new KeyValuePair<String,String>("Tipo","SystemRole"),
+        new KeyValuePair<String,string>("Id","Id"),
+        new KeyValuePair<String,string>("Nombre","Name"),
+        new KeyValuePair<String,string>("Tipo","SystemRole"),
     };
 
-    // protected override async Task OnInitializedAsync()
-    // {
-    //     menuActions.SetInitialState();
-    //     menuActions.OnStateChange += StateHasChanged;
-    // }
+    private List<ToolbarButton> toolbarButtons =
+    [
+        new ToolbarButton { ButtonId = "add", Text = "Agregar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-AddIcon", IsEnabled = true },
+        new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-DeleteIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-EditIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
+    ];
 
-    // public void Dispose()
-    // {
-    //     menuActions.OnStateChange -= StateHasChanged;
-    // }
+    protected override void OnInitialized()
+    {
+        ToolbarEvents.SetButtons(toolbarButtons);
+        SetToolbarState(AdvWrksTabber.TabType.list);
+        ToolbarEvents.ButtonClicked += OnToolbarClicked;
+    }
 
     protected async Task OnViewDataChange(Role receivedRole)
     {
         role = receivedRole;
     }
 
-    protected async Task ChangeToRoleDetailView(GridRowEventArgs<Entity> args)
+    protected async Task ChangeToRoleDetailView(BCZ.GridRowEventArgs<Role> args)
     {
-        await viewer.SetData((Role)args.Item);
+        SetToolbarState(AdvWrksTabber.TabType.view);
 
+        await viewer?.SetData((Role)args.Item)!;
         await SetPrivilegesState(((Role)args.Item).Privileges);
 
-        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
-        await tabber.SelectTab(tabberArgs);
+        await tabber?.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = args.Item, tabType = AdvWrksTabber.TabType.view })!;
+    }
 
+    private async void OnToolbarClicked(ToolbarButtonClickedEventArgs args)
+    {
+        switch (args.ButtonId)
+        {
+            case "add":
+                await SetForNewRole();
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                return;
+            case "delete":
+                await DeleteRole();
+                return;
+            case "update":
+                await SaveActionHandler();
+                SetToolbarState(AdvWrksTabber.TabType.view);
+                return;
+            case "edit":
+                await SetRoleForEdit();
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                return;
+            case "cancel":
+                await CancelActionHandler();
+                SetToolbarState(AdvWrksTabber.TabType.view);
+                return;
+        }
+    }
 
+    private void SetToolbarState(AdvWrksTabber.TabType Modetab)
+    {
+        if (Modetab == AdvWrksTabber.TabType.edit)
+        {
+            ToolbarEvents.UpdateButtonState("add", false);
+            ToolbarEvents.UpdateButtonState("delete", true);
+            ToolbarEvents.UpdateButtonState("update", true);
+            ToolbarEvents.UpdateButtonState("edit", false);
+            ToolbarEvents.UpdateButtonState("cancel", true);
+            return;
+        }
+
+        if (Modetab == AdvWrksTabber.TabType.list)
+        {
+            ToolbarEvents.UpdateButtonState("add", true);
+            ToolbarEvents.UpdateButtonState("delete", false);
+            ToolbarEvents.UpdateButtonState("update", false);
+            ToolbarEvents.UpdateButtonState("edit", false);
+            ToolbarEvents.UpdateButtonState("cancel", false);
+        }
+
+        if (Modetab == AdvWrksTabber.TabType.view)
+        {
+            ToolbarEvents.UpdateButtonState("add", true);
+            ToolbarEvents.UpdateButtonState("delete", true);
+            ToolbarEvents.UpdateButtonState("update", false);
+            ToolbarEvents.UpdateButtonState("edit", true);
+            ToolbarEvents.UpdateButtonState("cancel", true);
+        }
     }
 
     protected async Task SetPrivilegesState(List<Privilege> activePrivileges)
     {
         List<Privilege> privilegesList = await RoleManagementService.GetAllPrivilegesAsync();
         allPrivileges = new();
-        foreach(var defaultPrivilege in privilegesList)
+        foreach (var defaultPrivilege in privilegesList)
         {
             bool activeState = false;
             var privFound = activePrivileges.Where(p => p.Id == defaultPrivilege.Id);
@@ -260,25 +225,21 @@
             {
                 Properties = defaultPrivilege,
                 IsActive = activeState
-            }
-            );
+            });
         }
     }
-
 
     protected void MakePrivilegesBackup()
     {
         backupPrivileges = new();
         foreach (var priv in allPrivileges)
         {
-
             backupPrivileges.Add(new PrivilegeState
-                {
-                    IsActive = priv.IsActive,
-                    Properties = priv.Properties
-                });
+            {
+                IsActive = priv.IsActive,
+                Properties = priv.Properties
+            });
         }
-        //This method only ensure IsActive is not modified when modifying allPrivileges
     }
 
     protected async Task SetForNewRole()
@@ -286,23 +247,19 @@
         backupRole = role;
         MakePrivilegesBackup();
 
-        //Return to Latest State
         EditionDisabled = false;
         Role newRole = new();
         newRole.Id = null;
         newRole.Name = "Agrega un nuevo nombre";
         newRole.SystemRole = false;
 
-        // We set the new empty Role
         role = newRole;
-        // All privileges have to be reset
         ResetAllPrivilegesOnView();
 
         NewRoleName = "";
         editionState = EditionState.NewRole;
         SaveActionHandler = SaveNewRole;
         CancelActionHandler = CancelRoleEdit;
-        //Now we wait for saveNewRole or Cancel
     }
 
     private void ResetAllPrivilegesOnView()
@@ -338,16 +295,15 @@
         CancelActionHandler = CancelRoleEdit;
     }
 
-    protected Func<Task> SaveActionHandler;
-    protected Func<Task> CancelActionHandler;
+    protected Func<Task> SaveActionHandler = default!;
+    protected Func<Task> CancelActionHandler = default!;
 
     protected async Task SaveEditChanges()
     {
-        SaveActionHandler = DoNothing; // avoid double click
+        SaveActionHandler = DoNothing;
         CancelActionHandler = DoNothing;
-        EditionDisabled = true; // no handling switches until new action
+        EditionDisabled = true;
 
-        // save new name if changed
         if (NewRoleName != role.Name)
         {
             role.Name = NewRoleName;
@@ -369,12 +325,12 @@
             {
                 if (priv.IsActive)
                 {
-                    if (!backupState.IsActive) // si el nuevo está activo y el backup está inactivo, entonces es un nuevo privilegio 
+                    if (!backupState.IsActive)
                     {
                         newPrivileges.Add(priv.Properties.Id);
                     }
                 }
-                else // si el nuevo está desactivado pero en el backup estaba activo, entonces se debe remover
+                else
                 {
                     if (backupState.IsActive)
                     {
@@ -385,7 +341,6 @@
         }
         int addCount = 0, removeCount = 0;
 
-        //Hacer los controladores para remover y agregar roles
         foreach (var removedPrivilege in removedPrivileges)
         {
             bool success = await RoleManagementService.RemovePrivilegeFromRole(role.Id, removedPrivilege);
@@ -403,8 +358,6 @@
                 addCount++;
             }
         }
-
-
 
         ShowAlert($"Rol \"{role.Name}\": Se agregaron {addCount} privilegios. Se removieron {removeCount} privilegios.");
         CloseEditionState();
@@ -424,9 +377,9 @@
 
     protected async Task SaveNewRole()
     {
-        SaveActionHandler = DoNothing; //we don't want double click saves
+        SaveActionHandler = DoNothing;
         CancelActionHandler = DoNothing;
-        EditionDisabled = true; // no handling switches until new action
+        EditionDisabled = true;
 
         role.Name = NewRoleName;
 
@@ -434,11 +387,9 @@
         if (responseId != null)
         {
             role.Id = responseId;
-            //Dar a conocer que todo salió bien
         }
 
         editionState = EditionState.View;
-
     }
 
     protected async Task DeleteRole()
@@ -500,7 +451,7 @@
         var list = new List<int?>();
         foreach (var p in allPrivileges)
         {
-            if(p.IsActive)
+            if (p.IsActive)
             {
                 list.Add(p.Properties.Id);
             }
@@ -512,5 +463,10 @@
     {
         public Privilege Properties { get; set; } = new();
         public bool IsActive { get; set; } = false;
+    }
+
+    public void Dispose()
+    {
+        ToolbarEvents.ButtonClicked -= OnToolbarClicked;
     }
  }

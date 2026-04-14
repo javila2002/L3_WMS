@@ -1,6 +1,9 @@
 using L3_WMS_Models;
 using L3_WMS.Shared.Services;
 using System.Net.Http.Json;
+using System.Text;
+using L3_WMS.Web.Services.Helper;
+using L3_WMS_Models.Helper;
 
 namespace L3_WMS.Web.Services
 {
@@ -55,7 +58,20 @@ namespace L3_WMS.Web.Services
             return resp.IsSuccessStatusCode;
         }
 
+        public async Task<PagedResult<ItemEstado>> GetAllRecordsAsyncPaged(
+            int pageNumber,
+            int pageSize,
+            GridFilter? filter = null,
+            GridSort? sort = null)
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/ItemEstado/paged?pageNumber={pageNumber}&pageSize={pageSize}" +
+                ServiceQueryHelper.BuildQuery(filter, sort));
 
+            var response = await _http.GetFromJsonAsync<PagedResult<ItemEstado>>(fullUri);
+            return response ?? new PagedResult<ItemEstado>();
+        }
+
+      
         public String Version
         {
             get

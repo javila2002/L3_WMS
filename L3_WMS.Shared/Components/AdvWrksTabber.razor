@@ -1,7 +1,7 @@
 ﻿@using L3_WMS.Shared.Services
 @using L3_WMS_Models;
 @using BlazorBootstrap;
-
+@using L3_WMS.Shared.Components.Helpers;
 
 @inject IJSRuntime JS
 <!-- Nav tabs -->
@@ -20,29 +20,27 @@
         <button class="nav-link" id="other-tab" data-bs-toggle="tab" data-bs-target="#other" type="button" role="tab" aria-controls="other" aria-selected="false">Other</button>
     </li>
 </ul>
-<AdvWrksToolBar>
-
-</AdvWrksToolBar>
 <!-- Tab panes -->
 <div class="tab-content">
-    <div class="tab-pane active" id="list" role="tabpanel" aria-labelledby="list-tab">
+    <div class="tab-pane aw-wrapper-tabpanel active" id="list" role="tabpanel" aria-labelledby="list-tab">
         @ContentList
     </div>
-    <div class="tab-pane" id="view" role="tabpanel" aria-labelledby="view-tab">
+    <div class="tab-pane aw-wrapper-tabpanel" id="view" role="tabpanel" aria-labelledby="view-tab">
         @ContentView
     </div>
-    <div class="tab-pane" id="edit" role="tabpanel" aria-labelledby="edit-tab">
+    <div class="tab-pane aw-wrapper-tabpanel" id="edit" role="tabpanel" aria-labelledby="edit-tab" style="overflow-y:auto">
         @ContentEdit
     </div>
-    <div class="tab-pane" id="other" role="tabpanel" aria-labelledby="other-tab">
+    <div class="tab-pane aw-wrapper-tabpanel" id="other" role="tabpanel" aria-labelledby="other-tab">
         @ContentOtherOptions
     </div>
 </div>
 
-
-
 @code {
-    private ElementReference bt1=default!;
+    private ElementReference bt1 = default!;
+
+    [Parameter]
+    public bool ActivateToolBar { get; set; } = true;
 
     [Parameter]
     public RenderFragment? ContentList { get; set; }
@@ -57,10 +55,7 @@
     public RenderFragment? ContentOtherOptions { get; set; }
 
     [Parameter]
-    public  EventCallback<AdvWrksTabberEventArs> OnTabChanged { get; set; }
-
-
-
+    public EventCallback<AdvWrksTabberEventArs> OnTabChanged { get; set; }
 
     public async Task SelectTab(AdvWrksTabberEventArs TabberEventArs)
     {
@@ -72,13 +67,11 @@
             TabType.other => "other-tab",
             _ => "list-tab"
         };
-     
+
         await JS.InvokeVoidAsync("window.myBlazorInterop.activateTab", tabId);
-       
+
         await OnTabChanged.InvokeAsync(TabberEventArs);
     }
-
-
 
     public enum TabType
     {
@@ -87,8 +80,6 @@
         edit,
         other
     }
-
-
 
     public class AdvWrksTabberEventArs : EventArgs
     {
@@ -99,10 +90,5 @@
         {
 
         }
-
-
     }
-
-
-
 }

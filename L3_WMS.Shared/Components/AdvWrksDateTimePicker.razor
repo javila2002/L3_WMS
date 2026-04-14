@@ -1,0 +1,86 @@
+﻿@using BlazorTime
+@using Microsoft.AspNetCore.Components.Forms
+@using System.Globalization
+@inject IJSRuntime JSRuntime
+
+<div class="advwrks-dtp-wrapper">
+    <div class="advwrks-dtp-layer advwrks-dtp-ontop">
+        <span>
+            <InputText Id="@IdPair" @bind-value="CulturedValue" class="@getVisibility()" Disabled="true"></InputText>
+        </span>
+    </div>
+    <div class="advwrks-dtp-layer advwrks-dtp-deep" style="width:0px;height:0px;border:none;">
+        <InputDate id="orgInterop" tabindex="-1"  style="width: 0px; height: 0px; border: none; padding: 0px; margin: 0px;" @ref="dateInput" class="form-control" Type="InputDateType.Date" @bind-Value="Value" />
+    </div>
+    <div class="advwrks-dtp-empty @(Value.Date == default ? "is-visible" : "is-hidden")">
+        <p>-- Sin fecha aun --</p>
+    </div>
+    <button type="button"
+            class="advwrks-dtp-calendar @(IsReadOnly ? "d-none" : string.Empty)"
+            style="border:none;background-color:transparent;"
+            @onclick="OnCalendarClick"
+            aria-hidden="true">
+    </button>
+</div>
+
+@code {
+    [Parameter]
+    public bool IsReadOnly { get; set; } 
+    [Parameter]
+    public DateTime Value { get; set; } = DateTime.UtcNow;
+    [Parameter]
+    public EventCallback<DateTime> ValueChanged { get; set; }
+
+    private InputDate<DateTime> dateInput = default!;
+    private DateTime? lastRenderedValue;
+    private Boolean IsEditing => !IsReadOnly;   
+    private String? CulturedValue { get; set; }
+    private string IdPair => $"txtDateFacade_{Guid.NewGuid()}";
+
+    public void SetReadOnly(bool isReadOnly)
+    {
+        IsReadOnly = isReadOnly;
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (lastRenderedValue != Value)
+        {
+            lastRenderedValue = Value;
+            await OnToLocalUpdated();
+        }
+    }
+
+
+    protected string getVisibility()
+    {
+        return (Value.Date == default ? "single-hidden" : "single-visible");
+    }
+
+
+
+    protected override void OnInitialized()
+    {
+        CulturedValue = GetCulturedValue();
+    }
+
+    private String GetCulturedValue()
+    {
+        return Value.ToString("dddd dd MMMM-yyyy HH:mm", CultureInfo.GetCultureInfo("es-MX"));
+    }
+
+
+    private async Task OnCalendarClick()
+    {
+        await JSRuntime.InvokeVoidAsync("showPicker", "orgInterop");
+    }
+
+    private async Task OnToLocalUpdated()
+    {
+        Value = Value.Date + DateTime.Now.TimeOfDay;
+        CulturedValue = GetCulturedValue();
+        StateHasChanged();
+        await Task.CompletedTask;
+    }
+}

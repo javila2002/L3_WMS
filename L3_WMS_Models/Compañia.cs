@@ -11,5 +11,8 @@ namespace L3_WMS_Models
 
         [NotMapped]
         public override String? EnitityType { get; set; } = "COMPAÑIA"!;
+
+
+    
     }
 }

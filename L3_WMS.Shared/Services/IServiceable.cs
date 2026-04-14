@@ -1,10 +1,12 @@
-﻿namespace L3_WMS.Shared.Services
+﻿using L3_WMS_Models.Helper;
+
+namespace L3_WMS.Shared.Services
 {
     public interface IServiceable<T>
     {
-        // NOTA: Todas las funciones que se vayan a utilizar como async
-        // deben tener esa terminación para claridad de uso
         public Task<List<T>> GetAllRecordsAsync();
+        public Task<PagedResult<T>> GetAllRecordsAsyncPaged(int pageNumber, int pageSize, GridFilter? filter = null,
+            GridSort? sort = null);
         public Task<T?> SaveRecordAsync(T ITem);
         public String Version { get; }
     }

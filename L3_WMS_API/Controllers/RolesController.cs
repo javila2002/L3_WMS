@@ -7,6 +7,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using L3_WMS_Models.Helper;
+using L3_WMS_API.Helpers;
 
 namespace L3_WMS_API.Controllers
 {
@@ -200,49 +202,6 @@ namespace L3_WMS_API.Controllers
             return CreatedAtAction("GetRoleById", new { id = role.Id }, role);
         }
 
-
-        //// PUT: api/Roles/5
-        //// To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        //[HttpPut("{id}")]
-        //public async Task<IActionResult> PutRole(int? id, Role role)
-        //{
-        //    if (id != role.Id)
-        //    {
-        //        return BadRequest();
-        //    }
-
-        //    _context.Entry(role).State = EntityState.Modified;
-
-        //    try
-        //    {
-        //        await _context.SaveChangesAsync();
-        //    }
-        //    catch (DbUpdateConcurrencyException)
-        //    {
-        //        if (!RoleExists(id))
-        //        {
-        //            return NotFound();
-        //        }
-        //        else
-        //        {
-        //            throw;
-        //        }
-        //    }
-
-        //    return NoContent();
-        //}
-
-        //// POST: api/Roles
-        //// To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        //[HttpPost]
-        //public async Task<ActionResult<Role>> PostRole(Role role)
-        //{
-        //    _context.Roles.Add(role);
-        //    await _context.SaveChangesAsync();
-
-        //    return CreatedAtAction("GetRole", new { id = role.Id }, role);
-        //}
-
         // DELETE: api/Roles/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteRole(int? id)
@@ -300,6 +259,73 @@ namespace L3_WMS_API.Controllers
             await _context.SaveChangesAsync();
 
             return NoContent();
+        }
+
+        // GET: api/Roles/paged
+        [HttpGet("paged")]
+        public async Task<ActionResult<PagedResult<Role>>> GetRolesPaged(
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 20,
+            [FromQuery] GridFilter? filter = null,
+            [FromQuery] GridSort? sort = null)
+        {
+            if (pageNumber < 1)
+            {
+                pageNumber = 1;
+            }
+
+            if (pageSize < 1)
+            {
+                pageSize = 20;
+            }
+
+            IQueryable<Role> query = _context.Roles
+                .Include(r => r.Privileges)
+                .Select(r => new Role
+                {
+                    Id = r.Id,
+                    Name = r.Name,
+                    SystemRole = r.SystemRole,
+                    Privileges = r.Privileges.Select(p => new Privilege
+                    {
+                        Id = p.Id,
+                        ModuleName = p.ModuleName,
+                        PrivilegeName = p.PrivilegeName,
+                        Description = p.Description
+                    }).ToList()
+                });
+
+            if (filter is not null && !string.IsNullOrWhiteSpace(filter.Field) && !string.IsNullOrWhiteSpace(filter.Operator))
+            {
+                var value = filter.Value ?? string.Empty;
+                var propertyType = PagingHelpers.ResolvePropertyType(typeof(Role), filter.Field);
+
+                query = PagingHelpers.ApplyFilter(query, filter.Field!, filter.Operator!, value, propertyType);
+            }
+
+            if (sort is not null && !string.IsNullOrWhiteSpace(sort.Field))
+            {
+                var desc = string.Equals(sort.Direction, "desc", StringComparison.OrdinalIgnoreCase);
+                query = desc
+                    ? query.OrderByDescending(r => EF.Property<object>(r, sort.Field!))
+                    : query.OrderBy(r => EF.Property<object>(r, sort.Field!));
+            }
+
+            var sql = query.ToQueryString();
+            Console.WriteLine(sql);
+
+            var totalCount = await query.CountAsync();
+
+            var data = await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return new PagedResult<Role>
+            {
+                Data = data,
+                TotalCount = totalCount
+            };
         }
 
         private bool RoleExists(int? id)

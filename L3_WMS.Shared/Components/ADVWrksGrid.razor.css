@@ -1,0 +1,35 @@
+﻿/*::deep .custom-grid-style .bb-grid-filter-row input:focus {
+    
+    
+}
+::deep .custom-grid-style .bb-grid-filter-row input:hover {
+    border: 2px solid #4A90E2;
+    background-color: #f0f8ff;
+    width: 100px;*/ /* Target width on hover */
+    /*position: absolute;
+    z-index: 50;
+    top: 2px;
+    left: 35px;
+    outline: none;*/ /* Removes default browser outline */
+    /*transition: width 0.5s ease-in-out;
+    box-shadow: 0 0 8px rgba(0, 123, 255, 0.5);
+}
+::deep .custom-grid-style .bb-grid-filter-row input::placeholder {
+    color: #888;    
+    opacity: 1;*/ /* Ensures color isn't washed out in Firefox */
+/*}*/
+
+::deep .custom-grid-style .bb-grid-filter-row th {
+    container-type: inline-size;
+}
+
+
+@container (width < 80px) {
+    ::deep .custom-grid-style .bb-grid-filter-row th div {
+        width: 120px;
+    }
+
+}
+
+.aw-gridColumn {
+}

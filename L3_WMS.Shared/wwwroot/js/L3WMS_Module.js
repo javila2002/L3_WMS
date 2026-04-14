@@ -1,5 +1,4 @@
-﻿
-window.myBlazorInterop = {
+﻿window.myBlazorInterop = {
     activateTab: function (tabElementId) {
         var tabEl = document.getElementById(tabElementId);
         tabEl.click();
@@ -28,7 +27,113 @@ function ShowTab(tabName) {
     tab.show()
 }
 
-
 function clickElement(element) {
+    //var element = document.getElementById(elementId);
+    if (!element) {
+        return;
+    }
+
+    //element.showPicker() = function () {
+    //    alert("Click en orgInterop");
+    //};
+
     element.click();
 }
+
+
+
+function showPicker(elementId) {
+    var element = document.getElementById(elementId);
+    if (!element) {
+        return;
+    }
+
+    //element.showPicker() = function () {
+    //    alert("Click en orgInterop");
+    //};
+
+    element.showPicker();
+}
+
+function replaceUtcLocalText(text) {
+    var element = document.getElementsByTagName("utc-to-local");
+   
+    if (!element) {
+        return;
+    }
+
+    element.text = text;
+    element.innerHTML = text;
+}
+
+function applyEmailMask() {
+    if (typeof IMask === "undefined") {
+        return;
+    }
+
+    var inputs = document.querySelectorAll('input[type="email"], input[id^="textCorreo"]');
+    inputs.forEach(function (input) {
+        if (input.dataset.imaskAttached) {
+            return;
+        }
+
+        input.dataset.imaskAttached = "true";
+        IMask(input, { mask: /^\S*@?\S*$/ });
+    });
+}
+
+function applyPhoneMask() {
+    if (typeof IMask === "undefined") {
+        return;
+    }
+
+    var inputs = document.querySelectorAll('input[id^="textTelefono"]');
+    inputs.forEach(function (input) {
+        if (input.dataset.imaskAttached) {
+            return;
+        }
+
+        input.dataset.imaskAttached = "true";
+        IMask(input, {
+            mask: [
+                  { mask: "{+52} 000 000 0000" }
+            ]
+        });
+    });
+}
+
+window.L3WMS_Grid = window.L3WMS_Grid || {};
+
+window.L3WMS_Grid.attachFilterBlur = function (hiddenInput, propertyName) {
+    setTimeout(function () {
+
+        alert("Attaching blur event to filter input for property: " + propertyName);
+
+        if (!hiddenInput || !propertyName) {
+            return;
+        }
+
+        var container = hiddenInput.parentElement;
+        if (!container) {
+            return;
+        }
+
+        var textInput = container.querySelector('input.form-control[type="text"]');
+
+        if (!textInput) {
+            return;
+        }
+
+        if (textInput.dataset.blurAttached) {
+            return;
+        }
+
+
+        textInput.dataset.blurAttached = "true";
+        textInput.value = 1;
+        textInput.addEventListener('blur', function () {
+            alert(propertyName);
+        });
+    }, 3000);
+};
+

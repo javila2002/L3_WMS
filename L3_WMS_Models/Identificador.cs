@@ -24,7 +24,9 @@ namespace L3_WMS_Models
         [Required(ErrorMessage = "Codigo del embajale requerido")]
         public string Codigo { get; set; } = string.Empty;
         [Required(ErrorMessage = "Embalaje requerido")]
-        public Embalaje? Embalaje { get; set; } = null!;
+
+        public int? EmbalajeId { get; set; } = null!;
+        public Embalaje? Embalaje { get; set; }
 
         public string Embarque { get; set; } = string.Empty;
 

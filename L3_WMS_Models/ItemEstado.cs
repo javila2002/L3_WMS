@@ -5,7 +5,7 @@ namespace L3_WMS_Models
     public class ItemEstado:Entity
     {
 
-        public override int? Id { get; set; } = null!;
+        public override int? Id { get; set; }
         public override string Nombre { get; set; } = string.Empty;
 
         [NotMapped]

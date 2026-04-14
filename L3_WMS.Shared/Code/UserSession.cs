@@ -21,7 +21,7 @@ namespace L3_WMS.Shared.Code
         public List<string> Privileges { get; private set; } = new List<string>();
         public string DeviceToken { get; private set; } = "";
 
-        private ISessionManager _sessionManager;
+        private ISessionManager _sessionManager =null!;
 
         public void SetSessionManager(ISessionManager sessionManager)
         {
@@ -49,7 +49,7 @@ namespace L3_WMS.Shared.Code
             await LoadSessionAsync();
         }
 
-        public async Task LoadSessionAsync()
+        public async Task<bool> LoadSessionAsync()
         {
             UserID = await _sessionManager.GetDataAsync(UserIDKey) ?? string.Empty;
             UserName = await _sessionManager.GetDataAsync(UserNameKey) ?? string.Empty;
@@ -60,11 +60,13 @@ namespace L3_WMS.Shared.Code
             if (string.IsNullOrWhiteSpace(UserID))
             {
                 IsLogged = false;
+                
             }
             else
             {
                 IsLogged = true;
             }
+            return IsLogged;
         }
 
         public async Task SetDeviceToken(string newToken)

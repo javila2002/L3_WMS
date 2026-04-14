@@ -28,9 +28,9 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     L3_WMSDBContext context = scope.ServiceProvider.GetRequiredService<L3_WMSDBContext>();
-    context.Database.Migrate();
+    //context.Database.Migrate();
 }
-
+    
 // Configure the HTTP request pipeline.
 
 app.UseHttpsRedirection();

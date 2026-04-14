@@ -4,15 +4,21 @@
 @using L3_WMS_Models;
 @using L3_WMS.Shared.Components;
 @using L3_WMS.Shared.Components.Helpers;
-
-
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
 @using BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using Microsoft.JSInterop
+
 @inject IAlmacenesService AlmacenesService;
 @inject ICompaniaService CompaniaService;
+@inject IToolbarEventManager ToolbarEvents
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Logistica 3 -Administracion de Almacenes</PageTitle>
 
-<div class="d-flex container-fluid container-responsive p-1 track3 flex-column">
+<div class="d-flex container-fluid container-responsive p-1  flex-column aw-fill-height">
+    <AdvWrksToolBar />
+
     <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected" >
 
         <ContentList>
@@ -20,23 +26,17 @@
             Entity="new Almacen()"
             Service="AlmacenesService"
             Columns="@columnsDefinition"
-            OnRowSelection = "@SelectedAlmacen"
-            >
+            TItem="Almacen"
+            OnRowSelection = "@SelectedAlmacen">
             </ADVWrksGrid>
-
-
-
         </ContentList>
 
         <ContentView>
             <AdvWrksViewer TItem="Almacen" Data="almacen" @ref="@viewer" DataChanged="@DataAlmacenChanged">
-
                 <div id="section" class="aw-section">
-
                     <div class="aw-section-view-title">
                         <p>Almacén</p>
                     </div>
-
 
                     <div class="aw-field">
                         <p>Nombre:</p>
@@ -44,23 +44,15 @@
                     </div>
                 </div>
 
-
-
                 <div id="section" class="aw-section">
-
                     <div class="aw-section-view-title ">
                         <p>Detalles</p>
                     </div>
 
-
-
-
-
-                        <div class="aw-field">
-                            <p>Ubicacion:</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Ubicacion</span>
-                        </div>
-
+                    <div class="aw-field">
+                        <p>Ubicacion:</p>
+                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Ubicacion</span>
+                    </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
@@ -74,23 +66,17 @@
                         </div>
                     </div>
 
-
-
-
                     <div class="aw-holder-row">
-
-                        
                         <div class="aw-holder-col">
                             <p>Bahias:</p>
                             <AdvWrksList Data="@context.Bahias"
                                          @ref="AdvListBahias"
                                          Context="bahia"
-                                         TItem="Bahia"                                        
+                                         TItem="Bahia"
                                          OnSelected="BahiaSelectedRead"
                                          IsConstranted="false">
                                 @bahia.Nombre
                             </AdvWrksList>
-                          
                         </div>
 
                         <div class="aw-holder-col">
@@ -104,21 +90,14 @@
                                 @rack.Nombre
                             </AdvWrksList>
                         </div>
-
                     </div>
-
-
-
                 </div>
-
             </AdvWrksViewer>
         </ContentView>
 
         <ContentEdit>
-            <AdvWrksEditer @ref="editer" TItem="Almacen" Data="almacen"  Service="AlmacenesService">
-
+            <AdvWrksEditer @ref="editer" TItem="Almacen" Data="almacen"  Service="AlmacenesService" OnSuccessfulSave="SuccessfulSave">
                 <div id="section" class="aw-section">
-
                     <div class="aw-section-view-title">
                         <p>Configuración del Almacen</p>
                     </div>
@@ -133,11 +112,9 @@
                         <TextInput Placeholder="Ubicacion" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Ubicacion"></TextInput>
                     </div>
 
-
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Compañia:</p>
-
                             <select class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="@context.CompaniaId" Placeholder="i.e.: L3">
                                 <option value="0">-- Selecciona la Compañia --</option>
                                 @if (null != companias)
@@ -153,10 +130,7 @@
                             <p>Capacidad(Toneladas):</p>
                             <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Capacidad"></NumberInput>
                         </div>
-                       
-
                     </div>
-
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
@@ -170,7 +144,6 @@
                                          IsConstranted="false">
                                 @bahia.Nombre
                             </AdvWrksList>
-
                         </div>
                         <div class="aw-holder-col">
                             <p>Racks:</p>
@@ -178,71 +151,58 @@
                                 @rack.Nombre
                             </AdvWrksList>
                         </div>
-
-
                     </div>
-
-                
                 </div>
-
-
             </AdvWrksEditer>
-
         </ContentEdit>
-
-
     </AdvWrksTabber>
-
-    <p @onclick="newAlmacen">New</p>
-
-    <p @onclick="DoSave">save</p>
-
 </div>
 
-
-
 @code {
-
     private List<Almacen>? almacenes;
-    private  L3_WMS_Models.Almacen almacen = new();
+    private L3_WMS_Models.Almacen almacen = new();
     private L3_WMS_Models.Producto producto = new();
     private AdvWrksTabber tabber = default!;
     private AdvWrksViewer<Almacen> viewer = default!;
     private AdvWrksEditer<Almacen> editer = default!;
-
     private AdvWrksList<Bahia>? AdvListBahias = default!;
     private AdvWrksList<Rack>? AdvListRacks = default!;
-
     private List<Compania>? companias;
     private Bahia? selectedBahia;
-
-
-  
-
-
-    /*selectedBahia?.Racks*/
     private Boolean isEditing = false;
 
-    private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
+    private List<KeyValuePair<String, String>> columnsDefinition = new()
     {
-        new KeyValuePair<String,String>("Folio","Id"),
-        new KeyValuePair<String,String>("Nombre","Nombre"),
-        new KeyValuePair<String,String>("Ubicacion","Ubicacion"),
+        new KeyValuePair<String,string>("Folio","Id"),
+        new KeyValuePair<String,string>("Nombre","Nombre"),
+        new KeyValuePair<String,string>("Ubicacion","Ubicacion"),
     };
 
+    private List<ToolbarButton> toolbarButtons =
+    [
+        new ToolbarButton { ButtonId = "add", Text = "Agregar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-AddIcon", IsEnabled = true },
+        new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-DeleteIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-EditIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
+    ];
 
-
-    private async Task SelectedAlmacen(GridRowEventArgs<Entity> args)
+    protected override void OnInitialized()
     {
-        await viewer.SetData((Almacen)args.Item);
-        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
-        await tabber.SelectTab(tabberArgs);
+        ToolbarEvents.SetButtons(toolbarButtons);
+        SetToolbarState(AdvWrksTabber.TabType.list);
+        ToolbarEvents.ButtonClicked += OnToolbarClicked;
     }
 
-
+    private async Task SelectedAlmacen(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<Almacen> args)
+    {
+        SetToolbarState(AdvWrksTabber.TabType.view);
+        await viewer.SetData(args.Item);
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = args.Item, tabType = AdvWrksTabber.TabType.view });
+    }
 
     protected void DataAlmacenChanged(Almacen LoadedAlmacen)
-    {	   
+    {
         almacen = LoadedAlmacen;
     }
 
@@ -251,63 +211,48 @@
         selectedBahia = bahia;
         await setEditRacksList(bahia);
     }
-   
 
     private async Task BahiaSelectedRead(Bahia bahia)
     {
         selectedBahia = bahia;
-        
     }
-
-
 
     protected async Task newAlmacen()
     {
         isEditing = false;
         almacen = new Almacen();
         selectedBahia = default;
-        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = almacen, tabType = AdvWrksTabber.TabType.edit };
-        await tabber.SelectTab(tabberArgs);
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = almacen, tabType = AdvWrksTabber.TabType.edit });
     }
-
 
     public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
     {
-        if (args.tabType == AdvWrksTabber.TabType.edit)
+        if (args.tabType == AdvWrksTabber.TabType.edit && !isEditing)
         {
-            if (!isEditing)            
-            {
-                await setEditBahiasList();               
-                await fillCompanias();
-            }
+            await setEditBahiasList();
+            await fillCompanias();
         }
-
     }
-
-
 
     private void GetTrayBahia(TrayFetchArgs args)
     {
         Bahia newBahia = new Bahia()
         {
-            Nombre = args?.nombre!              ,
+            Nombre = args?.nombre!,
             Id = null
         };
 
         args!.value = newBahia;
-
     }
-
-
 
     private void GetTrayRack(TrayFetchArgs args)
     {
         Rack newRack = new Rack()
         {
-          Nombre =  args?.nombre!
-         ,Bahia = (Bahia)args?.entity!
-         ,Id = null
-        };   
+            Nombre = args?.nombre!,
+            Bahia = (Bahia)args?.entity!,
+            Id = null
+        };
         args!.value = newRack;
     }
 
@@ -316,27 +261,100 @@
         companias = await CompaniaService.GetAllRecordsAsync();
     }
 
-}
-
-    @code{
-
-        private async Task setEditBahiasList()
-        {
+    private async Task setEditBahiasList()
+    {
         await AdvListBahias!.Edit();
-        }
+    }
 
     private async Task setEditRacksList(Entity args)
-        {
+    {
         await AdvListRacks!.Edit(args);
-        }
-
-
-
-        private async Task DoSave()
-        {
-            await editer.DoSave();
-
-        }
-
-
     }
+
+    private async Task DoSave()
+    {
+        await editer.DoSave();
+    }
+
+    private async Task SuccessfulSave()
+    {
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = almacen, tabType = AdvWrksTabber.TabType.list });
+        SetToolbarState(AdvWrksTabber.TabType.list);
+    }
+
+    private async Task CancelEditAsync()
+    {
+        isEditing = false;
+        SetToolbarState(AdvWrksTabber.TabType.list);
+
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+        {
+            data = almacen,
+            tabType = AdvWrksTabber.TabType.list
+        });
+    }
+
+    private async void OnToolbarClicked(ToolbarButtonClickedEventArgs args)
+    {
+        switch (args.ButtonId)
+        {
+            case "add":
+                await newAlmacen();
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                return;
+            case "delete":
+                await JSRuntime.InvokeVoidAsync("alert", "Eliminar");
+                return;
+            case "update":
+                await DoSave();
+                return;
+            case "edit":
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = almacen, tabType = AdvWrksTabber.TabType.edit });
+                return;
+            case "cancel":
+                await CancelEditAsync();
+                SetToolbarState(AdvWrksTabber.TabType.list);
+                return;
+            default:
+                await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {args.ButtonId}");
+                return;
+        }
+    }
+
+    private void SetToolbarState(AdvWrksTabber.TabType Modetab)
+    {
+        if (Modetab == AdvWrksTabber.TabType.edit)
+        {
+            ToolbarEvents.UpdateButtonState("add", false);
+            ToolbarEvents.UpdateButtonState("delete", false);
+            ToolbarEvents.UpdateButtonState("update", true);
+            ToolbarEvents.UpdateButtonState("edit", false);
+            ToolbarEvents.UpdateButtonState("cancel", true);
+            return;
+        }
+
+        if (Modetab == AdvWrksTabber.TabType.list)
+        {
+            ToolbarEvents.UpdateButtonState("add", true);
+            ToolbarEvents.UpdateButtonState("delete", false);
+            ToolbarEvents.UpdateButtonState("update", false);
+            ToolbarEvents.UpdateButtonState("edit", false);
+            ToolbarEvents.UpdateButtonState("cancel", false);
+        }
+
+        if (Modetab == AdvWrksTabber.TabType.view)
+        {
+            ToolbarEvents.UpdateButtonState("add", true);
+            ToolbarEvents.UpdateButtonState("delete", true);
+            ToolbarEvents.UpdateButtonState("update", false);
+            ToolbarEvents.UpdateButtonState("edit", true);
+            ToolbarEvents.UpdateButtonState("cancel", true);
+        }
+    }
+
+    public void Dispose()
+    {
+        ToolbarEvents.ButtonClicked -= OnToolbarClicked;
+    }
+}

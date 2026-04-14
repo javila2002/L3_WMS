@@ -1,0 +1,57 @@
+using L3_WMS.Shared.Components.Helpers;
+using L3_WMS.Shared.Services;
+using L3_WMS.Web.Services.Helper;
+using L3_WMS_Models;
+using System.Net.Http;
+using System.Text;
+
+using L3_WMS_Models.Helper;
+namespace L3_WMS.Web.Services
+{
+    public class TransportistasService : ITransportistasService
+    {
+        private readonly HttpClient _http;
+
+        public TransportistasService(IHttpClientFactory factory)
+        {
+            _http = factory.CreateClient("L3_WMS");
+        }
+
+        public async Task<List<Transportista>> GetAllRecordsAsync()
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, "api/Transportistas");
+            var response = await _http.GetFromJsonAsync<List<Transportista>>(fullUri);
+            return response ?? new List<Transportista>();
+        }
+
+        public async Task<PagedResult<Transportista>> GetAllRecordsAsyncPaged(
+            int pageNumber,
+            int pageSize,
+            GridFilter? filter = null,
+            GridSort? sort = null)
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/Transportistas/paged?pageNumber={pageNumber}&pageSize={pageSize}" +
+                ServiceQueryHelper.BuildQuery(filter, sort));
+
+            var response = await _http.GetFromJsonAsync<PagedResult<Transportista>>(fullUri);
+            return response ?? new PagedResult<Transportista>();
+        }
+
+        public async Task<Transportista?> SaveRecordAsync(Transportista transportista)
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, "api/Transportistas");
+            var response = await _http.PostAsJsonAsync(fullUri, transportista);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<Transportista>();
+            }
+
+            return null;
+        }
+
+        public string Version => "1.0.0";
+
+      
+    }
+}

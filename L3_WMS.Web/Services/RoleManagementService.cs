@@ -1,6 +1,11 @@
-﻿using L3_WMS.Shared.Services;
+﻿using L3_WMS.Shared.Components.Helpers;
+using L3_WMS.Shared.Services;
+using L3_WMS.Web.Services.Helper;
 using L3_WMS_Models;
-using static System.Net.WebRequestMethods;
+using System.Net.Http;
+using System.Text;
+
+using L3_WMS_Models.Helper;
 
 namespace L3_WMS.Web.Services
 {
@@ -43,6 +48,18 @@ namespace L3_WMS.Web.Services
 
             //await Task.Delay(1);
             //return myList;
+        }
+
+        public async Task<PagedResult<Role>> GetAllRecordsAsyncPaged(
+            int pageNumber,
+            int pageSize,
+            GridFilter? filter = null,
+            GridSort? sort = null)
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/Roles/paged?pageNumber={pageNumber}&pageSize={pageSize}" +
+                ServiceQueryHelper.BuildQuery(filter, sort));
+            var response = await _http.GetFromJsonAsync<PagedResult<Role>>(fullUri);
+            return response ?? new PagedResult<Role>();
         }
 
         public async Task<List<Privilege>> GetAllPrivilegesAsync()

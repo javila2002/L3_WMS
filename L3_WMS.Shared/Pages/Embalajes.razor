@@ -4,12 +4,19 @@
 @using L3_WMS_Models;
 @using L3_WMS.Shared.Components;
 @using BlazorBootstrap;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using Microsoft.JSInterop
 
 @inject IEmbalajesService EmbalajesService;
+@inject IToolbarEventManager ToolbarEvents
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Logistica 3 -Administracion de Embalajes</PageTitle>
 
-<div class="d-flex container-fluid container-responsive p-1 track3 flex-column">
+<div class="d-flex container-fluid container-responsive p-1  flex-column aw-fill-height">
+    <AdvWrksToolBar />
+
     <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected" >
 
         <ContentList>
@@ -17,6 +24,7 @@
                          Entity="new Embalaje()"
                          Service="EmbalajesService"
                          Columns="@columnsDefinition"
+                         TItem="Embalaje"
                          OnRowSelection="@SelectedEmbalaje">
             </ADVWrksGrid>
         </ContentList>
@@ -70,7 +78,7 @@
         </ContentView>
 
         <ContentEdit>
-            <AdvWrksEditer @ref="editer" TItem="Embalaje" Data="embalaje" Service="EmbalajesService">
+            <AdvWrksEditer @ref="editer" TItem="Embalaje" Data="embalaje" Service="EmbalajesService" OnSuccessfulSave="SuccessfulSave">
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
                         <p>Datos Generales</p>
@@ -118,9 +126,6 @@
         </ContentEdit>
 
     </AdvWrksTabber>
-
-    <p @onclick="newEmbalaje">New</p>
-    <p @onclick="DoSave">save</p>
 </div>
 
 @code {
@@ -131,19 +136,35 @@
     private AdvWrksEditer<Embalaje> editer = default!;
     private Boolean isEditing = false;
 
-    private List<KeyValuePair<String, String>> columnsDefinition = new List<KeyValuePair<String, String>>()
+    private List<KeyValuePair<String, String>> columnsDefinition = new()
     {
-        new KeyValuePair<String,String>("Folio","Id"),
-        new KeyValuePair<String,String>("Nombre","Nombre"),
-        new KeyValuePair<String,String>("Nombre Corto","NombreCorto"),
-        new KeyValuePair<String,String>("Peso Maximo","PesoMaximo"),
+        new KeyValuePair<String,string>("Folio","Id"),
+        new KeyValuePair<String,string>("Nombre","Nombre"),
+        new KeyValuePair<String,string>("Nombre Corto","NombreCorto"),
+        new KeyValuePair<String,string>("Peso Maximo","PesoMaximo"),
     };
 
-    private async Task SelectedEmbalaje(GridRowEventArgs<Entity> args)
+    private List<ToolbarButton> toolbarButtons =
+    [
+        new ToolbarButton { ButtonId = "add", Text = "Agregar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-AddIcon", IsEnabled = true },
+        new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-DeleteIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-EditIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
+    ];
+
+    protected override void OnInitialized()
     {
-        await viewer.SetData((Embalaje)args.Item);
-        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = args.Item, tabType = AdvWrksTabber.TabType.view };
-        await tabber.SelectTab(tabberArgs);
+        ToolbarEvents.SetButtons(toolbarButtons);
+        SetToolbarState(AdvWrksTabber.TabType.list);
+        ToolbarEvents.ButtonClicked += OnToolbarClicked;
+    }
+
+    private async Task SelectedEmbalaje(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<Embalaje> args)
+    {
+        SetToolbarState(AdvWrksTabber.TabType.view);
+        await viewer.SetData(args.Item);
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = args.Item, tabType = AdvWrksTabber.TabType.view });
     }
 
     protected void DataEmbalajeChanged(Embalaje LoadedEmbalaje)
@@ -155,23 +176,102 @@
     {
         isEditing = false;
         embalaje = new Embalaje();
-        AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = embalaje, tabType = AdvWrksTabber.TabType.edit };
-        await tabber.SelectTab(tabberArgs);
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = embalaje, tabType = AdvWrksTabber.TabType.edit });
     }
 
-    public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
+    public Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
     {
-        if (args.tabType == AdvWrksTabber.TabType.edit)
+        if (args.tabType == AdvWrksTabber.TabType.edit && !isEditing)
         {
-            if (!isEditing)
-            {
-                // reserved for future edit init
-            }
         }
+
+        return Task.CompletedTask;
     }
 
     private async Task DoSave()
     {
         await editer.DoSave();
+    }
+
+    private async Task SuccessfulSave()
+    {
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = embalaje, tabType = AdvWrksTabber.TabType.list });
+        SetToolbarState(AdvWrksTabber.TabType.list);
+    }
+
+    private async Task CancelEditAsync()
+    {
+        isEditing = false;
+        SetToolbarState(AdvWrksTabber.TabType.list);
+
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+        {
+            data = embalaje,
+            tabType = AdvWrksTabber.TabType.list
+        });
+    }
+
+    private async void OnToolbarClicked(ToolbarButtonClickedEventArgs args)
+    {
+        switch (args.ButtonId)
+        {
+            case "add":
+                await newEmbalaje();
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                return;
+            case "delete":
+                await JSRuntime.InvokeVoidAsync("alert", "Eliminar");
+                return;
+            case "update":
+                await DoSave();
+                return;
+            case "edit":
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = embalaje, tabType = AdvWrksTabber.TabType.edit });
+                return;
+            case "cancel":
+                await CancelEditAsync();
+                SetToolbarState(AdvWrksTabber.TabType.list);
+                return;
+            default:
+                await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {args.ButtonId}");
+                return;
+        }
+    }
+
+    private void SetToolbarState(AdvWrksTabber.TabType Modetab)
+    {
+        if (Modetab == AdvWrksTabber.TabType.edit)
+        {
+            ToolbarEvents.UpdateButtonState("add", false);
+            ToolbarEvents.UpdateButtonState("delete", false);
+            ToolbarEvents.UpdateButtonState("update", true);
+            ToolbarEvents.UpdateButtonState("edit", false);
+            ToolbarEvents.UpdateButtonState("cancel", true);
+            return;
+        }
+
+        if (Modetab == AdvWrksTabber.TabType.list)
+        {
+            ToolbarEvents.UpdateButtonState("add", true);
+            ToolbarEvents.UpdateButtonState("delete", false);
+            ToolbarEvents.UpdateButtonState("update", false);
+            ToolbarEvents.UpdateButtonState("edit", false);
+            ToolbarEvents.UpdateButtonState("cancel", false);
+        }
+
+        if (Modetab == AdvWrksTabber.TabType.view)
+        {
+            ToolbarEvents.UpdateButtonState("add", true);
+            ToolbarEvents.UpdateButtonState("delete", true);
+            ToolbarEvents.UpdateButtonState("update", false);
+            ToolbarEvents.UpdateButtonState("edit", true);
+            ToolbarEvents.UpdateButtonState("cancel", true);
+        }
+    }
+
+    public void Dispose()
+    {
+        ToolbarEvents.ButtonClicked -= OnToolbarClicked;
     }
 }

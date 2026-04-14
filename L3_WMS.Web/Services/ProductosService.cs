@@ -1,6 +1,11 @@
-﻿using L3_WMS.Shared.Services;
+﻿using L3_WMS.Shared.Components.Helpers;
+using L3_WMS.Shared.Services;
+using L3_WMS.Web.Services.Helper;
 using L3_WMS_Models;
 using System.Net.Http;
+using System.Text;
+
+using L3_WMS_Models.Helper;
 
 namespace L3_WMS.Web.Services
 {
@@ -35,6 +40,19 @@ namespace L3_WMS.Web.Services
         }   
 
 
+        public async Task<PagedResult<Producto>> GetAllRecordsAsyncPaged(
+              int pageNumber
+            , int pageSize
+            , GridFilter? filter = null
+            , GridSort? sort = null)
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/Productos/paged?pageNumber={pageNumber}&pageSize={pageSize}" +
+                ServiceQueryHelper.BuildQuery(filter, sort));
+
+            var response = await _http.GetFromJsonAsync<PagedResult<Producto>>(fullUri);
+            return response ?? new PagedResult<Producto>();
+        }
+     
         public async Task<Producto?> SaveRecordAsync(Producto Producto)
         {
             Uri fullUri = new Uri(_http.BaseAddress!, $"api/productos");

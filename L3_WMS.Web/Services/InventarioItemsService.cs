@@ -1,5 +1,13 @@
+using L3_WMS.Shared.Components.Helpers;
+using L3_WMS.Shared.Pages;
 using L3_WMS.Shared.Services;
+using L3_WMS.Web.Services.Helper;
 using L3_WMS_Models;
+using L3_WMS_Models.Helper;
+using System.Collections.Generic;
+using System.Diagnostics.Eventing.Reader;
+using System.Text;
+using System.Text.Json;
 
 namespace L3_WMS.Web.Services
 {
@@ -26,9 +34,26 @@ namespace L3_WMS.Web.Services
             }
         }
 
+        public async Task<PagedResult<InventarioItem>> GetAllRecordsAsyncPaged(
+            int pageNumber,
+            int pageSize,
+            GridFilter? filter = null,
+            GridSort? sort = null)
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/InventarioItems/paged?pageNumber={pageNumber}&pageSize={pageSize}" +
+                ServiceQueryHelper.BuildQuery(filter, sort));
+
+            var response = await _http.GetFromJsonAsync<PagedResult<InventarioItem>>(fullUri);
+            return response ?? new PagedResult<InventarioItem>();
+        }
+
+
         public async Task<InventarioItem?> SaveRecordAsync(InventarioItem inventarioItem)
         {
             Uri fullUri = new Uri(_http.BaseAddress!, $"api/inventarioitems");
+
+            var content = JsonContent.Create(inventarioItem);
+            string jsonString = await content.ReadAsStringAsync(); // Inspect this string
 
             var response = await _http.PostAsJsonAsync(fullUri, inventarioItem);
             if (response.IsSuccessStatusCode)
