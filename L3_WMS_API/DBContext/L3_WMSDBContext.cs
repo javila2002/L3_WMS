@@ -1,4 +1,5 @@
 ﻿using L3_WMS_Models;
+using L3_WMS_Models.Notifications;
 using L3_WMS_Models.PasswordManagement;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -27,7 +28,6 @@ namespace L3_WMS_API.DBContext
         // Role Related Tables
         public DbSet<Role> Roles { get; set; }
         public DbSet<Privilege> Privileges { get; set; }
-      //  public DbSet<RolePrivilege> RolePrivileges { get; set; }
 
         // Productos y esquema Propertiable
         public DbSet<Producto> Productos { get; set; } = default!;
@@ -46,6 +46,7 @@ namespace L3_WMS_API.DBContext
 
 
         public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
+        public DbSet<NotificationTokenSession> NotificationTokenSessions { get; set; }
 
         public L3_WMSDBContext(DbContextOptions<L3_WMSDBContext> options) : base(options)
         {
@@ -175,6 +176,10 @@ namespace L3_WMS_API.DBContext
     .WithOne(v => v.Transportista)
     .HasForeignKey(v => v.TransportistaId)
     .IsRequired();
+            modelBuilder.Entity<NotificationTokenSession>()
+                .HasOne(t => t.User)
+                .WithMany()
+                .HasForeignKey(t => t.UserId);
         }
 
     }

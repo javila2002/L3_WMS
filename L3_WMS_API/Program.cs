@@ -1,6 +1,7 @@
 using L3_WMS_API.DBContext;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using L3_WMS_Models.Config;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,9 @@ builder.Services.AddControllers()
     {
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
     });
+
+//AppSettings
+builder.Services.Configure<FirebaseSettings>(builder.Configuration.GetSection("FirebaseSettings"));
 
 var app = builder.Build();
 
