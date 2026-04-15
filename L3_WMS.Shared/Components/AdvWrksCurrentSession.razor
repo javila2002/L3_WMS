@@ -130,6 +130,13 @@
 
     private async Task StopNotificationSession()
     {
+        if (string.IsNullOrWhiteSpace(userSession.DeviceToken))
+        {
+            // if device token is empty, there is no token to unregister
+            // this is to avoid extra calls to API
+            return;
+        }
+
         NotificationTokenData tokenData = new()
         {
             RegisterToken = userSession.DeviceToken,
@@ -178,6 +185,7 @@
     private async Task LogoutUser()
     {
        // await WaitForSessionInit();
+        await StopNotificationSession();
         await userSession.EndSessionAsync();
         await OnSessionEnd.InvokeAsync();
         Navigation.NavigateTo("/");
