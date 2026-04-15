@@ -64,16 +64,19 @@
             userSession.SetSessionManager(sessionManager);
             await userSession.LoadSessionAsync();
 
-            if (!userSession.IsLogged)
+            if (userSession.IsLogged)
             {
-                Navigation.NavigateTo("/Home");
+                StateHasChanged();
+
+                if (InitializeNotifications)
+                {
+                    await StartNotificationsProcess();
+                }
             }
-
-            StateHasChanged();
-
-            if (InitializeNotifications)
+            else
             {
-                await StartNotificationsProcess();
+                //We clear all session storage before getting back to landing page
+                await LogoutUser();
             }
         }
     }
