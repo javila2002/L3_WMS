@@ -4,6 +4,7 @@
 @using L3_WMS_Models;
 @using L3_WMS.Shared.Components;
 @using BlazorBootstrap;
+@using L3_WMS_Models.Notifications
 @using Microsoft.AspNetCore.Components.Forms;
 @using System.Globalization;
 @using Microsoft.JSInterop
@@ -22,6 +23,7 @@
 @inject IEmbalajesService EmbalajesService;
 @inject IAlmacenesService AlmacenesService;
 @inject IToolbarEventManager ToolbarEvents
+@inject INotificationManagement NotificationManagement
 
 <PageTitle>Logistica 3 -Administracion de Inventario</PageTitle>
 
@@ -761,7 +763,13 @@
 
     private async Task  SuccessfulSave()    
     {
-        
+        //Add Notification
+        NotificationProperties notification = new();
+        notification.Title = "Transacción de Inventario";
+        notification.Message = "Se ha registrado una nueva transacción en el inventario a través de una ejecución manual.";
+        notification.ToRole = "Administrator"; // TODO: POSIBLEMENTE DEBERÍAMOS TENER UN DICCIONARIO PARA TERMINOS DEFAULT, EN LUGAR DE USAR STRINGS.
+        await NotificationManagement.SendNotificationToUserAsync(notification);
+
         AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new()
         {
             data = inventarioItem,
