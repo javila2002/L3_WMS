@@ -44,12 +44,14 @@ namespace L3_WMS.Web.Services
                     await _firebaseAppModule.InvokeVoidAsync("DisposeAsync");
                 }
                 catch (JSDisconnectedException e) { }
+                catch (ObjectDisposedException e) { }
 
                 try
                 {
                     await _firebaseAppModule.DisposeAsync();
                 }
                 catch (JSDisconnectedException e) { }
+                catch (ObjectDisposedException e) { }
             }
         }
     }
