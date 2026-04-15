@@ -9,6 +9,8 @@ using L3_WMS_Models.Config;
 using Microsoft.Extensions.DependencyInjection;
 using System.Runtime;
 
+using BlazorBootstrap; // Add the correct using directive for the intended AddBlazorBootstrap extension method
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +29,9 @@ builder.Services.AddRazorComponents()
 
 
 builder.Services.AddBlazorBootstrap();
+
+builder.Services.BlazorColumnGridAdvWorks();
+
 
 // Add device-specific services used by the L3_WMS.Shared project
 builder.Services.AddScoped<IFormFactor, FormFactor>();
