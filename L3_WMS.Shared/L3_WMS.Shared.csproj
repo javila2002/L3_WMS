@@ -28,23 +28,18 @@
     <PackageReference Include="BlazorTime" Version="1.0.3" />
     <PackageReference Include="MailKit" Version="4.15.1" />
     <PackageReference Include="Microsoft.AspNetCore.Components.DataAnnotations.Validation" Version="3.2.0-rc1.20223.4" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="9.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="9.0.14" />
     <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="6.0.1" />
     <PackageReference Include="Microsoft.Graph" Version="5.103.0" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\BlazorColumGridAdvWorks\BlazorColumnGridAdvWorks.csproj" />
     <ProjectReference Include="..\L3_WMS_Models\L3_WMS_Models.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Folder Include="wwwroot\img\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Reference Include="BlazorColumnGridAdvWorks">
-      <HintPath>..\..\BlazorColumGridAdvWorks\bin\Debug\net9.0\BlazorColumnGridAdvWorks.dll</HintPath>
-    </Reference>
   </ItemGroup>
 
 </Project>
