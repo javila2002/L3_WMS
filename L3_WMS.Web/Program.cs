@@ -61,7 +61,7 @@ builder.Services.AddScoped<ISessionManager, SessionManager>();
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddScoped<EmailService>();
 builder.Services.Configure<FirebaseSettings>(builder.Configuration.GetSection("FirebaseSettings"));
-builder.Services.Configure<AzureSettings>(builder.Configuration.GetSection("AzureSettings"));
+builder.Services.Configure<FileShareSettings>(builder.Configuration.GetSection("FileShareSettings"));
 builder.Services.AddScoped<CloudFileManager>();
 
 var app = builder.Build();
