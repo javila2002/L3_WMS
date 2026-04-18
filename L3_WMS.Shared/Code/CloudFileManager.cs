@@ -3,14 +3,17 @@ using Azure.Storage.Files.Shares;
 using Azure.Storage.Files.Shares.Models;
 using Azure.Storage.Sas;
 using L3_WMS_Models.Config;
+using L3_WMS_Models.Helper;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.Options;
 using Microsoft.Graph;
 using System;
 using System.Collections.Generic;
+using System.IO.Enumeration;
 using System.Linq;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace L3_WMS.Shared.Code
@@ -25,8 +28,15 @@ namespace L3_WMS.Shared.Code
             
         }
 
-        public string GetFileSASURL(string filePath)
+        //Functions needed
+        // Erase a folder
+        // Erase a file
+
+
+        public string GetFileSASURL(string reference, string filename)
         {
+            string filePath = $"{_azureSettings.DocumentsRootPath}/{reference}/{filename}";
+
             ShareFileClient fileClient = new ShareFileClient(
                 _azureSettings.StorageAccountConnectionString,
                 _azureSettings.ShareName,
@@ -49,38 +59,59 @@ namespace L3_WMS.Shared.Code
             return userDownloadUrl;
         }
 
-        public async Task<byte[]> DownloadFileAsByteArray(string filePath, string fileName)
+        //public async Task<byte[]> DownloadFileAsByteArray(string filePath, string fileName)
+        //{
+        //    // Initialize the ShareClient
+        //    ShareClient share = new ShareClient(_azureSettings.StorageAccountConnectionString, _azureSettings.ShareName);
+
+        //    // Get a reference to the root directory and then the file
+        //    ShareDirectoryClient directory = share.GetDirectoryClient(_azureSettings.DocumentsRootPath);
+        //    ShareFileClient file = directory.GetFileClient("TestFile.txt");
+
+        //    // Download the file to the specified local path
+        //    ShareFileDownloadInfo download = await file.DownloadAsync();
+        //    using (MemoryStream stream = new())
+        //    {
+        //        await download.Content.CopyToAsync(stream);
+        //        return stream.ToArray();
+        //    }
+        //}
+
+        public async Task<OperationResult> UploadFile(IBrowserFile browserFile, string reference)
         {
-            // Initialize the ShareClient
-            ShareClient share = new ShareClient(_azureSettings.StorageAccountConnectionString, _azureSettings.ShareName);
-
-            // Get a reference to the root directory and then the file
-            ShareDirectoryClient directory = share.GetDirectoryClient(_azureSettings.DocumentsRootPath);
-            ShareFileClient file = directory.GetFileClient("TestFile.txt");
-
-            // Download the file to the specified local path
-            ShareFileDownloadInfo download = await file.DownloadAsync();
-            using (MemoryStream stream = new())
-            {
-                await download.Content.CopyToAsync(stream);
-                return stream.ToArray();
-            }
-        }
-
-        public async Task UploadFile(IBrowserFile browserFile)
-        {
+            OperationResult result = new();
             ShareClient shareClient = new ShareClient(_azureSettings.StorageAccountConnectionString, _azureSettings.ShareName);
 
-            ShareDirectoryClient directoryClient = await EnsurePath(shareClient, _azureSettings.DocumentsRootPath);
+            string path = $"{_azureSettings.DocumentsRootPath}/{reference}";
 
-            string fileName = browserFile.Name;
+            ShareDirectoryClient directoryClient = await EnsurePath(shareClient, path);
+
+            //we sanitize file name because it depends completely from the user
+            string fileName = SanitizeFileName(browserFile.Name);
             ShareFileClient file = directoryClient.GetFileClient(fileName);
 
-            using (Stream stream = browserFile.OpenReadStream(1024*1024*100))
+            if (await file.ExistsAsync())
             {
-                await file.CreateAsync(stream.Length);
-                await file.UploadAsync(stream);
+                result.ExceptionMessage = "Ya existe un archivo con ese nombre. Borre el viejo archivo o cambie el nombre del nuevo archivo.";
+                return result;
             }
+
+            try
+            {
+                // DEFINIR QUE TANTO LE DAMOS DE PERMITIDO EL TAMAÑO DE LOS ARCHIVOS
+                using (Stream stream = browserFile.OpenReadStream(1024 * 1024 * 10))
+                {
+                    await file.CreateAsync(stream.Length);
+                    await file.UploadAsync(stream);
+                }
+            }
+            catch (Exception ex)
+            {
+                result.ExceptionMessage = ex.Message;
+                return result;
+            }
+            result.IsSuccess = true;
+            return result;
         }
 
         private async Task<ShareDirectoryClient> EnsurePath(ShareClient shareClient, string folderPath)
@@ -88,6 +119,39 @@ namespace L3_WMS.Shared.Code
             ShareDirectoryClient directoryClient = shareClient.GetDirectoryClient(folderPath);
             await directoryClient.CreateIfNotExistsAsync();
             return directoryClient;
+        }
+
+        private static string SanitizeFileName(string filename)
+        {
+            string result = string.Empty;
+            // These names are not allowed for FileShare names
+            List<string> prohibitedNames = new()
+            {
+                "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8",
+                "LPT9", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7",
+                "COM8", "COM9", "PRN", "AUX", "NUL", "CON", "CLOCK$", "..", "."
+            };
+            //For filename only allow:
+            // - all numbers from 0 to 9
+            // - all letters from "A" to "Z" and "a" to "z"
+            // - letters that belong to spanish: Ñ ñ
+            // - special characters _ . - 
+            result = Regex.Replace(filename, "[^0-9a-zA-ZñÑ_.-]", "");
+
+            string name = Path.GetFileNameWithoutExtension(result);
+            string extension = Path.GetExtension(result);
+
+            foreach (string pName in prohibitedNames)
+            {
+                if (name == pName)
+                {
+                    name = $"{name}_fileshare";
+                    break;
+                }
+            }
+
+            result = $"{name}{extension}";
+            return result;
         }
     }
 }
