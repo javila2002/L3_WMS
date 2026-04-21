@@ -77,14 +77,55 @@ namespace L3_WMS.Shared.Code
         //    }
         //}
 
+        public async Task<OperationResult> RemoveFile(string reference, string fileName)
+        {
+            OperationResult result = new();
+            ShareDirectoryClient directoryClient = GetBaseDirectoryClient(reference);
+            var file = directoryClient.GetFileClient(fileName);
+            try
+            {
+                await file.DeleteIfExistsAsync();
+            }
+            catch(Exception e)
+            {
+                result.ExceptionMessage = e.Message;
+            }
+            result.IsSuccess = true;
+            return result;
+        }
+
+        public async Task<OperationResult> RemoveFolderPath(string reference, bool removeContent = false)
+        {
+            OperationResult result = new();
+            ShareDirectoryClient directoryClient = GetBaseDirectoryClient(reference);
+            var folderItems = directoryClient.GetFilesAndDirectoriesAsync();
+            await foreach (var item in folderItems)
+            {
+                if (!item.IsDirectory)//if it's a file
+                {
+                    if (removeContent)
+                    {
+                        // NOTE:THIS PROCESS DOES NOT SUPPORT NESTED FOLDERS
+                        await directoryClient.GetFileClient(item.Name).DeleteAsync();
+                    }
+                    else
+                    {
+                        result.ExceptionMessage = "El directorio aún tiene archivos. Borre los archivos antes de borrar el directorio.";
+                        return result;
+                    }
+                }
+            }
+
+            await directoryClient.DeleteAsync();
+
+            result.IsSuccess = true;
+            return result;
+        }
+
         public async Task<OperationResult> UploadFile(IBrowserFile browserFile, string reference)
         {
             OperationResult result = new();
-            ShareClient shareClient = new ShareClient(_azureSettings.StorageAccountConnectionString, _azureSettings.ShareName);
-
-            string path = $"{_azureSettings.DocumentsRootPath}/{reference}";
-
-            ShareDirectoryClient directoryClient = await EnsurePath(shareClient, path);
+            ShareDirectoryClient directoryClient = await EnsurePath(reference);
 
             //we sanitize file name because it depends completely from the user
             string fileName = SanitizeFileName(browserFile.Name);
@@ -114,9 +155,16 @@ namespace L3_WMS.Shared.Code
             return result;
         }
 
-        private async Task<ShareDirectoryClient> EnsurePath(ShareClient shareClient, string folderPath)
+        private ShareDirectoryClient GetBaseDirectoryClient(string reference)
         {
-            ShareDirectoryClient directoryClient = shareClient.GetDirectoryClient(folderPath);
+            ShareClient shareClient = new ShareClient(_azureSettings.StorageAccountConnectionString, _azureSettings.ShareName);
+            string path = $"{_azureSettings.DocumentsRootPath}/{reference}";
+            return shareClient.GetDirectoryClient(path);
+        }
+
+        private async Task<ShareDirectoryClient> EnsurePath(string reference)
+        {
+            ShareDirectoryClient directoryClient = GetBaseDirectoryClient(reference);
             await directoryClient.CreateIfNotExistsAsync();
             return directoryClient;
         }
