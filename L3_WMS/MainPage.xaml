@@ -6,12 +6,12 @@
              x:Class="L3_WMS.MainPage"
              BackgroundColor="{DynamicResource PageBackgroundColor}">
 
-	<Button Text="Send message to JavaScript"
-            Clicked="GetFirebaseTokenAsync" />
-		<!--<BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
-		<BlazorWebView.RootComponents>
-			<RootComponent Selector="#app" ComponentType="{x:Type shared:Routes}" />
-		</BlazorWebView.RootComponents>
-	</BlazorWebView>-->
-	
+	<!--<Button Text="Send message to JavaScript"
+            Clicked="GetFirebaseTokenAsync" />-->
+    <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
+        <BlazorWebView.RootComponents>
+            <RootComponent Selector="#app" ComponentType="{x:Type shared:Routes}" />
+        </BlazorWebView.RootComponents>
+    </BlazorWebView>
+
 </ContentPage>

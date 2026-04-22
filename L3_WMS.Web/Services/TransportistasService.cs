@@ -1,11 +1,11 @@
 using L3_WMS.Shared.Components.Helpers;
+using L3_WMS.Shared.Pages;
 using L3_WMS.Shared.Services;
 using L3_WMS.Web.Services.Helper;
 using L3_WMS_Models;
+using L3_WMS_Models.Helper;
 using System.Net.Http;
 using System.Text;
-
-using L3_WMS_Models.Helper;
 namespace L3_WMS.Web.Services
 {
     public class TransportistasService : ITransportistasService
@@ -41,6 +41,12 @@ namespace L3_WMS.Web.Services
         {
             Uri fullUri = new Uri(_http.BaseAddress!, "api/Transportistas");
             var response = await _http.PostAsJsonAsync(fullUri, transportista);
+
+
+            var content = JsonContent.Create(transportista);
+            string jsonString = await content.ReadAsStringAsync(); // Inspect this string
+
+
 
             if (response.IsSuccessStatusCode)
             {

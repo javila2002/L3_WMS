@@ -11,23 +11,22 @@
 @using BlazorColumnGridAdvWorks.BlazorBootstrap;
 @using L3_WMS.Shared.Components.AdvWorksToolBar;
 
-
-
 @inject IInventarioItemsService InventarioItemsService;
 @inject IProductosService ProductosService;
 @inject IJSRuntime JSRuntime
 @inject IItemEstadoService ItemEstadoService;
-@inject IItemEstadoService ItemEstadoService;
 @inject ICompaniaService CompaniaService;
 @inject IEmbalajesService EmbalajesService;
 @inject IAlmacenesService AlmacenesService;
-@inject IToolbarEventManager ToolbarEvents
 
 <PageTitle>Logistica 3 -Administracion de Inventario</PageTitle>
+<AdvWrksInvWithdraw @ref="invWithdrawModal" Model="inventarioItem" />
+
+
 
 <div class="d-flex container-fluid container-responsive p-1 flex-column aw-fill-height">
    
-    <AdvWrksToolBar />
+    <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
 
     <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected" >
 
@@ -401,6 +400,7 @@
 
     </AdvWrksTabber>
 
+  
 </div>
 
 @code {
@@ -429,16 +429,18 @@
     private Boolean isEditing = false;
     private AdvWrksTabber.TabType Modetab = AdvWrksTabber.TabType.list;
     private DateTime testUtcTime = DateTime.UtcNow;
-
-
+    private AdvWrksInvWithdraw invWithdrawModal = default!;
 
     private List<ToolbarButton> toolbarButtons =
      [
-            new ToolbarButton { ButtonId = "add", Text = "Agregar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-AddIcon", IsEnabled = true },
+            new ToolbarButton { ButtonId = "add", Text = "Ingresar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-AddIcon", IsEnabled = true },
             new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-DeleteIcon", IsEnabled = false },
             new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
             new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-EditIcon", IsEnabled = false },
-            new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
+            new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false },
+            new ToolbarButton { ButtonId = "import", Text = "Importar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-file_integration", IsEnabled = true },
+            new ToolbarButton { ButtonId = "output", Text = "Egresar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-descarga", IsEnabled = false },
+            new ToolbarButton { ButtonId = "qrcode", Text = "Codigo QR", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-barcode", IsEnabled = false }
      ];
 
 
@@ -446,16 +448,7 @@
     {
         inventarioItem = EnsureDefaults(new InventarioItem());
         clasificaciones = new List<Clasificacion>();
-
-        ToolbarEvents.SetButtons(toolbarButtons);
         SetToolbarState(AdvWrksTabber.TabType.list);
-        ToolbarEvents.ButtonClicked += OnToolbarClicked;
-
-
-
-
-
-
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -761,7 +754,10 @@
 
     private async Task  SuccessfulSave()    
     {
-        
+        /*TODO:
+         * Create a Notification: Transaccion de inventario : Se ha registrado una nueva transaccion en el Inventario , a traves de una ejecucion manual. 
+           DONotification();
+         */
         AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new()
         {
             data = inventarioItem,
@@ -915,34 +911,83 @@
         }
     }
 
+    private async Task OnToolbarButtonClicked(ToolbarButton button)
+    {
+        switch (button.ButtonId)
+        {
+            case "add":
+                await newInventarioItem();
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                break;
+            case "delete":
+                await JSRuntime.InvokeVoidAsync("alert", "Eliminar");
+                break;
+            case "update":
+                await DoSave();
+                break;
+            case "edit":
+                break;
+            case "output":
+                if (inventarioItem is not null)
+                {
+                    invWithdrawModal.SetItem(inventarioItem);
+                    await invWithdrawModal.ShowAsync();
+                }
+                break;
+            case "cancel":
+                await CancelEditAsync();
+                SetToolbarState(AdvWrksTabber.TabType.list);
+                break;
+            default:
+                await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {button.ButtonId}");
+                break;
+        }
+    }
+
     private void SetToolbarState(AdvWrksTabber.TabType Modetab)
     {
         if (Modetab == AdvWrksTabber.TabType.edit)
         {
-            ToolbarEvents.UpdateButtonState("add", false);
-            ToolbarEvents.UpdateButtonState("delete", false);
-            ToolbarEvents.UpdateButtonState("update", true);
-            ToolbarEvents.UpdateButtonState("edit", false);
-            ToolbarEvents.UpdateButtonState("cancel", true);
+            UpdateButton("add", false);
+            UpdateButton("delete", false);
+            UpdateButton("update", true);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", true);
+            UpdateButton("output", false);
+            UpdateButton("qrcode", false);
             return;
         }
 
         if (Modetab == AdvWrksTabber.TabType.list)
         {
-            ToolbarEvents.UpdateButtonState("add", true);
-            ToolbarEvents.UpdateButtonState("delete", false);
-            ToolbarEvents.UpdateButtonState("update", false);
-            ToolbarEvents.UpdateButtonState("edit", false);
-            ToolbarEvents.UpdateButtonState("cancel", false);
+            UpdateButton("add", true);
+            UpdateButton("delete", false);
+            UpdateButton("update", false);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", false);
+            UpdateButton("output", false);
+            UpdateButton("qrcode", false);
         }
 
         if (Modetab == AdvWrksTabber.TabType.view)
         {
-            ToolbarEvents.UpdateButtonState("add", true);
-            ToolbarEvents.UpdateButtonState("delete", true);
-            ToolbarEvents.UpdateButtonState("update", false);
-            ToolbarEvents.UpdateButtonState("edit", true);
-            ToolbarEvents.UpdateButtonState("cancel", true);
+            UpdateButton("add", true);
+            UpdateButton("delete", true);
+            UpdateButton("update", false);
+            UpdateButton("edit", true);
+            UpdateButton("cancel", true);
+            UpdateButton("output", true);
+            UpdateButton("qrcode", true);
+        }
+    }
+
+    private void UpdateButton(string buttonId, bool isEnabled)
+    {
+        var button = toolbarButtons.FirstOrDefault(b => b.ButtonId == buttonId);
+        if (button is not null)
+        {
+            button.IsEnabled = isEnabled;
+            StateHasChanged();
         }
     }
 
@@ -960,10 +1005,4 @@
         await tabber.SelectTab(tabberArgs);
     }
     
-    public void Dispose()
-    {
-        ToolbarEvents.ButtonClicked -= OnToolbarClicked;
-    }
-
-    
-}
+   }

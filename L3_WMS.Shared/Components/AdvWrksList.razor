@@ -5,28 +5,38 @@
 @using L3_WMS.Shared.Components;
 @using BlazorBootstrap;
 @using L3_WMS.Shared.Components.Helpers;
+@using L3_WMS.Shared.Components.AdvWorksToolBar
 
+@inject IJSRuntime JSRuntime
 
-<div id="AdvWrksList@_uniqueId">
+<div id="AdvWrksList">
+
 	@* HEADER COMPONENTE *@
-	<div id="AdvWrksListMiniTool" class="pb-1 d-flex me-1  @GetClassforHeader()">
-		<TextInput id="txtInputAgregate" @bind-Value="txtEditItem" class="list_agregater_input aw-imageconfig aw-imageconfig-Clasification" Placeholder="Ingresa aqui nuevo valor para la lista"></TextInput>
-		<AdvWorksButton OnClick="@Add" IsEnabled="@IsActionEnabled">@((IsUpdatingItem) ? "Actualizar" : "Agregar")</AdvWorksButton>
-	</div>
-	
+	@if (CurrentState == ListState.Updating)
+	{
+	    <div id="AdvWrksListMiniTool" class="pb-1 d-flex me-1">
+	        <TextInput id="txtInputAgregate" @bind-Value="txtEditItem" class="list_agregater_input aw-imageconfig aw-imageconfig-Clasification" Placeholder="Ingresa aqui nuevo valor para la lista"></TextInput>
+	        <AdvWorksButton  
+	        OnClick="@Add" 
+	        IsEnabled="@IsActionEnabled"
+	        CssClass="@getClass()"
+	        Notify="false"
+	        CssIconClass="@getIconClass()">@((IsUpdatingItem) ? "Actualizar" : "Agregar")
+	        </AdvWorksButton>
+	    </div>
+	}
+
 	@*EMPTY COMPONENT*@
 	<div id="onlyreader" class="@GetClassforEmpty()">
 		<p> -- Sin registros -- </p>
 	</div>
 
+
 	<SortableList Class="list_bracer"
 				  TItem="TItem"
 				  Data="Data"
 				  AllowSorting="false"
-				 
-	Context="item"
-	IsLoading="isLoading"
-	>
+				  Context="item">
 
 
 		<ItemTemplate>
@@ -35,22 +45,27 @@
 			<div class="d-flex">
 				<div class="w-75 list-group-item-template aw-imageconfig aw-imageconfig-ClasStar advwrks-list-item @(IsSelected(item) ? "is-active" : String.Empty)"
 					 @onclick="@(() => SelectItem(item))">
-				   @ChildContent!(item)
+					@ChildContent!(item)
 				</div>
 
 				<div class="w-25 d-flex justify-content-end gap-1">
-					<div class="list-group-item-icon advwrks-list-edit-icon @(IsEditing ? "list-Adding-Mode" : "list-noAdding-Mode")"
+					<div class="list-group-item-icon advwrks-list-edit-icon @(IsUpdating ? "list-Adding-Mode" : "list-noAdding-Mode")"
 						 @onclick="@(() => EditItem(item))"></div>
-					<div class="list-group-item-icon advwrks-list-delete-icon @(IsEditing ? "list-Adding-Mode" : "list-noAdding-Mode")"
+					<div class="list-group-item-icon advwrks-list-delete-icon @(IsUpdating ? "list-Adding-Mode" : "list-noAdding-Mode")"
 						 @onclick="@(() => Delete((object)item))"></div>
 				</div>
 			</div>
 		</ItemTemplate>
-		<EmptyDataTemplate >
-				
+		<EmptyDataTemplate>
+
 		</EmptyDataTemplate>
 	</SortableList>
+
+
+
 </div>
+
+
 @code {
 	bool isLoading = false;
 
@@ -73,11 +88,35 @@
 	public EventCallback<TItem> OnEditRequested { get; set; }
 
 	[Parameter]
+	public EventCallback OnParentStateChanged { get; set; }
+
+	[Parameter]
 	public bool IsConstranted { get; set; } = false;
-	private bool IsEditing { get; set; } = false;
-	private bool IsReading { get; set; } = true;
+
+	[Parameter]
+	public string ButtonCssClass { get; set; } = "advwrks-toolbar-extra";
+
+	[Parameter]
+	public string ButtonIconCssClass { get; set; } = "aw-imageconfig-AddIcon";
+
+	[Parameter]
+	public string ButtonUpdateCssClass { get; set; } = "advwrks-toolbar-extra";
+
+	[Parameter]
+	public string ButtonUpdateIconCssClass { get; set; } = "aw-imageconfig-AddIcon";
+
+	private enum ListState
+	{
+		ReadOnly,
+		Updating
+	}
+
+	private ListState CurrentState { get; set; } = ListState.ReadOnly;
+	private bool IsUpdating => CurrentState == ListState.Updating;
+
 	private bool IsUpdatingItem { get; set; } = false;
-	private bool IsActionEnabled { get; set; } = true;
+	private bool IsActionEnabled { get; set; }
+
 	private string txtEditItem { get; set; } = String.Empty;
 	private TItem? selectedItem;
 	private TItem? editingItem;
@@ -85,31 +124,52 @@
 	private string _uniqueId = Guid.NewGuid().ToString("N");
 
 
-	protected override void OnParametersSet()
+    protected override async Task OnInitializedAsync()
 	{
-		if (!IsConstranted)
-		{
-			IsActionEnabled = true;
-		}
-	}
+	   await base.OnInitializedAsync();
+	   Console.WriteLine($"OnInitialized: {_uniqueId}");
+    }
+
+
+
+    protected override void OnParametersSet()
+    {
+        if (!IsConstranted)
+        {
+            IsActionEnabled = true;
+        }
+    }
 
 	public async Task Edit(Entity? entity = null)
 	{
-		IsEditing = true;
-		IsReading = false;
+		CurrentState = ListState.Updating;
 		Parent = entity!;
 
 		if (IsConstranted)
 		{
 			IsActionEnabled = entity is not null;
 		}
+
+		await InvokeAsync(StateHasChanged);
+
+        Console.WriteLine($"Edit: {_uniqueId}");	
+		Console.WriteLine($"CurrentState: {CurrentState}");
+
+		await NotifyParentStateChangedAsync();
 	}
+
+
+
 
 	public async Task OnlyRead()
 	{
-		IsReading = true;
-		IsEditing = false;
+		CurrentState = ListState.ReadOnly;
+		//StateHasChanged();
+		await NotifyParentStateChangedAsync();
+
 	}
+
+
 
 	private async Task SelectItem(TItem item)
 	{
@@ -124,6 +184,9 @@
 		IsUpdatingItem = true;
 
 		await OnEditRequested.InvokeAsync(item);
+		//StateHasChanged();
+		await NotifyParentStateChangedAsync();
+
 	}
 
 	private bool IsSelected(TItem item)
@@ -157,6 +220,8 @@
 				txtEditItem = String.Empty;
 			}
 		}
+	
+
 	}
 
 	public void Clear()
@@ -192,59 +257,50 @@
         StateHasChanged();
 	}
 
-	private String GetClassforHeader()
+	private string getClass()
 	{
-		if (IsReading)
-		{
-			if (IsConstranted && (IsEmpty() || !IsEmpty()) )
-			{
-				return "list-noAdding-Mode";
-			}
-			if (!IsConstranted && (IsEmpty() || !IsEmpty()))
-			{
-				return "list-noAdding-Mode";
-			}
-		}
-
-		if (IsEditing)
-		{
-			if (IsConstranted && (IsEmpty() || !IsEmpty()))
-			{
-				if (Parent == null || Parent != default){
-					return "";
-				}
-			}
-			if (!IsConstranted && (IsEmpty() || !IsEmpty()))
-			{
-				return "list-Adding-Mode";
-			}
-
-		}
-		return "";			
+		return IsUpdatingItem ? ButtonUpdateCssClass : ButtonCssClass;
 	}
 
-	private String GetClassforEmpty()
+	private string getIconClass()
 	{
+		return IsUpdatingItem ? ButtonUpdateIconCssClass : ButtonIconCssClass;
+	}
 
-		if (IsReading)
-		{
-			if (IsEmpty())
-			{
-				return "list-Adding-Mode";
-			}
-			else
-			{
-				return "list-noAdding-Mode";
-			}
-		}
-
-		if (IsEditing)
+	private String GetClassforHeader()
+	{
+		if (CurrentState == ListState.ReadOnly)
 		{
 			return "list-noAdding-Mode";
 		}
 
+		if (IsConstranted)
+		{
+			if (Parent == null || Parent != default)
+			{
+				return "";
+			}
+		}
 
-		return "";
+		return "list-Adding-Mode";
 	}
+
+	private String GetClassforEmpty()
+	{
+		if (CurrentState == ListState.ReadOnly)
+		{
+			return IsEmpty() ? "list-Adding-Mode" : "list-noAdding-Mode";
+		}
+
+		return "list-noAdding-Mode";
+	}
+
+	
+
+	public async Task NotifyParentStateChangedAsync()
+	{
+		await OnParentStateChanged.InvokeAsync();
+	}
+
 
 }

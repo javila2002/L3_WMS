@@ -1,0 +1,212 @@
+@page "/areas"
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using Microsoft.JSInterop
+
+@inject IAreasService AreasService;
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Logistica 3 - Areas de Producto</PageTitle>
+
+<div class="d-flex container-fluid container-responsive p-1 flex-column aw-fill-height">
+    <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
+
+    <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected">
+
+        <ContentList>
+            <ADVWrksGrid NameGrid="GrdAreas"
+                         Entity="new Area()"
+                         Service="AreasService"
+                         Columns="@columnsDefinition"
+                         TItem="Area"
+                         OnRowSelection="@SelectedArea">
+            </ADVWrksGrid>
+        </ContentList>
+
+        <ContentView>
+            <AdvWrksViewer TItem="Area" Data="area" @ref="viewer" DataChanged="@DataAreaChanged">
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Areas Organizacional </p>
+                    </div>
+                    <div class="aw-field">
+                        <p>Id:</p>
+                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Id</span>
+                    </div>
+                    <div class="aw-field">
+                        <p>Nombre:</p>
+                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Nombre</span>
+                    </div>
+                </div>
+            </AdvWrksViewer>
+        </ContentView>
+
+        <ContentEdit>
+            <AdvWrksEditer @ref="editer" TItem="Area" Data="area" Service="AreasService" OnSuccessfulSave="SuccessfulSave">
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Configuración del Area</p>
+                    </div>
+                    <div class="aw-field">
+                        <p>Nombre:</p>
+                        <TextInput Placeholder="Nombre del area" class="aw-imageconfig aw-imageconfig-Producto" @bind-Value="@context.Nombre"></TextInput>
+                    </div>
+                </div>
+            </AdvWrksEditer>
+        </ContentEdit>
+    </AdvWrksTabber>
+</div>
+
+@code {
+    private List<Area>? areas;
+    private Area area = new();
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksViewer<Area> viewer = default!;
+    private AdvWrksEditer<Area> editer = default!;
+    private Boolean isEditing = false;
+
+    private List<KeyValuePair<String, String>> columnsDefinition = new()
+    {
+        new KeyValuePair<String,String>("Folio","Id"),
+        new KeyValuePair<String,String>("Nombre","Nombre"),
+    };
+
+    private List<ToolbarButton> toolbarButtons =
+    [
+        new ToolbarButton { ButtonId = "add", Text = "Agregar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-AddIcon", IsEnabled = true },
+        new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-DeleteIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-EditIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
+    ];
+
+    protected override void OnInitialized()
+    {
+        SetToolbarState(AdvWrksTabber.TabType.list);
+    }
+
+    private async Task SelectedArea(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<Area> args)
+    {
+        SetToolbarState(AdvWrksTabber.TabType.view);
+        await viewer.SetData((Area)args.Item);
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = args.Item, tabType = AdvWrksTabber.TabType.view });
+    }
+
+    protected void DataAreaChanged(Area LoadedArea)
+    {
+        area = LoadedArea;
+    }
+
+    protected async Task newArea()
+    {
+        isEditing = false;
+        area = new Area();
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = area, tabType = AdvWrksTabber.TabType.edit });
+    }
+
+    public Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        if (args.tabType == AdvWrksTabber.TabType.edit && !isEditing)
+        {
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private async Task DoSave()
+    {
+        await editer.DoSave();
+    }
+
+    private async Task SuccessfulSave()
+    {
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = area, tabType = AdvWrksTabber.TabType.list });
+        SetToolbarState(AdvWrksTabber.TabType.list);
+    }
+
+    private async Task CancelEditAsync()
+    {
+        isEditing = false;
+        SetToolbarState(AdvWrksTabber.TabType.list);
+
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+        {
+            data = area,
+            tabType = AdvWrksTabber.TabType.list
+        });
+    }
+
+    private async Task OnToolbarButtonClicked(ToolbarButton button)
+    {
+        switch (button.ButtonId)
+        {
+            case "add":
+                await newArea();
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                break;
+            case "delete":
+                await JSRuntime.InvokeVoidAsync("alert", "Eliminar");
+                break;
+            case "update":
+                await DoSave();
+                break;
+            case "edit":
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = area, tabType = AdvWrksTabber.TabType.edit });
+                break;
+            case "cancel":
+                await CancelEditAsync();
+                SetToolbarState(AdvWrksTabber.TabType.list);
+                break;
+            default:
+                await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {button.ButtonId}");
+                break;
+        }
+    }
+
+    private void SetToolbarState(AdvWrksTabber.TabType Modetab)
+    {
+        if (Modetab == AdvWrksTabber.TabType.edit)
+        {
+            UpdateButton("add", false);
+            UpdateButton("delete", false);
+            UpdateButton("update", true);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", true);
+            return;
+        }
+
+        if (Modetab == AdvWrksTabber.TabType.list)
+        {
+            UpdateButton("add", true);
+            UpdateButton("delete", false);
+            UpdateButton("update", false);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", false);
+        }
+
+        if (Modetab == AdvWrksTabber.TabType.view)
+        {
+            UpdateButton("add", true);
+            UpdateButton("delete", true);
+            UpdateButton("update", false);
+            UpdateButton("edit", true);
+            UpdateButton("cancel", true);
+        }
+    }
+
+    private void UpdateButton(string buttonId, bool isEnabled)
+    {
+        var button = toolbarButtons.FirstOrDefault(b => b.ButtonId == buttonId);
+        if (button is not null)
+        {
+            button.IsEnabled = isEnabled;
+            StateHasChanged();
+        }
+    }
+}

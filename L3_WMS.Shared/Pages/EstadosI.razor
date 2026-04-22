@@ -9,13 +9,12 @@
 @using Microsoft.JSInterop
 
 @inject IItemEstadoService ItemEstadoService;
-@inject IToolbarEventManager ToolbarEvents
 @inject IJSRuntime JSRuntime
 
 <PageTitle>Logistica 3 - Estados de Producto</PageTitle>
 
 <div class="d-flex container-fluid container-responsive p-1 flex-column aw-fill-height">
-    <AdvWrksToolBar />
+    <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
 
     <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected">
 
@@ -88,9 +87,7 @@
 
     protected override void OnInitialized()
     {
-        ToolbarEvents.SetButtons(toolbarButtons);
         SetToolbarState(AdvWrksTabber.TabType.list);
-        ToolbarEvents.ButtonClicked += OnToolbarClicked;
     }
 
     private async Task SelectedEstado(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<ItemEstado> args)
@@ -144,31 +141,31 @@
         });
     }
 
-    private async void OnToolbarClicked(ToolbarButtonClickedEventArgs args)
+    private async Task OnToolbarButtonClicked(ToolbarButton button)
     {
-        switch (args.ButtonId)
+        switch (button.ButtonId)
         {
             case "add":
                 await newEstado();
                 SetToolbarState(AdvWrksTabber.TabType.edit);
-                return;
+                break;
             case "delete":
                 await JSRuntime.InvokeVoidAsync("alert", "Eliminar");
-                return;
+                break;
             case "update":
                 await DoSave();
-                return;
+                break;
             case "edit":
                 SetToolbarState(AdvWrksTabber.TabType.edit);
                 await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = estado, tabType = AdvWrksTabber.TabType.edit });
-                return;
+                break;
             case "cancel":
                 await CancelEditAsync();
                 SetToolbarState(AdvWrksTabber.TabType.list);
-                return;
+                break;
             default:
-                await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {args.ButtonId}");
-                return;
+                await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {button.ButtonId}");
+                break;
         }
     }
 
@@ -176,35 +173,40 @@
     {
         if (Modetab == AdvWrksTabber.TabType.edit)
         {
-            ToolbarEvents.UpdateButtonState("add", false);
-            ToolbarEvents.UpdateButtonState("delete", false);
-            ToolbarEvents.UpdateButtonState("update", true);
-            ToolbarEvents.UpdateButtonState("edit", false);
-            ToolbarEvents.UpdateButtonState("cancel", true);
+            UpdateButton("add", false);
+            UpdateButton("delete", false);
+            UpdateButton("update", true);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", true);
             return;
         }
 
         if (Modetab == AdvWrksTabber.TabType.list)
         {
-            ToolbarEvents.UpdateButtonState("add", true);
-            ToolbarEvents.UpdateButtonState("delete", false);
-            ToolbarEvents.UpdateButtonState("update", false);
-            ToolbarEvents.UpdateButtonState("edit", false);
-            ToolbarEvents.UpdateButtonState("cancel", false);
+            UpdateButton("add", true);
+            UpdateButton("delete", false);
+            UpdateButton("update", false);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", false);
         }
 
         if (Modetab == AdvWrksTabber.TabType.view)
         {
-            ToolbarEvents.UpdateButtonState("add", true);
-            ToolbarEvents.UpdateButtonState("delete", true);
-            ToolbarEvents.UpdateButtonState("update", false);
-            ToolbarEvents.UpdateButtonState("edit", true);
-            ToolbarEvents.UpdateButtonState("cancel", true);
+            UpdateButton("add", true);
+            UpdateButton("delete", true);
+            UpdateButton("update", false);
+            UpdateButton("edit", true);
+            UpdateButton("cancel", true);
         }
     }
 
-    public void Dispose()
+    private void UpdateButton(string buttonId, bool isEnabled)
     {
-        ToolbarEvents.ButtonClicked -= OnToolbarClicked;
+        var button = toolbarButtons.FirstOrDefault(b => b.ButtonId == buttonId);
+        if (button is not null)
+        {
+            button.IsEnabled = isEnabled;
+            StateHasChanged();
+        }
     }
 }

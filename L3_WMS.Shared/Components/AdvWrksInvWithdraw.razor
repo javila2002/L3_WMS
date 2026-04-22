@@ -1,0 +1,86 @@
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components
+@using BlazorBootstrap
+@using L3_WMS.Shared.Services;
+
+
+@inject IInventarioItemsService InventarioItemsService
+
+<Modal @ref="modal"
+       Centered="true"
+       DialogClass="advwrks-list-modal-dialog"
+       ContentClass="advwrks-list-modal-content"
+       OnShown="OnModalShown">
+    <HeaderTemplate>
+        <h5 class="m-0">Salida de Inventario</h5>
+    </HeaderTemplate>
+    <BodyTemplate>
+        <AdvWrksTabber @ref="tabber">
+            <ContentEdit>
+                <AdvWrksEditer @ref="editer" TItem="InventarioItem" Data="workingItem" Service="InventarioItemsService">
+                    <div class="aw-section">
+                       
+                        <div class="aw-field">
+                            <p>Clasificación</p>
+                            <TextInput class="aw-imageconfig aw-imageconfig-Clasification" @bind-Value="@context.Clasificacion!.Nombre" Disabled="true"></TextInput>
+                        </div>
+
+                        <div class="aw-field">
+                            <p>Cantidad actual</p>
+                            <NumberInput class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Estancia!.Cantidad" Disabled="true"></NumberInput>
+                        </div>
+
+                        <div class="aw-field">
+                            <p>Nueva cantidad</p>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="nuevaCantidad"></NumberInput>
+                        </div>
+                    </div>
+                </AdvWrksEditer>
+            </ContentEdit>
+        </AdvWrksTabber>
+    </BodyTemplate>
+</Modal>
+
+@code {
+    private Modal modal = default!;
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksEditer<InventarioItem> editer = default!;
+
+    private InventarioItem? workingItem;
+    private InventarioItem? incomingItem;
+    private int nuevaCantidad;
+
+    [Parameter]
+    public InventarioItem? Model { get; set; }
+
+    public void SetItem(InventarioItem item)
+    {
+        incomingItem = item;
+    }
+
+    public Task ShowAsync()
+    {
+        return modal.ShowAsync();
+    }
+
+    protected async Task OnModalShown()
+    {
+        workingItem = EnsureDefaults(incomingItem ?? Model ?? new InventarioItem());
+
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+        {
+            tabType = AdvWrksTabber.TabType.edit,
+            data = workingItem
+        });
+
+        StateHasChanged();
+    }
+
+    private static InventarioItem EnsureDefaults(InventarioItem item)
+    {
+        item.Producto ??= new Producto();
+        item.Clasificacion ??= new Clasificacion();
+        item.Estancia ??= new Estancia();
+        return item;
+    }
+}

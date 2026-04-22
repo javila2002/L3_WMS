@@ -1,0 +1,201 @@
+@implements IAdwWrksListNotifiable<Operador>
+
+@using L3_WMS.Shared.Services;
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using L3_WMS_Models;
+@using Microsoft.JSInterop
+
+@inject IOperadoresService OperadoresService
+<div id="IAdwWrksListNotifiable-modalToolbar">
+<AdvWrksToolBar>
+    <AdvWorksButtons>
+        <AdvWorksButton OnClick="SubmitEditerAsync"
+                        CssClass="advwrks-toolbar-extra"
+                        CssIconClass="aw-imageconfig-ActualizarIcon">
+            Guardar
+        </AdvWorksButton>
+        <AdvWorksButton OnClick="NotifyOkAsync"
+                        CssClass="advwrks-toolbar-extra"
+                        CssIconClass="aw-imageconfig-CancelIcon">
+            Cancelar
+        </AdvWorksButton>
+    </AdvWorksButtons>
+</AdvWrksToolBar>
+</div>
+<AdvWrksTabber @ref="tabber_Internal" OnTabChanged="HandleTabChanged">
+
+
+  <ContentView>
+             <AdvWrksViewer TItem="Operador" Data="operador" @ref="@viewer" DataChanged="@DataOperadorChanged">
+         <div class="aw-section">
+             <div class="aw-section-view-title">
+                 <p>Operador</p>
+             </div>
+            
+             <div class="aw-field">
+                 <p>Nombre completo:</p>
+                 <span class="aw-imageconfig aw-imageconfig-user_main">@context.NombreCompleto</span>
+             </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                    <p>Contanto de Emergéncia:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_telphone">@context.Nombre</span>
+                </div>
+                    <div class="aw-holder-col">
+                    <p>Teléfono:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_telphone">@context.Telefono</span>
+             </div>
+                </div>
+         </div>
+     </AdvWrksViewer>
+
+        <button class="aw-button-operative-sub" @onclick="NotifyOkAsync">Ok</button>
+ </ContentView>
+
+  <ContentEdit>
+        <AdvWrksEditer @ref="editer"
+                    TItem="Operador"
+                    Data="operador"
+                    Service="OperadoresService"
+                    OnSuccessfulSave="SuccessfulSave"
+                    IsOKDialogOverride="true"
+                    OnOverrideService="HandleOverrideServiceAsync">
+
+            <div id="section" class="aw-section">
+                <div class="aw-section-view-title">
+                 <p>Operador</p>
+             </div>
+             <div class="aw-field">
+                 <p>Nombre completo:</p>
+                 <TextInput class="aw-imageconfig aw-imageconfig-user_main"
+                            @bind-Value="@context.Nombre"
+                            Placeholder="Ingresa el Nombre de la persona"></TextInput>
+             </div>
+             <div class="aw-field">
+                 <p>Contanto de Emergencia:</p>
+                 <TextInput class="aw-imageconfig aw-imageconfig-user_telphone"
+                            @bind-Value="@context.NombreCompleto"
+                            Placeholder="Contactar en caso de Emergencia"></TextInput>
+             </div>
+             <div class="aw-field">
+                    <p>Teléfono:</p>
+                    <TextInput class="aw-imageconfig aw-imageconfig-user_telphone"
+                               @bind-Value="@context.Telefono"
+                               Placeholder="(+52) 833-217-426"></TextInput>
+             </div>
+         </div>
+     </AdvWrksEditer>
+
+     
+  </ContentEdit>	
+
+   
+</AdvWrksTabber>
+
+
+@code {
+    private AdvWrksTabber tabber_Internal = default!;
+    private AdvWrksTabber.TabType currentTab = AdvWrksTabber.TabType.view;
+
+    public Operador? operador { get; set; } = new Operador();
+    private AdvWrksViewer<Operador>? viewer { get; set; }
+    private AdvWrksEditer<Operador>? editer { get; set; }
+
+    protected void SuccessfulSave()
+    {
+
+        if (ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
+        {
+             OnIHaveChanged.InvokeAsync(ModelContentResponse.Inserted);
+        }
+
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsDeleting)
+        {
+            OnIHaveChanged.InvokeAsync(ModelContentResponse.Deleted);
+        }
+
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating)
+        {
+            OnIHaveChanged.InvokeAsync(ModelContentResponse.Edited);
+        }
+
+    }
+
+
+
+    protected async Task DataOperadorChanged(Operador newData)
+    {
+       await InvokeAsync(StateHasChanged);
+       
+    }
+
+    private async Task HandleTabChanged(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        currentTab = args.tabType;
+        await OnIHaveChanged.InvokeAsync(ModelContentResponse.Refresh!);
+       
+    }
+
+    private Task SubmitEditerAsync()
+    {
+        return editer is null
+            ? Task.CompletedTask
+            : editer.DoSave();
+    }
+
+
+
+
+    #region Interface Implementations
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; } = AdvWrksListModalStatus.ISReading;
+    public EventCallback<ModelContentResponse> OnIHaveChanged { get; set; }
+
+    private Task NotifyOkAsync()
+    {
+        return OnIHaveChanged.InvokeAsync(ModelContentResponse.Ok);
+    }
+
+    private Task HandleOverrideServiceAsync(TrayFetchArgs args)
+    {
+        args.value = operador;
+        return Task.CompletedTask;
+
+    }
+
+    public async Task SetInstance(Operador instance, AdvWrksListModalStatus status)
+    {
+        if (status == AdvWrksListModalStatus.ISReading)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISReading;
+        }
+        else if (status == AdvWrksListModalStatus.ISInserting)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISInserting;
+            operador = instance;
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+        else if (status == AdvWrksListModalStatus.IsUpdating)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.IsUpdating;
+            operador = instance;
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+
+        StateHasChanged();
+        await OnIHaveChanged.InvokeAsync(ModelContentResponse.Refresh!);
+    }
+    #endregion
+}

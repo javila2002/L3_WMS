@@ -1,13 +1,10 @@
 using L3_WMS.Shared.Code;
 using L3_WMS.Shared.Code.Config;
-using L3_WMS.Shared.Components.AdvWorksToolBar;
-using L3_WMS.Shared.Components.AdvWorksToolBar.Services;
 using L3_WMS.Shared.Services;
 using L3_WMS.Web.Components;
 using L3_WMS.Web.Services;
 using L3_WMS_Models.Config;
-using Microsoft.Extensions.DependencyInjection;
-using System.Runtime;
+
 
 using BlazorBootstrap; // Add the correct using directive for the intended AddBlazorBootstrap extension method
 
@@ -48,7 +45,8 @@ builder.Services.AddScoped<ISecurityManagementService, SecurityManagementService
 builder.Services.AddScoped<ITransportistasService, TransportistasService>();
 builder.Services.AddScoped<IOperadoresService, OperadoresService>();
 builder.Services.AddScoped<IVehiculosService, VehiculosService>();
-builder.Services.AddScoped<IToolbarEventManager, ToolbarEventManager>();
+builder.Services.AddScoped<ITarjasService, TarjasService>();
+builder.Services.AddScoped<IFoliosService, FoliosService>();
 builder.Services.AddScoped<INotificationManagement, NotificationManagement>();
 builder.Services.AddScoped<INotificationClient, NotificationClient>();
 

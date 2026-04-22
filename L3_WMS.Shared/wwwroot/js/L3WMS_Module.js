@@ -104,6 +104,27 @@ function applyPhoneMask() {
 
 window.L3WMS_Grid = window.L3WMS_Grid || {};
 
+window.L3WMS_Interop = window.L3WMS_Interop || {};
+
+window.L3WMS_Interop.applyFolioMask = function (elementId, operation) {
+    if (typeof IMask === "undefined") {
+        return;
+    }
+
+    var input = document.getElementById(elementId);
+    if (!input) {
+        return;
+    }
+
+    var maskPattern = (operation || "").toString() + "-000000";
+    if (input.__folioMask) {
+        input.__folioMask.updateOptions({ mask: maskPattern });
+        return;
+    }
+
+    input.__folioMask = IMask(input, { mask: maskPattern });
+};
+
 window.L3WMS_Grid.attachFilterBlur = function (hiddenInput, propertyName) {
     setTimeout(function () {
 

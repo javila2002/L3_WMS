@@ -1,0 +1,435 @@
+﻿@typeparam TItem where TItem : class
+
+
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+@using BlazorBootstrap;
+
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using L3_WMS.Shared.Components.Helpers;
+
+
+@inject IJSRuntime JSRuntime
+
+<div id="AdvWrksList">
+
+	@* HEADER COMPONENTE *@
+	@if (CurrentState == ListState.Updating || CurrentState == ListState.Inserting)
+	{
+	    <div id="AdvWrksListMiniTool" class="pb-1 d-flex me-1">
+	        <TextInput id="txtInputAgregate"
+		       @bind-Value="txtEditItem"
+	           class="list_agregater_input aw-imageconfig aw-imageconfig-Clasification"
+	           Placeholder="Ingresa aqui nuevo valor para la lista"
+	           Disabled="@(InsertingMoque == InsertingMode.ComplexModel)">
+			</TextInput>
+	        <AdvWorksButton  
+				OnClick="@Add" 
+				IsEnabled="@IsActionEnabled"
+				CssClass="@getClass()"
+				Notify="false"
+				CssIconClass="@getIconClass()">
+				@((IsUpdatingItem) ? "Actualizar" : "Agregar")
+	        </AdvWorksButton>
+	    </div>
+	}
+
+	@*EMPTY COMPONENT*@
+	<div id="onlyreader" class="@GetClassforEmpty()">
+		<p> -- Sin registros -- </p>
+	</div>
+
+
+	<SortableList Class="list_bracer"
+				  TItem="TItem"
+				  Data="Data"
+				  AllowSorting="false"
+				  Context="item">
+
+
+		<ItemTemplate>
+			@*LISTADO*@
+
+			<div class="d-flex">
+				<div class="w-75 list-group-item-template aw-imageconfig aw-imageconfig-ClasStar advwrks-list-item @(IsSelected(item) ? "is-active" : String.Empty)"
+					 @onclick="@(() => SelectItem(item))">
+					@ChildContent!(item)
+				</div>
+
+				<div class="w-25 d-flex justify-content-end gap-1">
+					<div class="list-group-item-icon advwrks-list-edit-icon @GetEditingClass()"
+						 @onclick="@(() => EditItem(item))"></div>
+					<div class="list-group-item-icon advwrks-list-delete-icon @GetDeleteClass()"
+						 @onclick="@(() => Delete((object)item))"></div>
+				</div>
+			</div>
+		</ItemTemplate>
+		<EmptyDataTemplate>
+
+		</EmptyDataTemplate>
+	</SortableList>
+
+	<AdvWrksListModal TItem="TItem"
+                  @ref="listModal"
+                  ModalItem="modalItem"
+				  ItemTemplate="ModalContent!"
+				  CRender="CRender"
+				  OnChildStateChanged="HandleChildStateChanged" />
+	
+   </div>
+
+
+@code {
+	bool isLoading = false;
+
+	[Parameter]
+	public List<TItem> Data { get; set; } = new List<TItem>();
+
+	[Parameter]
+	public String ClassImage { get; set; } = String.Empty;
+
+	[Parameter]
+	public RenderFragment<TItem>? @ChildContent { get; set; } = default!;
+
+	[Parameter]
+	public EventCallback<TrayFetchArgs> OnOpenAddTrayFetcher { get; set; }
+
+	[Parameter]
+	public EventCallback<TItem> OnSelected { get; set; }
+
+	[Parameter]
+	public EventCallback<TItem> OnEditRequested { get; set; }
+
+	[Parameter]
+	public EventCallback OnParentStateChanged { get; set; }
+
+	[Parameter]
+	public bool IsChained { get; set; } = false;
+
+	[Parameter]
+	public string ButtonCssClass { get; set; } = "advwrks-toolbar-extra";
+
+	[Parameter]
+	public string ButtonIconCssClass { get; set; } = "aw-imageconfig-AddIcon";
+
+	[Parameter]
+	public string ButtonUpdateCssClass { get; set; } = "advwrks-toolbar-extra";
+
+	[Parameter]
+	public string ButtonUpdateIconCssClass { get; set; } = "aw-imageconfig-AddIcon";
+
+	[Parameter]
+	public InsertingMode InsertingMoque { get; set; } = InsertingMode.LineaModel;
+
+	[Parameter]
+	public RenderFragment<TItem>? ModalContent { get; set; }
+
+
+	[Parameter]
+	public Type? CRender { get; set; }
+
+	[Parameter]
+	public bool AllowEditing { get; set; } = true;
+
+
+	private TItem? modalItem = Activator.CreateInstance<TItem>();
+	private ListState CurrentState { get; set; } = ListState.ReadOnly;
+	private bool IsUpdating => CurrentState == ListState.Updating;
+	private bool IsEditingState => (CurrentState == ListState.Updating || CurrentState == ListState.Inserting);
+	private bool IsUpdatingItem { get; set; } = false;
+	private bool IsActionEnabled { get; set; }
+	private AdvWrksListModal<TItem> listModal = default!;
+	private string txtEditItem { get; set; } = String.Empty;
+	private TItem? selectedItem;
+	private TItem? editingItem;
+	private Entity Parent = null!;
+	private string _uniqueId = Guid.NewGuid().ToString("N");
+
+
+	protected override async Task OnInitializedAsync()		
+	{
+		await base.OnInitializedAsync();
+	}
+
+
+
+	protected override void OnParametersSet()
+	{
+		if (!IsChained)
+		{
+			IsActionEnabled = true;
+		}
+	}
+
+	// public async Task Edit(Entity? entity = null)
+	// {
+	// 	CurrentState = ListState.Updating;
+	// 	Parent = entity!;
+
+	// 	if (IsChained)
+	// 	{
+	// 		IsActionEnabled = entity is not null;
+	// 	}
+
+	// 	await InvokeAsync(StateHasChanged);
+
+	// 	Console.WriteLine($"Edit: {_uniqueId}");	
+	// 	Console.WriteLine($"CurrentState: {CurrentState}");
+
+	// 	await NotifyParentStateChangedAsync();
+	// }
+
+	public async Task Insert(Entity? entity = null)
+	{
+		CurrentState = ListState.Inserting;
+		Parent = entity!;
+
+		if (IsChained)
+		{
+			IsActionEnabled = entity is not null;
+		}
+
+		await InvokeAsync(StateHasChanged);
+
+		Console.WriteLine($"Insert: {_uniqueId}");
+		Console.WriteLine($"CurrentState: {CurrentState}");
+
+		await NotifyParentStateChangedAsync();
+	}
+
+
+
+	public async Task OnlyRead()
+	{
+		CurrentState = ListState.ReadOnly;
+		StateHasChanged();
+		await NotifyParentStateChangedAsync();
+
+	}
+
+	private async Task SelectItem(TItem item)
+	{
+		selectedItem = item;
+		await OnSelected.InvokeAsync(item);
+	}
+
+	private async Task EditItem(TItem item)
+	{
+		CurrentState = ListState.Updating;
+
+		if (InsertingMoque == InsertingMode.LineaModel)
+		{
+			editingItem = item;
+			txtEditItem = (item as Entity)!.Nombre ?? String.Empty;
+			IsUpdatingItem = true;
+
+		}
+
+		if (InsertingMoque == InsertingMode.ComplexModel)
+		{
+			modalItem = item;
+			await listModal.ShowAsync();
+			await listModal.SetStatus(AdvWrksListModalStatus.IsUpdating, modalItem);
+		}
+
+		await OnEditRequested.InvokeAsync(item);
+		await NotifyParentStateChangedAsync();
+		return;
+
+	}
+
+	private bool IsSelected(TItem item)
+	{
+		return EqualityComparer<TItem>.Default.Equals(selectedItem, item);
+	}
+
+	private bool IsEmpty()
+	{
+		return Data.Count == 0;
+	}
+
+	private async Task Add()
+	{
+		if (InsertingMoque == InsertingMode.ComplexModel && CurrentState == ListState.Inserting)
+		{
+			modalItem =  Activator.CreateInstance<TItem>();
+			await listModal.ShowAsync();
+			await listModal.SetStatus(AdvWrksListModalStatus.ISInserting, modalItem);
+			return;
+		}
+
+
+
+		if (InsertingMoque == InsertingMode.LineaModel && CurrentState == ListState.Inserting)
+		{
+			if (txtEditItem != String.Empty)
+			{
+
+
+				if (!Exist(txtEditItem))
+				{
+					Data.Add(await OnAddingWrapper());
+					txtEditItem = String.Empty;
+				}
+				else
+				{
+					/*TODO:
+					* Show a Toast Message
+					*/
+				}
+			}
+		}
+
+
+		if (InsertingMoque == InsertingMode.LineaModel && CurrentState == ListState.Updating)
+		{
+			if (editingItem is not null)
+			{
+				(editingItem! as Entity)!.Nombre = txtEditItem;
+				IsUpdatingItem = false;
+				editingItem = default;
+				txtEditItem = String.Empty;
+				return;
+			}
+		}
+
+
+	}
+
+	public void Clear()
+	{
+		Data  = new List<TItem>();	
+	}
+
+	private bool Exist(string ItemNombre)
+	{
+		var nombreProperty = typeof(TItem).GetProperty("Nombre");
+
+		if (nombreProperty is null)
+		{
+			return false;
+		}
+
+		var foundItem = Data.FirstOrDefault(x =>
+		{
+			var value = nombreProperty.GetValue(x) as string;
+			return string.Equals(value, ItemNombre, StringComparison.Ordinal);
+		});
+
+		return foundItem is not null;
+	}
+
+	public async Task<TItem> OnAddingWrapper()
+	{
+		var args = new TrayFetchArgs();
+		args.nombre = txtEditItem;
+		args.entity = Parent!;
+		await OnOpenAddTrayFetcher!.InvokeAsync(args);
+		return (TItem)args.value!;
+	}
+
+	public void Delete(object args)
+	{
+		var nombreProperty = typeof(TItem).GetProperty("Nombre");
+
+		if (nombreProperty is null)
+		{
+			return;
+		}
+
+		var argNombre = nombreProperty.GetValue(args) as string;
+
+		if (string.IsNullOrEmpty(argNombre))
+		{
+			return;
+		}
+
+		if (args is TItem item && EqualityComparer<TItem>.Default.Equals(selectedItem, item))
+		{
+			selectedItem = default;
+		}
+
+		Data.RemoveAll(x =>
+		{
+			var value = nombreProperty.GetValue(x) as string;
+			return string.Equals(value, argNombre, StringComparison.Ordinal);
+		});
+
+		StateHasChanged();
+	}
+
+	private string getClass()
+	{
+		return IsUpdatingItem ? ButtonUpdateCssClass : ButtonCssClass;
+	}
+
+	private string getIconClass()
+	{
+		return IsUpdatingItem ? ButtonUpdateIconCssClass : ButtonIconCssClass;
+	}
+
+	private String GetClassforEmpty()
+	{
+		if (CurrentState == ListState.ReadOnly)
+		{
+			return IsEmpty() ? "list-Adding-Mode" : "list-noAdding-Mode";
+		}
+
+		return "list-noAdding-Mode";
+	}
+
+	private string GetEditingClass()
+	{
+		return AllowEditing && IsEditingState
+			? "list-Adding-Mode"
+			: "list-noAdding-Mode";
+	}
+
+	private string GetDeleteClass()
+	{
+		return IsEditingState
+			? "list-Adding-Mode"
+			: "list-noAdding-Mode";
+	}
+
+	public async Task NotifyParentStateChangedAsync()
+	{
+		await OnParentStateChanged.InvokeAsync();
+	}
+
+	private async Task HandleChildStateChanged(ModelContentResponse response)
+	{
+		if (response == ModelContentResponse.Inserted && modalItem is not null)
+		{
+			Data.Add(modalItem);
+		}
+
+		if (response == ModelContentResponse.Edited && modalItem is not null)
+		{
+			var nombreProperty = typeof(TItem).GetProperty("Nombre");
+
+			if (nombreProperty is not null)
+			{
+				var modalNombre = nombreProperty.GetValue(modalItem) as string;
+
+				if (!string.IsNullOrEmpty(modalNombre))
+				{
+					var index = Data.FindIndex(x =>
+					{
+						var value = nombreProperty.GetValue(x) as string;
+						return string.Equals(value, modalNombre, StringComparison.Ordinal);
+					});
+
+					if (index >= 0)
+					{
+						Data[index] = modalItem;
+					}
+				}
+			}
+		}
+
+		await NotifyParentStateChangedAsync();
+		await InvokeAsync(StateHasChanged);
+	}
+}

@@ -24,18 +24,14 @@ namespace L3_WMS_API.DBContext
         public DbSet<Transportista> Transportistas { get; set; } = default!;
         public DbSet<Operador> Operadores { get; set; } = default!;
         public DbSet<Vehiculo> Vehiculos { get; set; } = default!;
-
+        public DbSet<Folio> Folios { get; set; } = default!;
         // Role Related Tables
         public DbSet<Role> Roles { get; set; }
         public DbSet<Privilege> Privileges { get; set; }
-
         // Productos y esquema Propertiable
         public DbSet<Producto> Productos { get; set; } = default!;
-
         public DbSet<Clasificacion> Clasificaciones { get; set; } = default!;
-
         public DbSet<PropiedadInfo> PropiedadesInfo { get; set; } = default!;
-
         // ItemEstado table
         public DbSet<ItemEstado> ItemEstados { get; set; } = default!;
 
@@ -47,6 +43,10 @@ namespace L3_WMS_API.DBContext
 
         public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
         public DbSet<NotificationTokenSession> NotificationTokenSessions { get; set; }
+        public DbSet<Tarja> Tarjas { get; set; } = default!;
+        public DbSet<Contenido> Contenidos { get; set; } = default!;
+
+
 
         public L3_WMSDBContext(DbContextOptions<L3_WMSDBContext> options) : base(options)
         {
@@ -168,18 +168,49 @@ namespace L3_WMS_API.DBContext
             modelBuilder.Entity<Transportista>()
     .HasMany(t => t.Operadores)
     .WithOne(o => o.Transportista)
-    .HasForeignKey(o => o.TransportistaId)
-    .IsRequired();
+    .HasForeignKey(o => o.TransportistaId);
+
 
             modelBuilder.Entity<Transportista>()
     .HasMany(t => t.Vehiculos)
     .WithOne(v => v.Transportista)
     .HasForeignKey(v => v.TransportistaId)
-    .IsRequired();
+ ;
+
+
+
             modelBuilder.Entity<NotificationTokenSession>()
                 .HasOne(t => t.User)
                 .WithMany()
                 .HasForeignKey(t => t.UserId);
+
+            // Tarja relationships
+            modelBuilder.Entity<Tarja>()
+                .HasOne(t => t.Transportista)
+                .WithMany()
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Tarja>()
+                .HasOne(t => t.Producto)
+                .WithMany()
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Tarja>()
+                .HasOne(t => t.Clasificacion)
+                .WithMany()
+                .IsRequired(true)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Tarja>()
+                .HasMany(t => t.Contenido)
+                .WithOne()
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Tarja>()
+                .Property(t => t.Creada)
+                .HasDefaultValueSql("GETDATE()");
         }
 
     }

@@ -6,7 +6,7 @@ namespace L3_WMS.Shared.Components.AdvWorksToolBar
         public string Text { get; init; } = string.Empty;
         public string? CssClass { get; init; }
         public string? CssIconClass { get; init; }
-        public bool IsEnabled { get; init; } = true;
+        public bool IsEnabled { get; set; } = true;
     }
 
     public sealed class ToolbarButtonClickedEventArgs
