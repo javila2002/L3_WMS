@@ -1,0 +1,547 @@
+@page "/tarjas"
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+@using BlazorBootstrap;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using Microsoft.JSInterop
+@using System.Globalization;
+
+@inject ITarjasService TarjasService;
+@inject ITransportistasService TransportistasService;
+@inject IProductosService ProductosService;
+@inject IItemEstadoService ItemEstadoService;
+@inject IFoliosService FoliosService;
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Logistica 3 - Administración de Tarjas</PageTitle>
+
+<div class="d-flex container-fluid container-responsive p-1 flex-column aw-fill-height">
+    <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
+
+    <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected">
+
+        <ContentList>
+            <ADVWrksGrid NameGrid="GrdTarjas"
+                         Entity="new Tarja()"
+                         Service="TarjasService"
+                         Columns="@columnsDefinition"
+                         TItem="Tarja"
+                         OnRowSelection="@SelectedTarja">
+            </ADVWrksGrid>
+        </ContentList>
+
+        <ContentView>
+            <AdvWrksViewer TItem="Tarja" Data="tarja" @ref="viewer" DataChanged="@DataTarjaChanged">
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Información General</p>
+                    </div>
+                    <div class="aw-field">
+                        <p>Nombre/Folio:</p>
+                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Nombre</span>
+                    </div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Fecha Creación:</p>
+                            <span class="aw-imageconfig aw-imageconfig-user_main">@context.Creada.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Tipo Operación:</p>
+                            <span class="aw-imageconfig aw-imageconfig-user_tipoUsuario">@context.TipoOperacion</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Detalles de Operación</p>
+                    </div>
+                    <div class="aw-field">
+                        <p>Transportista:</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_company">@context.Transportista?.NombreComercial</span>
+                    </div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Fecha/Hora Inicio:</p>
+                            <span class="aw-imageconfig aw-imageconfig-user_main">@context.FechaHoraInicio.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Fecha/Hora Término:</p>
+                            <span class="aw-imageconfig aw-imageconfig-user_main">@context.FechaHoraTermino.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Producto y Estado</p>
+                    </div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Producto:</p>
+                            <span class="aw-imageconfig aw-imageconfig-Producto">@context.Producto?.Nombre</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Clasificación:</p>
+                            <span class="aw-imageconfig aw-imageconfig-Clasification">@context.Clasificacion?.Nombre</span>
+                        </div>
+                    </div>
+                    <div class="aw-field">
+                        <p>Estado Mercancía:</p>
+                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto"></span>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Información Adicional</p>
+                    </div>
+                    <div class="aw-field">
+                        <p>Sello:</p>
+                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Sello</span>
+                    </div>
+                    <div class="aw-field">
+                        <p>Observaciones:</p>
+                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Observaciones</span>
+                    </div>
+                </div>
+            </AdvWrksViewer>
+        </ContentView>
+
+        <ContentEdit>
+            <AdvWrksEditer @ref="editer" TItem="Tarja" Data="tarja" Service="TarjasService" OnSuccessfulSave="SuccessfulSave">
+                <div id="section" class="aw-section">
+                  
+                    <div class="aw-section-view-title">
+                        <p>Información General</p>
+                    </div>
+
+
+
+                    <div class="aw-field">
+                        <p>Tipo Operación:</p>
+                        <select class="form-control aw-imageconfig aw-imageconfig-user_tipoUsuario" @bind="@context.TipoOperacion" @bind:after="OnTipoOperacionChangedAsync">
+                            @foreach (var tipo in Enum.GetValues(typeof(TipoOperacionTarja)))
+                            {
+                                <option value="@tipo">@tipo</option>
+                            }
+                        </select>
+                    </div>
+                
+                    <div class="aw-field">
+                        <p>Nombre/Folio:</p>
+                        <TextInput id="tarjaFolioInput"
+                                   class="aw-imageconfig aw-imageconfig-Producto"
+                                   @bind-Value="folioMasked"
+                                   Disabled="true"></TextInput>
+                    </div>
+                    
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Detalles de Operación</p>
+                    </div>
+                    <div class="aw-field">
+                        <p>Transportista:</p>
+                        <select class="form-control aw-imageconfig aw-imageconfig-user_company" @onchange="OnTransportistaChanged">
+                            <option value="0">-- Selecciona Transportista --</option>
+                            @if (transportistas is not null)
+                            {
+                                @foreach (var transportista in transportistas)
+                                {
+                                    <option value="@transportista.Id" selected="@IsSelectedTransportista(transportista.Id)">@transportista.NombreComercial</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Fecha/Hora Inicio:</p>
+                            <DateInput TValue="DateTime" @bind-Value="@context.FechaHoraInicio" EnableMinMax="false" class="aw-imageconfig aw-imageconfig-user_main" />
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Fecha/Hora Término:</p>
+                            <DateInput TValue="DateTime" @bind-Value="@context.FechaHoraTermino" EnableMinMax="false" class="aw-imageconfig aw-imageconfig-user_main" />
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Producto y Estado</p>
+                    </div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Producto:</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-Producto" @onchange="OnProductoChanged">
+                                <option value="0">-- Selecciona Producto --</option>
+                                @if (productos is not null)
+                                {
+                                    @foreach (var producto in productos)
+                                    {
+                                        <option value="@producto.Id" selected="@IsSelectedProducto(producto.Id)">@producto.Nombre</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Clasificación:</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-Clasification" @onchange="OnClasificacionChanged">
+                                <option value="0">-- Selecciona Clasificación --</option>
+                                @if (clasificaciones is not null)
+                                {
+                                    @foreach (var clasificacion in clasificaciones)
+                                    {
+                                        <option value="@clasificacion.Id" selected="@IsSelectedClasificacion(clasificacion.Id)">@clasificacion.Nombre</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="aw-field">
+                        <p>Estado Mercancía:</p>
+                        <select class="form-control aw-imageconfig aw-imageconfig-NombreCortoProducto" @onchange="OnEstadoChanged">
+                            <option value="0">-- Selecciona Estado --</option>
+                            @if (estados is not null)
+                            {
+                                @foreach (var estado in estados)
+                                {
+                                    <option value="@estado.Id" selected="@IsSelectedEstado(estado.Id)">@estado.Nombre</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Información Adicional</p>
+                    </div>
+                    <div class="aw-field">
+                        <p>Sello:</p>
+                        <TextInput Placeholder="Número de sello" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Sello"></TextInput>
+                    </div>
+                    <div class="aw-field">
+                        <p>Observaciones:</p>
+                        <textarea class="form-control" rows="4" @bind="@context.Observaciones" placeholder="Observaciones adicionales"></textarea>
+                    </div>
+                </div>
+            </AdvWrksEditer>
+        </ContentEdit>
+    </AdvWrksTabber>
+</div>
+
+@code {
+    private List<Tarja>? tarjas;
+    private Tarja tarja = new();
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksViewer<Tarja> viewer = default!;
+    private AdvWrksEditer<Tarja> editer = default!;
+    private Boolean isEditing = false;
+
+    private List<Transportista>? transportistas;
+    private List<Producto>? productos;
+    private List<Clasificacion>? clasificaciones;
+    private List<ItemEstado>? estados;
+
+    private int? selectedTransportistaId;
+    private int? selectedProductoId;
+    private int? selectedClasificacionId;
+    private int? selectedEstadoId;
+    private int? folioConsecutivo;
+    private string folioMasked = string.Empty;
+    private string folioNomenclatura = string.Empty;
+
+    private List<KeyValuePair<String, String>> columnsDefinition = new()
+    {
+        new KeyValuePair<String,String>("Folio","Id"),
+        new KeyValuePair<String,String>("Nombre","Nombre"),
+        new KeyValuePair<String,String>("Tipo Operación","TipoOperacion"),
+        new KeyValuePair<String,String>("Transportista","Transportista.NombreComercial"),
+        new KeyValuePair<String,String>("Producto","Producto.Nombre"),
+        new KeyValuePair<String,String>("Fecha Inicio","FechaHoraInicio"),
+        new KeyValuePair<String,String>("Creada","Creada"),
+    };
+
+    private List<ToolbarButton> toolbarButtons =
+    [
+        new ToolbarButton { ButtonId = "add", Text = "Agregar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-AddIcon", IsEnabled = true },
+        new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-DeleteIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-EditIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
+    ];
+
+    protected override void OnInitialized()
+    {
+        SetToolbarState(AdvWrksTabber.TabType.list);
+    }
+
+    private async Task SelectedTarja(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<Tarja> args)
+    {
+        SetToolbarState(AdvWrksTabber.TabType.view);
+        await viewer.SetData((Tarja)args.Item);
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = args.Item, tabType = AdvWrksTabber.TabType.view });
+    }
+
+    protected void DataTarjaChanged(Tarja LoadedTarja)
+    {
+        tarja = LoadedTarja;
+        selectedTransportistaId = tarja.Transportista?.Id;
+        selectedProductoId = tarja.Producto?.Id;
+        selectedClasificacionId = tarja.Clasificacion?.Id;
+        //selectedEstadoId = tarja.EstadoMercancia?.Id;
+        clasificaciones = tarja.Producto?.Clasificaciones?.ToList() ?? new List<Clasificacion>();
+        folioMasked = tarja.Nombre;
+        folioNomenclatura = string.Empty;
+    }
+
+    protected async Task newTarja()
+    {
+        isEditing = false;
+        tarja = new Tarja();
+        selectedTransportistaId = null;
+        selectedProductoId = null;
+        selectedClasificacionId = null;
+        selectedEstadoId = null;
+        clasificaciones = new List<Clasificacion>();
+        folioConsecutivo = null;
+        folioMasked = string.Empty;
+        folioNomenclatura = string.Empty;
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = tarja, tabType = AdvWrksTabber.TabType.edit });
+    }
+
+    public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        if (args.tabType == AdvWrksTabber.TabType.edit && !isEditing)
+        {
+            await fillTransportistas();
+            await fillProductos();
+            await fillEstados();
+        }
+    }
+
+    private async Task fillTransportistas()
+    {
+        transportistas = await TransportistasService.GetAllRecordsAsync();
+    }
+
+    private async Task fillProductos()
+    {
+        productos = await ProductosService.GetAllRecordsAsync();
+    }
+
+    private async Task fillEstados()
+    {
+        estados = await ItemEstadoService.GetAllRecordsAsync();
+    }
+
+    private void OnTransportistaChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
+        {
+            selectedTransportistaId = null;
+            tarja.Transportista = null;
+            return;
+        }
+
+        selectedTransportistaId = id;
+        var transportistaSeleccionado = transportistas?.FirstOrDefault(t => t.Id == id);
+        tarja.Transportista = transportistaSeleccionado ?? new Transportista { Id = id };
+    }
+
+    private void OnProductoChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
+        {
+            selectedProductoId = null;
+            selectedClasificacionId = null;
+            tarja.Producto = null;
+            tarja.Clasificacion = null;
+            clasificaciones = new List<Clasificacion>();
+            return;
+        }
+
+        selectedProductoId = id;
+        var productoSeleccionado = productos?.FirstOrDefault(p => p.Id == id);
+        tarja.Producto = productoSeleccionado ?? new Producto { Id = id };
+        clasificaciones = productoSeleccionado?.Clasificaciones?.ToList() ?? new List<Clasificacion>();
+
+        if (clasificaciones.Count > 0)
+        {
+            var firstClasificacion = clasificaciones[0];
+            selectedClasificacionId = firstClasificacion.Id;
+            tarja.Clasificacion = firstClasificacion;
+        }
+        else
+        {
+            selectedClasificacionId = null;
+            tarja.Clasificacion = null;
+        }
+    }
+
+    private void OnClasificacionChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
+        {
+            selectedClasificacionId = null;
+            tarja.Clasificacion = null;
+            return;
+        }
+
+        selectedClasificacionId = id;
+        var clasificacionSeleccionada = clasificaciones?.FirstOrDefault(c => c.Id == id);
+        tarja.Clasificacion = clasificacionSeleccionada ?? new Clasificacion { Id = id };
+    }
+
+    private void OnEstadoChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
+        {
+            selectedEstadoId = null;
+          //  tarja.EstadoMercancia = null;
+            return;
+        }
+
+        selectedEstadoId = id;
+        var estadoSeleccionado = estados?.FirstOrDefault(e => e.Id == id);
+        //tarja.EstadoMercancia = estadoSeleccionado ?? new ItemEstado { Id = id };
+    }
+
+    private bool IsSelectedTransportista(int? id) => selectedTransportistaId.HasValue && selectedTransportistaId.Value == id;
+    private bool IsSelectedProducto(int? id) => selectedProductoId.HasValue && selectedProductoId.Value == id;
+    private bool IsSelectedClasificacion(int? id) => selectedClasificacionId.HasValue && selectedClasificacionId.Value == id;
+    private bool IsSelectedEstado(int? id) => selectedEstadoId.HasValue && selectedEstadoId.Value == id;
+
+    private async Task OnTipoOperacionChangedAsync()
+    {
+        var nextConsecutivo = await GetNextFolioConsecutivoAsync();
+        folioConsecutivo = nextConsecutivo;
+        folioMasked = FormatFolioMasked(folioNomenclatura, nextConsecutivo);
+        tarja.Nombre = folioMasked;
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+
+
+    private async Task<int> GetNextFolioConsecutivoAsync()
+    {
+        var folios = await FoliosService.GetAllRecordsAsync();
+        if (folios is null || folios.Count == 0)
+        {
+            folioNomenclatura = string.Empty;
+            return 0;
+        }
+
+        var tipoOperacion = tarja.TipoOperacion.ToString();
+        var folio = folios.FirstOrDefault(f =>
+            string.Equals(f.Nombre, tipoOperacion, StringComparison.OrdinalIgnoreCase));
+
+        folioNomenclatura = folio?.Nomenclatura ?? string.Empty;
+        return folio?.Consecutivo ?? 0;
+    }
+
+
+
+    private static string FormatFolioMasked(string nomenclatura, int consecutivo)
+    {
+        return $"{nomenclatura}-{consecutivo.ToString().PadLeft(6, '0')}";
+    }
+
+    private async Task DoSave()
+    {
+        await editer.DoSave();
+    }
+
+    private async Task SuccessfulSave()
+    {
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = tarja, tabType = AdvWrksTabber.TabType.list });
+        SetToolbarState(AdvWrksTabber.TabType.list);
+    }
+
+    private async Task CancelEditAsync()
+    {
+        isEditing = false;
+        SetToolbarState(AdvWrksTabber.TabType.list);
+
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+        {
+            data = tarja,
+            tabType = AdvWrksTabber.TabType.list
+        });
+    }
+
+    private async Task OnToolbarButtonClicked(ToolbarButton button)
+    {
+        switch (button.ButtonId)
+        {
+            case "add":
+                await newTarja();
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                break;
+            case "delete":
+                await JSRuntime.InvokeVoidAsync("alert", "Eliminar");
+                break;
+            case "update":
+                await DoSave();
+                break;
+            case "edit":
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = tarja, tabType = AdvWrksTabber.TabType.edit });
+                break;
+            case "cancel":
+                await CancelEditAsync();
+                SetToolbarState(AdvWrksTabber.TabType.list);
+                break;
+            default:
+                await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {button.ButtonId}");
+                break;
+        }
+    }
+
+    private void SetToolbarState(AdvWrksTabber.TabType Modetab)
+    {
+        if (Modetab == AdvWrksTabber.TabType.edit)
+        {
+            UpdateButton("add", false);
+            UpdateButton("delete", false);
+            UpdateButton("update", true);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", true);
+            return;
+        }
+
+        if (Modetab == AdvWrksTabber.TabType.list)
+        {
+            UpdateButton("add", true);
+            UpdateButton("delete", false);
+            UpdateButton("update", false);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", false);
+        }
+
+        if (Modetab == AdvWrksTabber.TabType.view)
+        {
+            UpdateButton("add", true);
+            UpdateButton("delete", true);
+            UpdateButton("update", false);
+            UpdateButton("edit", true);
+            UpdateButton("cancel", true);
+        }
+    }
+
+    private void UpdateButton(string buttonId, bool isEnabled)
+    {
+        var button = toolbarButtons.FirstOrDefault(b => b.ButtonId == buttonId);
+        if (button is not null)
+        {
+            button.IsEnabled = isEnabled;
+            StateHasChanged();
+        }
+    }
+}

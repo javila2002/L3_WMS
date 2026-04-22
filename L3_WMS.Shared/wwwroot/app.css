@@ -42,7 +42,7 @@ body {
 
 
 .azul_profundo_principal {
-    background-color: #0F172B
+    background-color: #103352;
 }
 .azul_L3_principal {
     background-color: #1A006B
@@ -359,13 +359,12 @@ table[id^="AdvWksGrid"] tbody tr td.text-start {
 }
 
     .aw-section-view-title p {
-        font-size: .95rem;
-        font-weight: bold;
-        height: 32px;
-        line-height: 32px;
-        color: #FD734B;
-        text-indent:8px
-
+        font-size: .95rem !important;
+        font-weight: bold !important;
+        height: 32px !important;
+        line-height: 32px !important;
+        color: #FD734B !important;
+        text-indent: 8px !important
     }
 
 
@@ -420,8 +419,8 @@ table[id^="AdvWksGrid"] tbody tr td.text-start {
     .aw-section .aw-field p,
     .aw-section .aw-holder-row .aw-holder-col p
     {
-        font-size: .80rem !important;
-        font-weight: bold !important;
+        font-size: .80rem;
+        font-weight: bold;
         display: flex;
         color: #333333;
         height: 28px;
@@ -482,20 +481,22 @@ div[id="onlyreader"] {
         }
 
             .aw-section .aw-holder-row .aw-holder-col .list-group-item .list-group-item-template {
-                padding: 0px !important;
-                height: 27px;
-                line-height: 27px;
+                padding: 3px !important;
+                /* height: 22px; */
+                line-height: 22px;
                 margin: 0px;
                 text-indent: 33px;
-                font-size: .92rem !important;
+                font-size: .80rem !important;
                 font-weight: 620 !important;
                 color: #103352;
                 letter-spacing: .02rem;
                 font-variation-settings: "opsz" 40,"wght" 620;
                 opacity: .8;
-                margin-top: 2px;
+                margin-top: 0px;
                 margin-left: 2px;
-                margin-bottom: 8px;
+                padding: 2px;
+                /* border: 1px solid green; */
+                margin-bottom: 2px;
             }
             .aw-section .aw-holder-row .aw-holder-col .list-group-item .list-group-item-icon {
                 height: 27px;
@@ -1072,7 +1073,7 @@ background-position: 0px 0px;
     height: 32px;
 }
 .no-hover:hover {
-    background-color: initial; /* Or your default color */
+    /**background-color: initial; /* Or your default color */
     color: initial; /* Or your default text color */
     border-color: initial; /* Optional: remove border color change */
     cursor: default; /* Optional: remove pointer cursor */
@@ -1174,7 +1175,7 @@ div[id^="DivWrapperADVWrks"] {
 
     .advwrks-toolbar-extra div {
         background-color: transparent !important;
-        border-right: 1px dashed #ff655036;
+        /*border-right: 1px dashed #ff655036;*/
         display: flex !important;
         padding-right: 5px;
         width: 100%;
@@ -1193,3 +1194,49 @@ div[id^="DivWrapperADVWrks"] {
             padding-left: 19px;
             background-position-x: 1px;
         }
+
+        .aw-imageconfig-file_integration {
+    background-image: url("img/file_integration.png");
+}
+
+.aw-imageconfig-descarga {
+    background-image: url("img/descargar.png");
+}
+
+.aw-imageconfig-barcode {
+    background-image: url("img/barcode.png");
+}
+
+
+.aw-button-operative {
+    font-size: 0.80em !important;
+    font-weight: normal !important;
+    color: #ffffff !important;
+    border-radius: 8px;
+    height: 33px;
+    /* padding:8px; */
+    width: 111px;
+
+}
+
+
+.aw-button-operative-sub {
+    font-size: 0.80em !important;
+    font-weight: normal !important;
+    color: #ffffff !important;
+    border-radius: 8px;
+    height: 33px;
+    /* padding:8px; */
+    width: 111px;
+    border:none!important;
+    background-color:#6da2d7
+}
+
+div[id^="AdvWrksListMiniTool"] button div p {
+    background-position-y: 7px
+}
+
+div[id^="IAdwWrksListNotifiable-modalToolbar"] div div div button div p {
+    height:14px!important;
+    line-height:14px!important
+}

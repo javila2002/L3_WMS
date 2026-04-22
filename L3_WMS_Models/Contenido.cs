@@ -12,5 +12,9 @@ namespace L3_WMS_Models
         public override string? EnitityType { get; set; } = "CONTENIDO";
 
         public List<Volumen> Volumenes { get; set; } = new();
+
+        public ItemEstado EstadoMercancia { get; set; }
+
+
     }
 }

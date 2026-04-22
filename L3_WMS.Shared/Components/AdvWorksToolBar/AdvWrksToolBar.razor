@@ -1,8 +1,6 @@
 ﻿@using L3_WMS.Shared.Services
 @using L3_WMS.Shared.Components.AdvWorksToolBar;
 
-@inject IToolbarEventManager ToolbarEvents
-
 @if (IsVisible)
 {
     <div class="container-fluid w-100 d-flex my-2 ">
@@ -11,16 +9,17 @@
             {
                 @ChildContent
             }
-            else if (buttons.Count > 0)
+            else if (Buttons is not null && Buttons.Count > 0)
             {
                 <AdvWorksButtons>
-                    @foreach (var button in buttons)
+                    @foreach (var button in Buttons)
                     {
                         <AdvWorksButton ButtonId="@button.ButtonId"
                                         Text="@button.Text"
                                         CssClass="@button.CssClass"
                                         CssIconClass="@button.CssIconClass"
-                                        IsEnabled="@button.IsEnabled">
+                                        IsEnabled="@button.IsEnabled"
+                                        OnClick="@(() => HandleButtonClick(button))">
                             @button.Text
                         </AdvWorksButton>
                     }
@@ -37,22 +36,17 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    private IReadOnlyList<ToolbarButton> buttons = [];
+    [Parameter]
+    public List<ToolbarButton>? Buttons { get; set; }
 
-    protected override void OnInitialized()
-    {
-        buttons = ToolbarEvents.Buttons;
-        ToolbarEvents.ButtonsChanged += OnButtonsChanged;
-    }
+    [Parameter]
+    public EventCallback<ToolbarButton> OnButtonClicked { get; set; }
 
-    private void OnButtonsChanged(IReadOnlyList<ToolbarButton> updatedButtons)
+    private async Task HandleButtonClick(ToolbarButton button)
     {
-        buttons = updatedButtons;
-        InvokeAsync(StateHasChanged);
-    }
-
-    public void Dispose()
-    {
-        ToolbarEvents.ButtonsChanged -= OnButtonsChanged;
+        if (OnButtonClicked.HasDelegate)
+        {
+            await OnButtonClicked.InvokeAsync(button);
+        }
     }
 }

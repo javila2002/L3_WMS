@@ -1,21 +1,22 @@
 @page "/transportistas"
 @layout Layout.MainLayout
+@using L3_WMS.Shared.Components.Helpers
 @using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
 @using L3_WMS.Shared.Components;
 @using BlazorBootstrap;
 @using BlazorColumnGridAdvWorks.BlazorBootstrap;
-@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using L3_WMS.Shared.Components.AdvWorksToolBar; 
 @using Microsoft.JSInterop
 
 @inject ITransportistasService TransportistasService;
-@inject IToolbarEventManager ToolbarEvents
+
 @inject IJSRuntime JSRuntime
 
 <PageTitle>Logistica 3 -Administracion de Transportistas</PageTitle>
 
 <div class="d-flex container-fluid container-responsive p-1 track3 flex-column aw-fill-height">
-    <AdvWrksToolBar />
+    <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
 
     <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected">
 
@@ -30,6 +31,7 @@
         </ContentList>
 
         <ContentView>
+
             <AdvWrksViewer TItem="Transportista" Data="transportista" @ref="@viewer" DataChanged="@DataTransportistaChanged">
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
@@ -61,16 +63,86 @@
                     </div>
                     <div class="aw-field">
                         <p>Nombre comercial:</p>
-                        <TextInput class="aw-imageconfig aw-imageconfig-user_company" @bind-Value="@context.NombreComercial"></TextInput>
+                        <TextInput class="aw-imageconfig aw-imageconfig-user_company"
+                                   @bind-Value="@context.NombreComercial"
+                                   Placeholder="Ingresa el nombre de la compañia"></TextInput>
                     </div>
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>RFC:</p>
-                            <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Rfc"></TextInput>
+                            <TextInput class="aw-imageconfig aw-imageconfig-user_main"
+                                       @bind-Value="@context.Rfc"
+                                       Placeholder="AIMR811128U48"></TextInput>
                         </div>
                         <div class="aw-holder-col">
                             <p>Teléfono:</p>
-                            <TextInput class="aw-imageconfig aw-imageconfig-user_telphone" @bind-Value="@context.Telefono"></TextInput>
+                            <TextInput class="aw-imageconfig aw-imageconfig-user_telphone"
+                                       @bind-Value="@context.Telefono"
+                                       Placeholder="(+52) 833-217-426"></TextInput>
+                        </div>
+                    </div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Contacto:</p>
+                            <TextInput class="aw-imageconfig aw-imageconfig-user_main"
+                                       @bind-Value="@context.Contacto"
+                                       Placeholder="Contacto de la Compañia"></TextInput>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Correo Electrónico:</p>
+                            <TextInput class="aw-imageconfig aw-imageconfig-user_telphone"
+                                       @bind-Value="@context.Correo"
+                                       Placeholder="adming@tranportista.com"></TextInput>
+                        </div>
+                    </div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Dirección:</p>
+                            <TextInput class="aw-imageconfig aw-imageconfig-user_main"
+                                       @bind-Value="@context.Direccion"
+                                       Placeholder="Ave de los mangos 4501 CP 89317 Tampico Tam Mexico"></TextInput>
+                        </div>
+                        <div class="aw-holder-col">
+                           <p>Estado:</p>
+                            <select disabled="true" class="form-control aw-imageconfig aw-imageconfig-user_area">
+                                <option value="@true" selected>Activo</option>
+                                <option value="@false">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Opéradores:</p>
+                            <AdvWrksListComplex Data="@context.Operadores"
+                                                 @ref="AdvListOperadores"
+                                                 Context="operador"
+                                                 TItem="Operador"
+                                                 OnOpenAddTrayFetcher="GetTrayOperador"
+                                                 OnSelected="OperadorSelected"
+                                                 OnParentStateChanged="HandleAdvListStateChanged"
+                                                 InsertingMoque="InsertingMode.ComplexModel"
+                                                 ModalContent="OperadorModalContent"
+                                                 CRender="typeof(Operadores)"
+                                                 IsChained="false">
+                                @operador.Nombre
+                            </AdvWrksListComplex>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Vehiculos:</p>
+                            <AdvWrksListComplex Data="@context.Vehiculos"
+                                                 @ref="AdvListVehiculos"
+                                                 Context="vehiculo"
+                                                 TItem="Vehiculo"
+                                                 OnOpenAddTrayFetcher="GetTrayVehiculo"
+                                                 OnSelected="VehiculoSelected"
+                                                 OnParentStateChanged="HandleAdvListStateChanged"
+                                                 InsertingMoque="InsertingMode.ComplexModel"
+                                                 ModalContent="VehiculoModalContent"
+                                                 CRender="typeof(Vehiculos)"
+                                                 IsChained="false">
+                                @vehiculo.Nombre
+                            </AdvWrksListComplex>
                         </div>
                     </div>
                 </div>
@@ -85,7 +157,14 @@
     private AdvWrksTabber tabber = default!;
     private AdvWrksViewer<Transportista> viewer = default!;
     private AdvWrksEditer<Transportista> editer = default!;
+    private AdvWrksListComplex<Operador>? AdvListOperadores;
+    private AdvWrksListComplex<Vehiculo>? AdvListVehiculos;
+    private Operador? selectedOperador;
+    private Vehiculo? selectedVehiculo;
     private Boolean isEditing = false;
+    private RenderFragment<Operador> OperadorModalContent => operadores => @<Operadores/>;
+    private RenderFragment<Vehiculo> VehiculoModalContent => vehiculos => @<Vehiculos/>;
+
 
     private List<KeyValuePair<string, string>> columnsDefinition = new()
     {
@@ -103,11 +182,41 @@
         new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
     ];
 
+    private void OperadorSelected(Operador operador)
+    {
+        selectedOperador = operador;
+    }
+
+    private void VehiculoSelected(Vehiculo vehiculo)
+    {
+        selectedVehiculo = vehiculo;
+    }
+
+    private void GetTrayOperador(TrayFetchArgs args)
+    {
+        Operador newOperador = new Operador()
+        {
+            Nombre = args?.nombre!,
+            Id = null
+        };
+
+        args!.value = newOperador;
+    }
+
+    private void GetTrayVehiculo(TrayFetchArgs args)
+    {
+        Vehiculo newVehiculo = new Vehiculo()
+        {
+            Nombre = args?.nombre!,
+            Id = null
+        };
+
+        args!.value = newVehiculo;
+    }
+
     protected override void OnInitialized()
     {
-        ToolbarEvents.SetButtons(toolbarButtons);
         SetToolbarState(AdvWrksTabber.TabType.list);
-        ToolbarEvents.ButtonClicked += OnToolbarClicked;
     }
 
     private async Task SelectedTransportista(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<Transportista> args)
@@ -129,13 +238,51 @@
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = transportista, tabType = AdvWrksTabber.TabType.edit });
     }
 
-    public Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
+    public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
     {
         if (args.tabType == AdvWrksTabber.TabType.edit && !isEditing)
         {
+            await setEditOperatorsList();
+            await setEditVehiculosList();
         }
+    }
 
-        return Task.CompletedTask;
+    private async Task OnToolbarButtonClicked(ToolbarButton button)
+    {
+        switch (button.ButtonId)
+        {
+            case "add":
+                await newTransportista();
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                break;
+            case "delete":
+                await JSRuntime.InvokeVoidAsync("alert", "Eliminar");
+                break;
+            case "update":
+                await DoSave();
+                break;
+            case "edit":
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = transportista, tabType = AdvWrksTabber.TabType.edit });
+                break;
+            case "cancel":
+                await CancelEditAsync();
+                SetToolbarState(AdvWrksTabber.TabType.list);
+                break;
+            default:
+                await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {button.ButtonId}");
+                break;
+        }
+    }
+
+    private async Task setEditOperatorsList()
+    {
+        await AdvListOperadores!.Insert();
+    }
+
+    private async Task setEditVehiculosList()
+    {
+        await AdvListVehiculos!.Insert();
     }
 
     private async Task DoSave()
@@ -161,67 +308,49 @@
         });
     }
 
-    private async void OnToolbarClicked(ToolbarButtonClickedEventArgs args)
-    {
-        switch (args.ButtonId)
-        {
-            case "add":
-                await newTransportista();
-                SetToolbarState(AdvWrksTabber.TabType.edit);
-                return;
-            case "delete":
-                await JSRuntime.InvokeVoidAsync("alert", "Eliminar");
-                return;
-            case "update":
-                await DoSave();
-                return;
-            case "edit":
-                SetToolbarState(AdvWrksTabber.TabType.edit);
-                await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = transportista, tabType = AdvWrksTabber.TabType.edit });
-                return;
-            case "cancel":
-                await CancelEditAsync();
-                SetToolbarState(AdvWrksTabber.TabType.list);
-                return;
-            default:
-                await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {args.ButtonId}");
-                return;
-        }
-    }
-
     private void SetToolbarState(AdvWrksTabber.TabType Modetab)
     {
         if (Modetab == AdvWrksTabber.TabType.edit)
         {
-            ToolbarEvents.UpdateButtonState("add", false);
-            ToolbarEvents.UpdateButtonState("delete", false);
-            ToolbarEvents.UpdateButtonState("update", true);
-            ToolbarEvents.UpdateButtonState("edit", false);
-            ToolbarEvents.UpdateButtonState("cancel", true);
+            UpdateButton("add", false);
+            UpdateButton("delete", false);
+            UpdateButton("update", true);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", true);
             return;
         }
 
         if (Modetab == AdvWrksTabber.TabType.list)
         {
-            ToolbarEvents.UpdateButtonState("add", true);
-            ToolbarEvents.UpdateButtonState("delete", false);
-            ToolbarEvents.UpdateButtonState("update", false);
-            ToolbarEvents.UpdateButtonState("edit", false);
-            ToolbarEvents.UpdateButtonState("cancel", false);
+            UpdateButton("add", true);
+            UpdateButton("delete", false);
+            UpdateButton("update", false);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", false);
         }
 
         if (Modetab == AdvWrksTabber.TabType.view)
         {
-            ToolbarEvents.UpdateButtonState("add", true);
-            ToolbarEvents.UpdateButtonState("delete", true);
-            ToolbarEvents.UpdateButtonState("update", false);
-            ToolbarEvents.UpdateButtonState("edit", true);
-            ToolbarEvents.UpdateButtonState("cancel", true);
+            UpdateButton("add", true);
+            UpdateButton("delete", true);
+            UpdateButton("update", false);
+            UpdateButton("edit", true);
+            UpdateButton("cancel", true);
         }
     }
 
-    public void Dispose()
+    private void UpdateButton(string buttonId, bool isEnabled)
     {
-        ToolbarEvents.ButtonClicked -= OnToolbarClicked;
+        var button = toolbarButtons.FirstOrDefault(b => b.ButtonId == buttonId);
+        if (button is not null)
+        {
+            button.IsEnabled = isEnabled;
+            StateHasChanged();
+        }
+    }
+
+    private void HandleAdvListStateChanged()
+    {
+        StateHasChanged();
     }
 }

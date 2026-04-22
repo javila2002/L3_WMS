@@ -1,0 +1,138 @@
+@typeparam TItem where TItem : class
+
+@using BlazorBootstrap
+@using L3_WMS.Shared.Components.Helpers
+
+<Modal @ref="modal"
+       Centered="true"
+       DialogClass="advwrks-list-modal-dialog"
+       ContentClass="advwrks-list-modal-content"
+       HeaderCssClass="advwrks-list-modal-header"
+       OnShown="OnModalShown"
+>
+    <HeaderTemplate >
+        <h1 class="m-0 advwrks-list-modal-title">@Title</h1>
+    </HeaderTemplate>
+    <BodyTemplate>
+        <div >
+            @if (@CRender is not null){
+               <DynamicComponent Type="@CRender" @ref="_componentRef" />
+            }
+        </div>
+    </BodyTemplate>
+    <FooterTemplate>
+      @*   @if (false)
+        {
+            <button class="dms_btn_initial_adjs Button_Initial azul_profundo_principal font_style_label_init" @onclick="CloseAsync">@CloseButtonText</button>
+        } *@
+    </FooterTemplate>
+</Modal>
+
+<style>
+.advwrks-list-modal-dialog {
+    max-width: 55vw;
+    width: 55vw;
+}
+
+.advwrks-list-modal-content {
+    height: 40vh;
+}
+
+
+    .advwrks-list-modal-header {
+        background: #844F00 !important;
+    }
+
+
+.advwrks-list-modal-title {
+    font-size: .95em;
+    color: #FFFFFF;
+}
+</style>
+
+@code {
+    private Modal modal = default!;
+    private AdvWrksListModalStatus status = AdvWrksListModalStatus.ISReading;
+
+    [Parameter]
+    public string Title { get; set; } = "Agregar";
+    [Parameter]
+    public TItem? modalItem { get; set; }
+    [Parameter]
+    public RenderFragment<TItem>? ItemTemplate { get; set; }
+
+    public AdvWrksListModalStatus Status => status;
+
+    [Parameter]
+    public Type? CRender { get; set; }
+
+    [Parameter]
+    public EventCallback<ModelContentResponse> OnChildStateChanged { get; set; }
+
+    private DynamicComponent? _componentRef;
+
+    public Task ShowAsync()
+    {
+        return modal.ShowAsync();
+    }
+
+    protected async Task OnModalShown()
+    {
+        if (modalItem != default && _componentRef != default!)
+        {
+            if (_componentRef.Instance is IAdwWrksListNotifiable<TItem> notifiable && modalItem is not null)
+            {                
+                await notifiable.SetInstance(modalItem, status);
+                try
+                {
+                    notifiable.OnIHaveChanged = EventCallback.Factory.Create<ModelContentResponse>(this, HandleChildStateChanged);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error setting OnIHaveChanged: {ex.Message}");
+                }
+            }
+        }
+    }
+
+    private async Task HandleChildStateChanged(ModelContentResponse response)
+    {
+        if (response == ModelContentResponse.Refresh)
+        {
+            StateHasChanged();
+        }
+        if (response == ModelContentResponse.Ok)
+        {
+            StateHasChanged();
+            status = AdvWrksListModalStatus.ISReading;
+            await CloseAsync();
+        }
+        else{
+            status = AdvWrksListModalStatus.ISReading;
+            await CloseAsync();
+           
+        }
+        await OnChildStateChanged.InvokeAsync(response);
+    }
+
+
+
+
+    public async Task SetStatus(AdvWrksListModalStatus Status, TItem? Item = default)
+    {
+        status = Status;
+        modalItem = Item;
+        StateHasChanged();
+        await Task.CompletedTask;
+    }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+    }
+
+    public Task CloseAsync()
+    {
+        return modal.HideAsync();
+    }
+}

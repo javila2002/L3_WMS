@@ -1,0 +1,253 @@
+@implements IAdwWrksListNotifiable<Vehiculo>
+
+@using L3_WMS.Shared.Services;
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using L3_WMS_Models;
+@using Microsoft.JSInterop
+
+@inject IVehiculosService VehiculosService;
+
+<div id="IAdwWrksListNotifiable-modalToolbar">
+    <AdvWrksToolBar>
+        <AdvWorksButtons>
+            <AdvWorksButton OnClick="SubmitEditerAsync"
+                            CssClass="advwrks-toolbar-extra"
+                            CssIconClass="aw-imageconfig-ActualizarIcon">
+                Guardar
+            </AdvWorksButton>
+            <AdvWorksButton OnClick="NotifyOkAsync"
+                            CssClass="advwrks-toolbar-extra"
+                            CssIconClass="aw-imageconfig-CancelIcon">
+                Cancelar
+            </AdvWorksButton>
+        </AdvWorksButtons>
+    </AdvWrksToolBar>
+</div>
+
+<AdvWrksTabber @ref="tabber_Internal" OnTabChanged="HandleTabChanged">
+
+    <ContentView>
+        <AdvWrksViewer TItem="Vehiculo" Data="vehiculo" @ref="@viewer" DataChanged="@DataVehiculoChanged">
+            <div class="aw-section">
+                <div class="aw-section-view-title">
+                    <p>Vehículo</p>
+                </div>
+
+                <div class="aw-field">
+                    <p>Nombre:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Nombre</span>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Tipo de camión:</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_main">@context.TipoCamion</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Placas:</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_main">@context.Placas</span>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Marca:</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_main">@context.Marca</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Modelo:</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_main">@context.Modelo</span>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Año:</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_main">@context.Anio</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Capacidad (Toneladas):</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_main">@context.CapacidadToneladas</span>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Color:</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_main">@context.Color</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>No. Económico:</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_main">@context.NumeroEconomico</span>
+                    </div>
+                </div>
+            </div>
+        </AdvWrksViewer>
+
+        <button class="aw-button-operative-sub" @onclick="NotifyOkAsync">Ok</button>
+    </ContentView>
+
+    <ContentEdit>
+        <AdvWrksEditer @ref="editer"
+                       TItem="Vehiculo"
+                       Data="vehiculo"
+                       Service="VehiculosService"
+                       OnSuccessfulSave="SuccessfulSave"
+                       IsOKDialogOverride="true"
+                       OnOverrideService="HandleOverrideServiceAsync">
+
+            <div id="section" class="aw-section">
+                <div class="aw-section-view-title">
+                    <p>Vehículo</p>
+                </div>
+
+                <div class="aw-field">
+                    <p>Nombre:</p>
+                    <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Nombre"></TextInput>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Tipo de camión:</p>
+                        <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.TipoCamion"></TextInput>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Placas:</p>
+                        <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Placas"></TextInput>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Marca:</p>
+                        <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Marca"></TextInput>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Modelo:</p>
+                        <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Modelo"></TextInput>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Año:</p>
+                        <NumberInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Anio"></NumberInput>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Capacidad (Toneladas):</p>
+                        <NumberInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.CapacidadToneladas"></NumberInput>
+                    </div>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Color:</p>
+                        <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Color"></TextInput>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>No. Económico:</p>
+                        <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.NumeroEconomico"></TextInput>
+                    </div>
+                </div>
+            </div>
+        </AdvWrksEditer>
+    </ContentEdit>
+
+</AdvWrksTabber>
+
+@code {
+    private AdvWrksTabber tabber_Internal = default!;
+    private AdvWrksTabber.TabType currentTab = AdvWrksTabber.TabType.view;
+
+    public Vehiculo? vehiculo { get; set; } = new Vehiculo();
+    private AdvWrksViewer<Vehiculo>? viewer { get; set; }
+    private AdvWrksEditer<Vehiculo>? editer { get; set; }
+
+    protected void SuccessfulSave()
+    {
+        if (ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
+        {
+             OnIHaveChanged.InvokeAsync(ModelContentResponse.Inserted);
+        }
+
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsDeleting)
+        {
+             OnIHaveChanged.InvokeAsync(ModelContentResponse.Deleted);
+        }
+
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating)
+        {
+             OnIHaveChanged.InvokeAsync(ModelContentResponse.Edited);
+        }
+
+    }
+
+    protected async Task DataVehiculoChanged(Vehiculo newData)
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleTabChanged(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        currentTab = args.tabType;
+        await OnIHaveChanged.InvokeAsync(ModelContentResponse.Refresh!);
+    }
+
+    private Task SubmitEditerAsync()
+    {
+        return editer is null
+            ? Task.CompletedTask
+            : editer.DoSave();
+    }
+
+    #region Interface Implementations
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; } = AdvWrksListModalStatus.ISReading;
+    public EventCallback<ModelContentResponse> OnIHaveChanged { get; set; }
+
+    private Task NotifyOkAsync()
+    {
+        return OnIHaveChanged.InvokeAsync(ModelContentResponse.Ok);
+    }
+
+    private Task HandleOverrideServiceAsync(TrayFetchArgs args)
+    {
+        args.value = vehiculo;
+        return Task.CompletedTask;
+    }
+
+    public async Task SetInstance(Vehiculo instance, AdvWrksListModalStatus status)
+    {
+        if (status == AdvWrksListModalStatus.ISReading)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISReading;
+        }
+        else if (status == AdvWrksListModalStatus.ISInserting)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISInserting;
+            vehiculo = instance;
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+        else if (status == AdvWrksListModalStatus.IsUpdating)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.IsUpdating;
+            vehiculo = instance;
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+
+        StateHasChanged();
+        await OnIHaveChanged.InvokeAsync(ModelContentResponse.Refresh!);
+    }
+    #endregion
+}

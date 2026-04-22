@@ -16,13 +16,13 @@ namespace L3_WMS_Models
 
         public TipoOperacionTarja TipoOperacion { get; set; } = TipoOperacionTarja.Recepcion;
 
-        public Transportista? Transportista { get; set; }
+        public Transportista Transportista { get; set; }
 
         public DateTime FechaHoraInicio { get; set; }
         public DateTime FechaHoraTermino { get; set; }
 
-        public Producto? Producto { get; set; }
-        public Clasificacion? Clasificacion { get; set; }
+        public Producto Producto { get; set; }
+        public Clasificacion Clasificacion { get; set; }
 
         public List<Contenido> Contenido { get; set; } = new();
 
@@ -30,7 +30,6 @@ namespace L3_WMS_Models
 
         public string Observaciones { get; set; } = string.Empty;
 
-        public ItemEstado? EstadoMercancia { get; set; }
     }
 
     public enum TipoOperacionTarja

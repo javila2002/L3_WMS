@@ -1,55 +1,108 @@
 ﻿@page "/ISOLATED"
-@layout Layout.MainLayout
-@using L3_WMS.Shared.Components
-@using L3_WMS.Shared.Services
-@using L3_WMS.Shared.Components.AdvWorksToolBar;
+    @layout Layout.MainLayout
+    @using L3_WMS.Shared.Components
+    @using L3_WMS.Shared.Services
+    @using L3_WMS.Shared.Components.AdvWorksToolBar;
 
-@inject IToolbarEventManager ToolbarEvents
-@inject IJSRuntime JSRuntime
+    @using L3_WMS_Models;
+    @using L3_WMS.Shared.Components.Helpers;
+    @using BlazorColumnGridAdvWorks.BlazorBootstrap;
+    @using BlazorBootstrap;
+    @using Microsoft.JSInterop
+
+@using ALH=L3_WMS.Shared.Components.Helpers.AdvWrksListModelHelpers;
+
+    @inject IJSRuntime JSRuntime
 
 <h3>ISOLATED</h3>
+<button class="btn btn-primary mb-2" @onclick="ResetToolbarButtons">cambiar de tab</button>
 
-<button class="btn btn-primary mb-2" @onclick="ResetToolbarButtons">Actualizar Toolbar</button>
+<div class="aw-section">
+    <div class="aw-holder-row">
+        <div class="aw-holder-col">
+<AdvWrksListComplex TItem="ALH.Operador"
+              Data="@Operadores"
+              @ref="AdvListOperadores"
+              Context="operador"
+              OnOpenAddTrayFetcher="GetTrayOperador"
+              OnSelected="OperadorSelected"
+              OnParentStateChanged="HandleParentStateChanged"
+              InsertingMoque="InsertingMode.ComplexModel"             
+              IsChained="false"
+              ModalContent="OperadorModalContent"
+              CRender="typeof(OperdaorModalContent)">
+    @operador.Nombre
+</AdvWrksListComplex>
+        </div>
+    </div>
 
-<AdvWrksToolBar />
-
+</div>
 @code {
 
-    private readonly IEnumerable<ToolbarButton> toolbarButtons =
-     [
-            new ToolbarButton { ButtonId = "add", Text = "Agregar", CssClass = "aw-imageconfig-AddIcon advwrks-toolbar-extra" },
-            new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "aw-imageconfig-DeleteIcon advwrks-toolbar-extra" },
-            new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "aw-imageconfig-AddIcon advwrks-toolbar-extra" },
-            new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "aw-imageconfig-AddIcon advwrks-toolbar-extra" },
-            new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "aw-imageconfig-DeleteIcon advwrks-toolbar-extra" }
-     ];
+    private AdvWrksListComplex<ALH.Operador>? AdvListOperadores { get; set; }
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksViewer<ALH.Operador> viewer = default!;
+    private OperdaorModalContent OMC = default!;
 
     protected override void OnInitialized()
     {
-        ToolbarEvents.SetButtons(toolbarButtons);
-        ToolbarEvents.ButtonClicked += OnToolbarClicked;
+       
     }
 
-    private void ResetToolbarButtons()
+    protected void GetTrayOperador(TrayFetchArgs args)
     {
-        ToolbarEvents.SetButtons(
-        [
-            new ToolbarButton { ButtonId = "add", Text = "Agregar", CssClass = "aw-imageconfig-AddIcon advwrks-toolbar-extra" },
-            new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "aw-imageconfig-DeleteIcon advwrks-toolbar-extra" },
-            new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "aw-imageconfig-AddIcon advwrks-toolbar-extra" },
-            new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "aw-imageconfig-AddIcon advwrks-toolbar-extra" },
-            new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "aw-imageconfig-DeleteIcon advwrks-toolbar-extra" }
-        ]);
+        ALH.Operador newOperador = new ALH.Operador()
+        {
+            Nombre = args?.nombre!,
+            Id = null
+        };
+
+        args!.value = newOperador;
     }
 
-    private async void OnToolbarClicked(ToolbarButtonClickedEventArgs args)
+    protected void OperadorSelected(ALH.Operador operador)
     {
-        var message = $"ButtonId: {args.ButtonId}\nText: {args.Text}\nCssClass: {args.CssClass}";
-        await JSRuntime.InvokeVoidAsync("alert", message);
+        var message = $"Operador seleccionado:\nId: {operador.Id}\nNombre: {operador.Nombre}";
+        JSRuntime.InvokeVoidAsync("alert", message);
     }
+
+
+    private RenderFragment<ALH.Operador> OperadorModalContent => operador => @<OperdaorModalContent  @ref="OMC"/>;
+
+   
+
+    private async void ResetToolbarButtons()
+    {
+         await AdvListOperadores!.Insert();
+    }
+
+   
 
     public void Dispose()
     {
-        ToolbarEvents.ButtonClicked -= OnToolbarClicked;
+      
     }
+
+    }
+}
+
+    @code{
+
+    
+    public List<ALH.Operador> Operadores = new List<ALH.Operador>
+        {
+            new ALH.Operador { Id = 1, Nombre = "Juan Pérez" , Maquinarias= new List<ALH.Maquinaria>()     },
+            new ALH.Operador { Id = 2, Nombre = "María Gómez", Maquinarias= new List<ALH.Maquinaria>()      },
+            new ALH.Operador { Id = 3, Nombre = "Carlos Rodríguez" , Maquinarias= new List<ALH.Maquinaria>()     },
+            new ALH.Operador { Id = 4, Nombre = "Jimena Zragoza" , Maquinarias= new List<ALH.Maquinaria>()     },
+            new ALH.Operador { Id = 5, Nombre = "Alejandro Guemez" , Maquinarias= new List<ALH.Maquinaria>  ()     }
+        };
+    }
+
+    @code {
+     private Task HandleParentStateChanged()
+     {
+         StateHasChanged();
+         return Task.CompletedTask;
+     }
 }

@@ -10,7 +10,6 @@
 @using L3_WMS.Shared.Components.AdvWorksToolBar;
 
 @inject IRoleManagementService RoleManagementService;
-@inject IToolbarEventManager ToolbarEvents
 
 <PageTitle>Roles</PageTitle>
 
@@ -23,7 +22,7 @@
     </Alert>
 }
 
-<AdvWrksToolBar />
+<AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
 
 <AdvWrksTabber @ref="tabber">
     <ContentList>
@@ -132,9 +131,7 @@
 
     protected override void OnInitialized()
     {
-        ToolbarEvents.SetButtons(toolbarButtons);
         SetToolbarState(AdvWrksTabber.TabType.list);
-        ToolbarEvents.ButtonClicked += OnToolbarClicked;
     }
 
     protected async Task OnViewDataChange(Role receivedRole)
@@ -152,29 +149,29 @@
         await tabber?.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = args.Item, tabType = AdvWrksTabber.TabType.view })!;
     }
 
-    private async void OnToolbarClicked(ToolbarButtonClickedEventArgs args)
+    private async Task OnToolbarButtonClicked(ToolbarButton button)
     {
-        switch (args.ButtonId)
+        switch (button.ButtonId)
         {
             case "add":
                 await SetForNewRole();
                 SetToolbarState(AdvWrksTabber.TabType.edit);
-                return;
+                break;
             case "delete":
                 await DeleteRole();
-                return;
+                break;
             case "update":
                 await SaveActionHandler();
                 SetToolbarState(AdvWrksTabber.TabType.view);
-                return;
+                break;
             case "edit":
                 await SetRoleForEdit();
                 SetToolbarState(AdvWrksTabber.TabType.edit);
-                return;
+                break;
             case "cancel":
                 await CancelActionHandler();
                 SetToolbarState(AdvWrksTabber.TabType.view);
-                return;
+                break;
         }
     }
 
@@ -182,30 +179,40 @@
     {
         if (Modetab == AdvWrksTabber.TabType.edit)
         {
-            ToolbarEvents.UpdateButtonState("add", false);
-            ToolbarEvents.UpdateButtonState("delete", true);
-            ToolbarEvents.UpdateButtonState("update", true);
-            ToolbarEvents.UpdateButtonState("edit", false);
-            ToolbarEvents.UpdateButtonState("cancel", true);
+            UpdateButton("add", false);
+            UpdateButton("delete", true);
+            UpdateButton("update", true);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", true);
             return;
         }
 
         if (Modetab == AdvWrksTabber.TabType.list)
         {
-            ToolbarEvents.UpdateButtonState("add", true);
-            ToolbarEvents.UpdateButtonState("delete", false);
-            ToolbarEvents.UpdateButtonState("update", false);
-            ToolbarEvents.UpdateButtonState("edit", false);
-            ToolbarEvents.UpdateButtonState("cancel", false);
+            UpdateButton("add", true);
+            UpdateButton("delete", false);
+            UpdateButton("update", false);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", false);
         }
 
         if (Modetab == AdvWrksTabber.TabType.view)
         {
-            ToolbarEvents.UpdateButtonState("add", true);
-            ToolbarEvents.UpdateButtonState("delete", true);
-            ToolbarEvents.UpdateButtonState("update", false);
-            ToolbarEvents.UpdateButtonState("edit", true);
-            ToolbarEvents.UpdateButtonState("cancel", true);
+            UpdateButton("add", true);
+            UpdateButton("delete", true);
+            UpdateButton("update", false);
+            UpdateButton("edit", true);
+            UpdateButton("cancel", true);
+        }
+    }
+
+    private void UpdateButton(string buttonId, bool isEnabled)
+    {
+        var button = toolbarButtons.FirstOrDefault(b => b.ButtonId == buttonId);
+        if (button is not null)
+        {
+            button.IsEnabled = isEnabled;
+            StateHasChanged();
         }
     }
 
@@ -463,10 +470,5 @@
     {
         public Privilege Properties { get; set; } = new();
         public bool IsActive { get; set; } = false;
-    }
-
-    public void Dispose()
-    {
-        ToolbarEvents.ButtonClicked -= OnToolbarClicked;
     }
  }
