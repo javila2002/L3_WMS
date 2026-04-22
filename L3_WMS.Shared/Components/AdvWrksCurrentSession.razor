@@ -1,11 +1,17 @@
 ﻿@using L3_WMS.Shared.Code
-@using L3_WMS.Shared.Services;
-@using L3_WMS_Models;
-@using BlazorBootstrap;
-@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Services
+@using L3_WMS_Models
+@using BlazorBootstrap
+@using L3_WMS.Shared.Components
 @using L3_WMS_Models.Helper
-@inject ISessionManager sessionManager;
-@inject NavigationManager Navigation;
+@using L3_WMS_Models.Notifications
+
+@implements IAsyncDisposable
+
+@inject INotificationManagement NotificationManagement
+@inject INotificationClient NotificationClient
+@inject ISessionManager sessionManager
+@inject NavigationManager Navigation
 
 
 <div class="flex-column">
@@ -44,47 +50,142 @@
     [Parameter]
     public ShowMode Mode { get; set; } = ShowMode.Complete;
 
+    // WARNING: DO NOT SET MORE THAN ONE COMPONENT WITH THIS AS TRUE AT SAME TIME.
+    // OTHERWISE, IT WILL START TWICE THE FIREBASE NOTIFICATION SYSTEM
+    [Parameter]
+    public bool InitializeNotifications { get; set; } = false;
+
     public UserSession userSession { get; private set; } = new();
-    public bool SessionAvailable { get; private set; } = false;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
             userSession.SetSessionManager(sessionManager);
-            SessionAvailable = await userSession.LoadSessionAsync();
-            //SessionAvailable = true;
-      
+            await userSession.LoadSessionAsync();
 
-            //SessionAvailable = await WaitForSessionInit()!;
             if (userSession.IsLogged)
             {
-               // Navigation.NavigateTo("/Home");
-            }
+                StateHasChanged();
 
-            StateHasChanged();
+                if (InitializeNotifications)
+                {
+                    await StartNotificationsProcess();
+                }
+            }
+            else
+            {
+                //We clear all session storage before getting back to landing page
+                await LogoutUser();
+            }
         }
     }
 
-    public async Task SetNewSessionWithAsync(Usuario user)
+    private async Task StartNotificationsProcess()
     {
-      //  await WaitForSessionInit();
-        await userSession.SaveNewUserSessionAsync(user);
-        await userSession.LoadSessionAsync();
-        StateHasChanged();
+        string currentDeviceToken = await NotificationClient.GetDeviceToken();
+        await EnsureNotificationSession(currentDeviceToken);
     }
 
-    public async Task LoadSessionAsync()
+    private async Task EnsureNotificationSession(string token)
     {
-       // await WaitForSessionInit();
-        await userSession.LoadSessionAsync();
-        StateHasChanged();
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return; // An empty token means that User did not give permission for notification.
+        }
 
+        //start notification Session
+
+        string cacheDeviceToken = userSession.DeviceToken;
+        if (string.IsNullOrEmpty(cacheDeviceToken))
+        {
+            // No device registered. Save current device and send login start
+            await StartNotificationSession(token);
+        }
+        else
+        {
+            if (cacheDeviceToken != token)
+            {
+                // token mismatch, new token should be reported and set as new
+                await StartNotificationSession(token);
+            }
+            else
+            {
+                // NOTHING: because saved token is the same as current token. Saved tokens were already reported to API
+            }
+        }
     }
+
+    private async Task StartNotificationSession(string token)
+    {
+        await userSession.SetDeviceToken(token);
+
+        NotificationTokenData tokenData = new()
+        {
+            RegisterToken = token,
+            UserId = int.Parse(userSession.UserID)
+        };
+        await NotificationManagement.NotificationSessionStartAsync(tokenData);
+    }
+
+    private async Task StopNotificationSession()
+    {
+        if (string.IsNullOrWhiteSpace(userSession.DeviceToken))
+        {
+            // if device token is empty, there is no token to unregister
+            // this is to avoid extra calls to API
+            return;
+        }
+
+        NotificationTokenData tokenData = new()
+        {
+            RegisterToken = userSession.DeviceToken,
+            UserId = int.Parse(userSession.UserID)
+        };
+        await NotificationManagement.NotificationSessionStopAsync(tokenData);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (!InitializeNotifications)
+        {
+            return;
+        }
+
+        // IAsyncDisposable may not be implemented in other builds
+        if (NotificationClient is IAsyncDisposable asyncDisposable)
+        {
+            await using (asyncDisposable)
+            {
+                await asyncDisposable.DisposeAsync();
+            } // DisposeAsync is automatically called here
+        }
+    }
+
+
+
+
+
+    // public async Task SetNewSessionWithAsync(Usuario user)
+    // {
+    //   //  await WaitForSessionInit();
+    //     await userSession.SaveNewUserSessionAsync(user);
+    //     await userSession.LoadSessionAsync();
+    //     StateHasChanged();
+    // }
+
+    // public async Task LoadSessionAsync()
+    // {
+    //    // await WaitForSessionInit();
+    //     await userSession.LoadSessionAsync();
+    //     StateHasChanged();
+
+    // }
 
     private async Task LogoutUser()
     {
        // await WaitForSessionInit();
+        await StopNotificationSession();
         await userSession.EndSessionAsync();
         await OnSessionEnd.InvokeAsync();
         Navigation.NavigateTo("/");

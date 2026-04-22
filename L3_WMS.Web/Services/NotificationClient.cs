@@ -19,7 +19,6 @@ namespace L3_WMS.Web.Services
         public async Task<string> GetDeviceToken()
         {
             //Start firebase app and service worker
-            //TODO: CHECK HOW TO IMPLEMENT IDISPOSE FOR THE JSOBJECTREFERENCE
             _firebaseAppModule = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/firebase-app.js");
             var token = await _firebaseAppModule.InvokeAsync<string>("StartFirebaseApp",
                 _firebaseSettings.Value.ApiKey,
@@ -45,12 +44,14 @@ namespace L3_WMS.Web.Services
                     await _firebaseAppModule.InvokeVoidAsync("DisposeAsync");
                 }
                 catch (JSDisconnectedException e) { }
+                catch (ObjectDisposedException e) { }
 
                 try
                 {
                     await _firebaseAppModule.DisposeAsync();
                 }
                 catch (JSDisconnectedException e) { }
+                catch (ObjectDisposedException e) { }
             }
         }
     }

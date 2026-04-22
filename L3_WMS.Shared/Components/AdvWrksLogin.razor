@@ -119,7 +119,7 @@
     public async ValueTask DisposeAsync()
     {
         // IAsyncDisposable may not be implemented in other builds
-        if (NotificationManagement is IAsyncDisposable asyncDisposable)
+        if (NotificationClient is IAsyncDisposable asyncDisposable)
         {
             await using (asyncDisposable)
             {

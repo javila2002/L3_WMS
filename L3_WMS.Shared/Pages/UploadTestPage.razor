@@ -1,0 +1,31 @@
+﻿@using BlazorBootstrap
+@using Code;
+
+@page "/UploadTest"
+@layout Layout.LandingLayout
+
+@inject CloudFileManager cloudFileManager;
+
+<h3>UploadTestPage</h3>
+<InputFile id="file-upload" OnChange="@OnFilesSelected"></InputFile>
+<Button Color="ButtonColor.Primary" @onclick="GenerateSASURL"> Upload </Button>
+<div><a href="@sasUrl">@linkName</a></div>
+
+@code {
+    private string sasUrl = string.Empty;
+    private string linkName = string.Empty;
+    private string filePath;
+
+    private async Task GenerateSASURL()
+    {
+        sasUrl = cloudFileManager.GetFileSASURL("Folder01","TestFile.txt");
+        linkName = "Download File";
+    }
+
+    private async void OnFilesSelected(InputFileChangeEventArgs e)
+    {
+        Console.WriteLine("OnFileCalled");
+        //await cloudFileManager.UploadSmallFile(e.File);
+        await cloudFileManager.UploadFile(e.File, "Folder01");
+    }
+}

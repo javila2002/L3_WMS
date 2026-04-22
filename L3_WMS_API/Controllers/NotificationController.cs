@@ -100,56 +100,99 @@ namespace L3_WMS_API.Controllers
 
         //POST: api/Notification
         [HttpPost]
-        public async Task<ActionResult<Role>> SendNotification(NotificationProperties notification)
+        public async Task<ActionResult<List<NotificationResult>>> SendNotification(NotificationProperties notification)
         {
-            Usuario? user = await _context.Usuarios.FindAsync(notification.UserId);
-            if (user == null)
+            List<NotificationResult> results = new();
+            List<Usuario> targets = new();
+
+            if (notification.UserId == null && string.IsNullOrWhiteSpace(notification.ToRole))
             {
-                return BadRequest("No se encontró el usuario.");
+                return BadRequest("No se definió un usuario o rol");
             }
 
-            var registrationTokens = _context.NotificationTokenSessions.Where(n => n.UserId == notification.UserId).ToList();
-            var message = new Message()
+            if (notification.UserId != null)
             {
-                Notification = new()
+                Usuario? user = await _context.Usuarios.FindAsync(notification.UserId);
+                if (user == null)
                 {
-                    Title = notification.Title,
-                    Body = notification.Message
+                    return BadRequest("No se encontró el usuario.");
                 }
-            };
-
-            //Since a user can have many open sessions, we need to send the same message to all of them
-            foreach (var token in registrationTokens)
-            {
-                message.Token = token.RegisterToken;
-                string response = "";
-                try
-                {
-                    response = await FirebaseMessaging.DefaultInstance.SendAsync(message);
-                }
-                catch (FirebaseMessagingException e)
-                {
-                    // When this exception arises, it means token expired, remove it from the database
-                    NotificationTokenSession? session = await _context.NotificationTokenSessions.FindAsync(token.RegisterToken);
-                    if (session != null) 
-                    {
-                        _context.NotificationTokenSessions.Remove(session);
-                        await _context.SaveChangesAsync();
-                    }
-                }
-
-                if (string.IsNullOrWhiteSpace(response))
-                {
-                    //TODO: Se require saber la respuesta de multiples sesiones?
-                }
-                else
-                {
-                    Console.WriteLine("Successfully sent message: " + response);
-                }
+                targets.Add(user);
             }
-            
-            return Ok();
+            else
+            {
+                targets.AddRange(await GetUsersByRoleAsync(notification.ToRole));
+            }
+
+            if (targets.Count == 0)
+            {
+                return BadRequest("No se encontró el usuario requerido");
+            }
+
+            foreach (var target in targets)
+            {
+                results.AddRange(await SendNotificationForUser(target, notification));
+            }
+
+            return results;
         }
 
+        //Common functions
+        private async Task<List<Usuario>> GetUsersByRoleAsync(string roleName)
+        {
+            List<Usuario> users = await _context.Usuarios.Where(u => u.Rol.Name == roleName).ToListAsync();
+            return users;
+        }
+
+        private async Task<List<NotificationResult>> SendNotificationForUser(Usuario user, NotificationProperties notification)
+        {
+            List<NotificationResult> results = new();
+            var registrationTokens = _context.NotificationTokenSessions.Where(n => n.UserId == user.Id).ToList();
+            List<Message> messages = new();
+            foreach (var token in registrationTokens) 
+            {
+                var message = new Message()
+                {
+                    Notification = new()
+                    {
+                        Title = notification.Title,
+                        Body = notification.Message
+                    }
+                };
+                message.Token = token.RegisterToken;
+                messages.Add(message);
+            }
+
+            if (messages.Count == 0)
+            {
+                return results;//we return an empty result
+            }
+
+            var response = await FirebaseMessaging.DefaultInstance.SendEachAsync(messages);
+
+            for (int i = 0; i<messages.Count; i++)
+            {
+                NotificationResult result = new();
+                result.UserId = user.Id ?? -1;
+                result.IsSuccess = response.Responses[i].IsSuccess;
+                if (!result.IsSuccess)
+                {
+                    result.ExceptionMessage = response.Responses[i].Exception.Message;
+                    await RemoveOldToken(messages[i].Token);
+                }
+                results.Add(result);
+            }
+            return results;
+        }
+
+        private async Task RemoveOldToken(string token)
+        {
+            NotificationTokenSession? session = await _context.NotificationTokenSessions.FindAsync(token);
+            if (session != null)
+            {
+                _context.NotificationTokenSessions.Remove(session);
+                await _context.SaveChangesAsync();
+            }
+        }
     }
 }
