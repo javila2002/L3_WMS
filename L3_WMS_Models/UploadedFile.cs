@@ -16,6 +16,10 @@ namespace L3_WMS_Models
         [NotMapped]
         public override string? EnitityType { get; set; } = "UPLOADEDFILE";
         public UploadedFileStatus FileStatus { get; set; }
+
+        //Navigator
+        public int TarjaId { get; set; }
+        public Tarja? Tarja { get; set; } = null;
     }
     public enum UploadedFileStatus
     {

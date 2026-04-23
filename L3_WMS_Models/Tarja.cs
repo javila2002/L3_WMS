@@ -30,6 +30,9 @@ namespace L3_WMS_Models
 
         public string Observaciones { get; set; } = string.Empty;
 
+        //Documents Navigator
+        public List<UploadedFile> Documentos { get; set; } = new List<UploadedFile>();
+
     }
 
     public enum TipoOperacionTarja

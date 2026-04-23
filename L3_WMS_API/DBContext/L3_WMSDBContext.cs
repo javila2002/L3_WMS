@@ -45,6 +45,7 @@ namespace L3_WMS_API.DBContext
         public DbSet<NotificationTokenSession> NotificationTokenSessions { get; set; }
         public DbSet<Tarja> Tarjas { get; set; } = default!;
         public DbSet<Contenido> Contenidos { get; set; } = default!;
+        public DbSet<UploadedFile> UploadedFiles { get; set; }
 
 
 
@@ -211,6 +212,12 @@ namespace L3_WMS_API.DBContext
             modelBuilder.Entity<Tarja>()
                 .Property(t => t.Creada)
                 .HasDefaultValueSql("GETDATE()");
+
+            modelBuilder.Entity<UploadedFile>()
+                .HasOne(t => t.Tarja)
+                .WithMany(f => f.Documentos)
+                .HasForeignKey(t => t.TarjaId)
+                .IsRequired();
         }
 
     }
