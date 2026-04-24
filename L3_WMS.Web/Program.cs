@@ -47,6 +47,7 @@ builder.Services.AddScoped<IOperadoresService, OperadoresService>();
 builder.Services.AddScoped<IVehiculosService, VehiculosService>();
 builder.Services.AddScoped<ITarjasService, TarjasService>();
 builder.Services.AddScoped<IFoliosService, FoliosService>();
+builder.Services.AddScoped<IUploadedFileService, UploadedFileService>();
 builder.Services.AddScoped<INotificationManagement, NotificationManagement>();
 builder.Services.AddScoped<INotificationClient, NotificationClient>();
 
