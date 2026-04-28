@@ -1,4 +1,5 @@
 ﻿using L3_WMS_Models;
+using L3_WMS_Models.Helper;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,5 +10,6 @@ namespace L3_WMS.Shared.Services
 {
     public interface IUploadedFileService: IServiceable<UploadedFile>
     {
+        public Task<OperationResult> ChangeUploadedFileStatus(int id, UploadedFile newFileStatus);
     }
 }

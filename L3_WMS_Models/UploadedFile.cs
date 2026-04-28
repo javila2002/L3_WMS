@@ -15,7 +15,7 @@ namespace L3_WMS_Models
         public override string Nombre { get; set; } = string.Empty;
         [NotMapped]
         public override string? EnitityType { get; set; } = "UPLOADEDFILE";
-        public UploadedFileStatus FileStatus { get; set; }
+        public UploadedFileStatus FileStatus { get; set; } = UploadedFileStatus.OnPremises;
 
         //Navigator
         public int TarjaId { get; set; }

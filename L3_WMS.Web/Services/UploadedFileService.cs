@@ -15,9 +15,18 @@ namespace L3_WMS.Web.Services
 
         public string Version => throw new NotImplementedException();
 
-        public Task<List<UploadedFile>> GetAllRecordsAsync()
+        public async Task<List<UploadedFile>> GetAllRecordsAsync()
         {
-            throw new NotImplementedException();
+            Uri fullUri = new(_http.BaseAddress!, $"api/UploadedFiles");
+            var response = await _http.GetFromJsonAsync<List<UploadedFile>>(fullUri);
+            if (response != null)
+            {
+                return response!;
+            }
+            else
+            {
+                return null!;
+            }
         }
 
         public Task<PagedResult<UploadedFile>> GetAllRecordsAsyncPaged(int pageNumber, int pageSize, GridFilter? filter = null, GridSort? sort = null)
@@ -25,9 +34,34 @@ namespace L3_WMS.Web.Services
             throw new NotImplementedException();
         }
 
-        public Task<UploadedFile?> SaveRecordAsync(UploadedFile ITem)
+        public async Task<UploadedFile?> SaveRecordAsync(UploadedFile newFile)
         {
-            throw new NotImplementedException();
+            Uri fullUri = new(_http.BaseAddress!, $"api/UploadedFiles");
+            var response = await _http.PostAsJsonAsync<UploadedFile>(fullUri, newFile);
+            if (response != null && response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<UploadedFile>();
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public async Task<OperationResult> ChangeUploadedFileStatus(int id, UploadedFile newFileStatus)
+        {
+            OperationResult result = new();
+            Uri fullUri = new(_http.BaseAddress!, $"api/UploadedFiles/Status/{id}");
+            var response = await _http.PutAsJsonAsync(fullUri, newFileStatus);
+            if (response.IsSuccessStatusCode)
+            {
+                result.IsSuccess = true;
+            }
+            else
+            {
+                result.ExceptionMessage = $"Status code: {response.StatusCode}. Message: {response.Content}";
+            }
+            return result;
         }
     }
 }
