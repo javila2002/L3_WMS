@@ -38,7 +38,7 @@
                                 OnParentStateChanged="HandleAdvListStateChanged"
                                 InsertingMoque="InsertingMode.ComplexModel"
                                 ModalContent="UploadedFileModalContent"
-                                CRender="typeof(UploadedFileView)"
+                                CRender="typeof(ModalContentFile)"
                                 IsChained="false">
                 @uploadedFile.Nombre
             </AdvWrksListComplex>
@@ -46,59 +46,59 @@
     </div>
 </div>
 
-    @code {
+@code {
 
-        List<UploadedFile> documentosContext = new();
+    List<UploadedFile> documentosContext = new();
 
-        private AdvWrksListComplex<UploadedFile>? AdvListDocumentos;
-        private RenderFragment<UploadedFile> UploadedFileModalContent => uploadedFileView => @<UploadedFileView />;
-        private UploadedFile selectedUploadedFile;
+    private AdvWrksListComplex<UploadedFile>? AdvListDocumentos;
+    private RenderFragment<UploadedFile> UploadedFileModalContent => uploadedFileView => @<UploadedFileView />;
+    private UploadedFile selectedUploadedFile;
 
-        private string sasUrl = string.Empty;
-        private string linkName = string.Empty;
-        private string filePath;
+    private string sasUrl = string.Empty;
+    private string linkName = string.Empty;
+    private string filePath;
 
-        protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
         {
-            if (firstRender)
-            {
-                await AdvListDocumentos.Insert();
-            }
-        }
-
-        private async Task GenerateSASURL()
-        {
-            sasUrl = cloudFileManager.GetFileSASURL("Folder01", "TestFile.txt");
-            linkName = "Download File";
-        }
-
-        private async void OnFilesSelected(InputFileChangeEventArgs e)
-        {
-            Console.WriteLine("OnFileCalled");
-            //await cloudFileManager.UploadFile(e.File, "Folder01");
-            ServerFileManager fileManager = new();
-            var res = await fileManager.UploadFile(e.File, "Folder01");
-        }
-
-        // UPLOADED FILES RELATED
-        private void GetTryUploadedFile(TrayFetchArgs args)
-        {
-            UploadedFile newfile = new UploadedFile()
-            {
-                Nombre = args?.nombre!,
-                Id = null
-            };
-
-            args!.value = newfile;
-        }
-
-        private void FileSelected(UploadedFile uploadedFile)
-        {
-            selectedUploadedFile = uploadedFile;
-        }
-
-        private void HandleAdvListStateChanged()
-        {
-            StateHasChanged();
+            await AdvListDocumentos.Insert();
         }
     }
+
+    private async Task GenerateSASURL()
+    {
+        sasUrl = cloudFileManager.GetFileSASURL("Folder01", "TestFile.txt");
+        linkName = "Download File";
+    }
+
+    private async void OnFilesSelected(InputFileChangeEventArgs e)
+    {
+        Console.WriteLine("OnFileCalled");
+        //await cloudFileManager.UploadFile(e.File, "Folder01");
+        ServerFileManager fileManager = new();
+        var res = await fileManager.UploadFile(e.File, "Folder01");
+    }
+
+    // UPLOADED FILES RELATED
+    private void GetTryUploadedFile(TrayFetchArgs args)
+    {
+        UploadedFile newfile = new UploadedFile()
+        {
+            Nombre = args?.nombre!,
+            Id = null
+        };
+
+        args!.value = newfile;
+    }
+
+    private void FileSelected(UploadedFile uploadedFile)
+    {
+        selectedUploadedFile = uploadedFile;
+    }
+
+    private void HandleAdvListStateChanged()
+    {
+        StateHasChanged();
+    }
+}

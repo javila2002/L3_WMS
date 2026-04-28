@@ -1,5 +1,6 @@
 @namespace L3_WMS.Shared.Pages
 
+@using L3_WMS.Shared.Code
 @using L3_WMS.Shared.Services
 @using L3_WMS.Shared.Components
 @using L3_WMS.Shared.Components.Helpers
@@ -7,6 +8,7 @@
 @using BlazorBootstrap
 @using L3_WMS.Shared.Components.AdvWorksToolBar
 @using L3_WMS_Models
+@using L3_WMS_Models.Helper
 @using Microsoft.JSInterop
 
 @implements IAdwWrksListNotifiable<UploadedFile>
@@ -70,12 +72,16 @@
                 <div class="aw-section-view-title">
                     <p>Documento</p>
                 </div>
-                 <div class="aw-field">
-                     <p>Nombre del Archivo</p>
-                     <TextInput class="aw-imageconfig aw-imageconfig-user_main"
-                                @bind-Value="@context.Nombre"
-                                Placeholder="Ingresa el Nombre de la persona"></TextInput>
-                 </div>
+                <div>
+                    <InputFile id="fileInput" OnChange="@OnFilesSelected" style="display: none;" />
+                    <label for="fileInput" class="btn btn-primary">
+                        <i class="oi">Seleccionar archivo</i>
+                    </label>
+                </div>
+                <div class="aw-field" style="@(string.IsNullOrWhiteSpace(currentFileName) ? "display: none;" : "")">
+                    <p>Nombre del Archivo</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@currentFileName</span>
+                </div>
             </div>
      </AdvWrksEditer>
   </ContentEdit>	
@@ -92,8 +98,13 @@
     private AdvWrksViewer<UploadedFile>? viewer { get; set; }
     private AdvWrksEditer<UploadedFile>? editer { get; set; }
 
+    private IBrowserFile? fileForUpload;
+    private string currentFileName = string.Empty;
+
     protected void SuccessfulSave()
     {
+        UploadCurrentFileToOnPremises();
+
 
         if (ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
         {
@@ -184,4 +195,21 @@
         await OnIHaveChanged.InvokeAsync(ModelContentResponse.Refresh!);
     }
     #endregion
+
+    private async void OnFilesSelected(InputFileChangeEventArgs e)
+    {
+        Console.WriteLine("OnFileCalled");
+        fileForUpload = e.File;
+        currentFileName = fileForUpload.Name;
+        StateHasChanged();
+        //await cloudFileManager.UploadFile(e.File, "Folder01");
+        //ServerFileManager fileManager = new();
+        //var res = await fileManager.UploadFile(e.File, "Folder01");
+    }
+
+    private async Task<OperationResult> UploadCurrentFileToOnPremises()
+    {
+        OperationResult result = new();
+        return result;
+    }
 }
