@@ -17,8 +17,9 @@ namespace L3_WMS_Models
         public override string? EnitityType { get; set; } = "UPLOADEDFILE";
         public UploadedFileStatus FileStatus { get; set; } = UploadedFileStatus.OnPremises;
 
-        //Navigator
+        // Foreign Key
         public int TarjaId { get; set; }
+        //Navigator
         public Tarja? Tarja { get; set; } = null;
     }
     public enum UploadedFileStatus

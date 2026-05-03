@@ -22,6 +22,7 @@ builder.Services.AddControllers()
 
 //AppSettings
 builder.Services.Configure<FirebaseSettings>(builder.Configuration.GetSection("FirebaseSettings"));
+builder.Services.Configure<OnPremServerSettings>(builder.Configuration.GetSection("OnPremServerSettings"));
 
 var app = builder.Build();
 

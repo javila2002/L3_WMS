@@ -1,6 +1,7 @@
 ﻿using L3_WMS.Shared.Services;
 using L3_WMS_Models;
 using L3_WMS_Models.Helper;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace L3_WMS.Web.Services
 {
@@ -61,6 +62,32 @@ namespace L3_WMS.Web.Services
             {
                 result.ExceptionMessage = $"Status code: {response.StatusCode}. Message: {response.Content}";
             }
+            return result;
+        }
+
+        public async Task<OperationResult> UploadFileToOnPrem(IBrowserFile file, int tarjaID)
+        {
+            OperationResult result = new();
+            Uri fullUri = new(_http.BaseAddress!, $"api/FileManagement/uploadOnPrem");
+            var content = new MultipartFormDataContent();
+
+            var fileStream = file.OpenReadStream();
+            var fileContent = new StreamContent(fileStream);
+
+            content.Add(fileContent, "file", file.Name);
+            content.Add(new StringContent(tarjaID.ToString()), "tarjaId");
+
+            var response = await _http.PostAsync(fullUri, content);
+
+            if (response.IsSuccessStatusCode)
+            {
+                result.IsSuccess = true;
+            }
+            else
+            {
+                result.ExceptionMessage = await response.Content.ReadAsStringAsync();
+            }
+
             return result;
         }
     }
