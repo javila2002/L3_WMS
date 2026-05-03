@@ -68,7 +68,7 @@ namespace L3_WMS.Web.Services
         public async Task<OperationResult> UploadFileToOnPrem(IBrowserFile file, int tarjaID)
         {
             OperationResult result = new();
-            Uri fullUri = new(_http.BaseAddress!, $"api/FileManagement/uploadOnPrem");
+            Uri fullUri = new(_http.BaseAddress!, $"api/FileManagement/onprem");
             var content = new MultipartFormDataContent();
 
             var fileStream = file.OpenReadStream();
