@@ -2,6 +2,7 @@ using L3_WMS_API.DBContext;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using L3_WMS_Models.Config;
+using L3_WMS.Shared.Code;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +24,9 @@ builder.Services.AddControllers()
 //AppSettings
 builder.Services.Configure<FirebaseSettings>(builder.Configuration.GetSection("FirebaseSettings"));
 builder.Services.Configure<OnPremServerSettings>(builder.Configuration.GetSection("OnPremServerSettings"));
+builder.Services.Configure<FileShareSettings>(builder.Configuration.GetSection("FileShareSettings"));
+
+builder.Services.AddTransient<CloudFileManager>();
 
 var app = builder.Build();
 

@@ -1,8 +1,10 @@
-﻿using L3_WMS_API.DBContext;
+﻿using L3_WMS.Shared.Code;
+using L3_WMS_API.DBContext;
 using L3_WMS_Models;
 using L3_WMS_Models.Config;
 using L3_WMS_Models.Helper;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
@@ -14,11 +16,65 @@ namespace L3_WMS_API.Controllers
     {
         private readonly L3_WMSDBContext _context;
         private OnPremServerSettings _onPremServerSettings;
+        private CloudFileManager _cloudFileManager;
 
-        public FileManagementController(L3_WMSDBContext context, IOptions<OnPremServerSettings>  onPremServerSettings)
+        public FileManagementController(L3_WMSDBContext context, IOptions<OnPremServerSettings>  onPremServerSettings, CloudFileManager cloudFileManager)
         {
             _context = context;
             _onPremServerSettings = onPremServerSettings.Value;
+            _cloudFileManager = cloudFileManager;
+        }
+
+        /// <summary>
+        /// - Copy file from OnPrem to Cloud
+        /// - File register status changes to OnCloud 
+        /// - Removes File from OnPrem
+        /// - OnPrem Folder removed if empty
+        /// </summary>
+        /// <param name="fileId"></param>
+        /// <returns></returns>
+        [HttpPost("toCloud/{fileId}")]
+        public async Task<ActionResult> MoveFileToCloud(int fileId)
+        {
+            OperationResult result;
+            var fileInfo = await _context.UploadedFiles.FindAsync(fileId);
+            if (fileInfo == null)
+            {
+                return BadRequest($"Archivo con id {fileId} no existe.");
+            }
+
+            if (fileInfo.FileStatus != UploadedFileStatus.OnPremises)
+            {
+                return BadRequest($"El archivo ya no se encuentra en Servidores OnPrem");
+            }
+
+            string filePath = Path.Combine(_onPremServerSettings.FileStoragePath, fileInfo.TarjaId.ToString(), fileInfo.Nombre);
+
+            string sanitizedFileName = CloudFileManager.SanitizeFileName(fileInfo.Nombre);
+            result = await _cloudFileManager.UploadFile(System.IO.File.OpenRead(filePath), sanitizedFileName, fileInfo.TarjaId.ToString());
+
+            if (result.IsSuccess)
+            {
+                fileInfo.FileStatus = UploadedFileStatus.OnCloud;
+                fileInfo.Nombre = sanitizedFileName;
+                await _context.SaveChangesAsync();
+            }
+            else
+            {
+                return StatusCode(500, result.ExceptionMessage);
+            }
+
+            result = RemoveFileFromOnPrem(fileInfo);
+            if (result.IsSuccess)
+            {
+                DeleteIfFolderEmptyOnPrem(Path.Combine(_onPremServerSettings.FileStoragePath, fileInfo.TarjaId.ToString()));
+            }
+            else
+            {
+                return StatusCode(500, result.ExceptionMessage);
+            }
+            return Ok();
+            
         }
 
         /// <summary>
@@ -55,7 +111,7 @@ namespace L3_WMS_API.Controllers
             }
         }
 
-        //OnPrem Functions -------------------------------------------------------------------------------
+        
         /// <summary>
         /// Uploads a file to an OnPrem site.
         /// </summary>
@@ -74,13 +130,20 @@ namespace L3_WMS_API.Controllers
 
             EnsureDirectory(folderPath);
 
-            var filePath = Path.Combine(folderPath, file.FileName); //TODO: SANITIZE FILE NAME
+            // FileName Sanitization must comply with cloud rules which are more strict than onprem
+            var sanitizedFileName = CloudFileManager.SanitizeFileName(file.FileName);
+            var filePath = Path.Combine(folderPath, sanitizedFileName); 
+            if (System.IO.File.Exists(filePath))
+            {
+                return BadRequest($"Ya existe el archivo con un mismo nombre. Nombre: {sanitizedFileName}");
+            }
+
             using (var stream = new FileStream(filePath, FileMode.Create))
             {
                 await file.CopyToAsync(stream);
             }
 
-            OperationResult result = await CreateFileRegister(file.FileName, int.Parse(tarjaID));
+            OperationResult result = await CreateFileRegister(sanitizedFileName, int.Parse(tarjaID));
 
             if (result.IsSuccess)
             {

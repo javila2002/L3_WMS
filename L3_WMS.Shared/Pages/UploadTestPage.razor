@@ -11,20 +11,22 @@
 @page "/UploadTest"
 @layout Layout.LandingLayout
 
-@inject CloudFileManager cloudFileManager
+@inject IUploadedFileService uploadedFileService
 
-@* <h3>UploadTestPage</h3> *@
+
+<h3>UploadTestPage</h3>
 @* <InputFile id="file-upload" OnChange="@OnFilesSelected"></InputFile> *@
-@* <div>
-        <InputFile id="fileInput" OnChange="@OnFilesSelected" style="display: none;" />
+<div>
+    <InputFile id="fileInput" OnChange="@OnFilesSelected" style="display: none;" />
 
-        <label for="fileInput" class="btn btn-primary">
-            <i class="oi"></i> Agregar Archivo
-        </label>
-    </div>
+    <label for="fileInput" class="btn btn-primary">
+        <i class="oi"></i> Agregar Archivo
+    </label>
+</div>
 
-    <Button Color="ButtonColor.Primary" @onclick="GenerateSASURL"> GetFileLink </Button>
-    <div><a href="@sasUrl">@linkName</a></div> *@
+<Button Color="BlazorBootstrap.ButtonColor.Primary" @onclick="GenerateSASURL"> GetFileLink </Button>
+<div><a href="@sasUrl">@linkName</a></div>
+
 <div class="d-flex container-fluid container-responsive p-1 track3 flex-column aw-fill-height">
     <div class="aw-holder-row">
         <div class="aw-holder-col">
@@ -68,7 +70,7 @@
 
     private async Task GenerateSASURL()
     {
-        sasUrl = cloudFileManager.GetFileSASURL("Folder01", "TestFile.txt");
+        //sasUrl = cloudFileManager.GetFileSASURL("Folder01", "TestFile.txt");
         linkName = "Download File";
     }
 
@@ -76,8 +78,9 @@
     {
         Console.WriteLine("OnFileCalled");
         //await cloudFileManager.UploadFile(e.File, "Folder01");
-        ServerFileManager fileManager = new();
-        var res = await fileManager.UploadFile(e.File, "Folder01");
+        //ServerFileManager fileManager = new();
+        //var res = await fileManager.UploadFile(e.File, "Folder01");
+        await uploadedFileService.UploadFileToOnPrem(e.File, 4);
     }
 
     // UPLOADED FILES RELATED

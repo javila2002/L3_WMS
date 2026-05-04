@@ -1,20 +1,11 @@
-﻿using Azure.Identity;
-using Azure.Storage.Files.Shares;
-using Azure.Storage.Files.Shares.Models;
+﻿using Azure.Storage.Files.Shares;
 using Azure.Storage.Sas;
 using L3_WMS_Models.Config;
 using L3_WMS_Models.Helper;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.Options;
-using Microsoft.Graph;
-using System;
-using System.Collections.Generic;
-using System.IO.Enumeration;
-using System.Linq;
-using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
+
 
 namespace L3_WMS.Shared.Code
 {
@@ -124,12 +115,27 @@ namespace L3_WMS.Shared.Code
 
         public async Task<OperationResult> UploadFile(IBrowserFile browserFile, string reference)
         {
+            OperationResult result;
+            Stream stream = browserFile.OpenReadStream(1024 * 1024 * 10);
+            result = await UploadFile(stream, browserFile.Name, reference);
+            return result;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="fileStream">The Stream will always be closed before exiting</param>
+        /// <param name="fileName"></param>
+        /// <param name="reference"></param>
+        /// <returns></returns>
+        public async Task<OperationResult> UploadFile(Stream fileStream, string fileName, string reference)
+        {
             OperationResult result = new();
             ShareDirectoryClient directoryClient = await EnsurePath(reference);
 
             //we sanitize file name because it depends completely from the user
-            string fileName = SanitizeFileName(browserFile.Name);
-            ShareFileClient file = directoryClient.GetFileClient(fileName);
+            string sanitizedFileName = SanitizeFileName(fileName);
+            ShareFileClient file = directoryClient.GetFileClient(sanitizedFileName);
 
             if (await file.ExistsAsync())
             {
@@ -140,17 +146,19 @@ namespace L3_WMS.Shared.Code
             try
             {
                 // DEFINIR QUE TANTO LE DAMOS DE PERMITIDO EL TAMAÑO DE LOS ARCHIVOS
-                using (Stream stream = browserFile.OpenReadStream(1024 * 1024 * 10))
-                {
-                    await file.CreateAsync(stream.Length);
-                    await file.UploadAsync(stream);
-                }
+                await file.CreateAsync(fileStream.Length);
+                await file.UploadAsync(fileStream);
             }
             catch (Exception ex)
             {
                 result.ExceptionMessage = ex.Message;
                 return result;
             }
+            finally 
+            {
+                fileStream.Close();
+            }
+
             result.IsSuccess = true;
             return result;
         }
@@ -169,7 +177,7 @@ namespace L3_WMS.Shared.Code
             return directoryClient;
         }
 
-        private static string SanitizeFileName(string filename)
+        public static string SanitizeFileName(string filename)
         {
             string result = string.Empty;
             // These names are not allowed for FileShare names

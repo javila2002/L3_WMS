@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 
 namespace L3_WMS.Shared.Code
 {
+    [Obsolete("All file operatios must be moved to API project")]
     public class ServerFileManager
     {
         private const string mainFolderName = "Uploads";
