@@ -85,7 +85,7 @@ namespace L3_WMS.Shared.Code
             return result;
         }
 
-        public async Task<OperationResult> RemoveFolderPath(string reference, bool removeContent = false)
+        public async Task<OperationResult> RemoveFolderPath(string reference, bool deleteWithContent = false)
         {
             OperationResult result = new();
             ShareDirectoryClient directoryClient = GetBaseDirectoryClient(reference);
@@ -94,7 +94,7 @@ namespace L3_WMS.Shared.Code
             {
                 if (!item.IsDirectory)//if it's a file
                 {
-                    if (removeContent)
+                    if (deleteWithContent)
                     {
                         // NOTE:THIS PROCESS DOES NOT SUPPORT NESTED FOLDERS
                         await directoryClient.GetFileClient(item.Name).DeleteAsync();

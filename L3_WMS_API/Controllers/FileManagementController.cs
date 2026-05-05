@@ -102,7 +102,7 @@ namespace L3_WMS_API.Controllers
             var dbResponse = await DeleteFileRegister(fileInfo);
             if (dbResponse.IsSuccess)
             {
-                DeleteIfFolderEmpty(fileInfo.TarjaId, fileLocation);
+                await DeleteIfFolderEmpty(fileInfo.TarjaId, fileLocation);
                 return NoContent();
             }
             else
@@ -222,7 +222,7 @@ namespace L3_WMS_API.Controllers
             }
         }
 
-        private void DeleteIfFolderEmpty(int folderReference, UploadedFileStatus location)
+        private async Task DeleteIfFolderEmpty(int folderReference, UploadedFileStatus location)
         {
             if (location == UploadedFileStatus.OnPremises)
             {
@@ -230,7 +230,7 @@ namespace L3_WMS_API.Controllers
             }
             else if(location == UploadedFileStatus.OnCloud)
             {
-                DeleteIfFolderEmptyOnCloud(folderReference.ToString());
+                await DeleteIfFolderEmptyOnCloud(folderReference.ToString());
             }
         }
 
@@ -251,9 +251,9 @@ namespace L3_WMS_API.Controllers
             catch { }//TODO: Do we manage this exception?
         }
 
-        private void DeleteIfFolderEmptyOnCloud(string folderReference)
+        private async Task DeleteIfFolderEmptyOnCloud(string folderReference)
         {
-            throw new NotImplementedException();
+            await _cloudFileManager.RemoveFolderPath(folderReference);
         }
 
         private OperationResult RemoveFileFromOnPrem(UploadedFile file)
@@ -278,7 +278,9 @@ namespace L3_WMS_API.Controllers
 
         private async Task<OperationResult> RemoveFileFromCloud(UploadedFile file)
         {
-            throw new NotImplementedException();
+            OperationResult result;
+            result = await _cloudFileManager.RemoveFile(file.TarjaId.ToString(), file.Nombre);
+            return result;
         }
     }
 }
