@@ -1,6 +1,7 @@
 ﻿@using BlazorBootstrap
 @using Code
 @using L3_WMS.Shared.Services
+@using L3_WMS.Shared.Pages.ModalContent
 @using L3_WMS_Models
 @using L3_WMS.Shared.Components
 @using L3_WMS.Shared.Components.Helpers
@@ -40,7 +41,7 @@
                                 OnParentStateChanged="HandleAdvListStateChanged"
                                 InsertingMoque="InsertingMode.ComplexModel"
                                 ModalContent="UploadedFileModalContent"
-                                CRender="typeof(ModalContentFile)"
+                                CRender="typeof(UploadedFileMC)"
                                 IsChained="false">
                 @uploadedFile.Nombre
             </AdvWrksListComplex>
@@ -53,7 +54,7 @@
     List<UploadedFile> documentosContext = new();
 
     private AdvWrksListComplex<UploadedFile>? AdvListDocumentos;
-    private RenderFragment<UploadedFile> UploadedFileModalContent => uploadedFileView => @<UploadedFileView />;
+    private RenderFragment<UploadedFile> UploadedFileModalContent => uploadedFileView => @<UploadedFileMC />;
     private UploadedFile selectedUploadedFile;
 
     private string sasUrl = string.Empty;
