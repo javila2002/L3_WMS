@@ -33,7 +33,7 @@ namespace L3_WMS_API.Controllers
         /// </summary>
         /// <param name="fileId"></param>
         /// <returns></returns>
-        [HttpPost("toCloud/{fileId}")]
+        [HttpGet("toCloud/{fileId}")]
         public async Task<ActionResult> MoveFileToCloud(int fileId)
         {
             OperationResult result;

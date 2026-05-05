@@ -42,64 +42,79 @@ namespace L3_WMS_API.Controllers
             return uploadedFile;
         }
 
-        // PUT: api/UploadedFiles/Status/5
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        [HttpPut("Status/{id}")]
-        public async Task<IActionResult> PutUploadedFileStatus(int? id, UploadedFile newData)
+        // GET: api/UploadedFiles/5
+        [HttpGet("byTarja/{id}")]
+        public async Task<ActionResult<List<UploadedFile>>> GetUploadedFilesByTarja(int? id)
         {
-            UploadedFile? uploadedFile = _context.UploadedFiles.Find(id);
-            if (uploadedFile == null) 
+            if (id == null)
             {
-                return NotFound($"Archivo con ID = {id} no encontrado.");
+                return BadRequest("No se especificó un ID de la tarja.");
             }
 
-            uploadedFile.FileStatus = newData.FileStatus;
-            _context.Entry(uploadedFile).State = EntityState.Modified;
+            List<UploadedFile> filesList = new();
+            filesList = await _context.UploadedFiles.Where(u => u.TarjaId == id).ToListAsync();
 
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!UploadedFileExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-            return NoContent();
+            return filesList;
         }
 
-        // POST: api/UploadedFiles
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        [HttpPost]
-        public async Task<ActionResult<UploadedFile>> PostUploadedFile(UploadedFile uploadedFile)
-        {
-            _context.UploadedFiles.Add(uploadedFile);
-            await _context.SaveChangesAsync();
+        //// PUT: api/UploadedFiles/Status/5
+        //// To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        //[HttpPut("Status/{id}")]
+        //public async Task<IActionResult> PutUploadedFileStatus(int? id, UploadedFile newData)
+        //{
+        //    UploadedFile? uploadedFile = _context.UploadedFiles.Find(id);
+        //    if (uploadedFile == null) 
+        //    {
+        //        return NotFound($"Archivo con ID = {id} no encontrado.");
+        //    }
 
-            return CreatedAtAction("GetUploadedFile", new { id = uploadedFile.Id }, uploadedFile);
-        }
+        //    uploadedFile.FileStatus = newData.FileStatus;
+        //    _context.Entry(uploadedFile).State = EntityState.Modified;
 
-        // DELETE: api/UploadedFiles/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteUploadedFile(int? id)
-        {
-            var uploadedFile = await _context.UploadedFiles.FindAsync(id);
-            if (uploadedFile == null)
-            {
-                return NotFound();
-            }
+        //    try
+        //    {
+        //        await _context.SaveChangesAsync();
+        //    }
+        //    catch (DbUpdateConcurrencyException)
+        //    {
+        //        if (!UploadedFileExists(id))
+        //        {
+        //            return NotFound();
+        //        }
+        //        else
+        //        {
+        //            throw;
+        //        }
+        //    }
+        //    return NoContent();
+        //}
 
-            _context.UploadedFiles.Remove(uploadedFile);
-            await _context.SaveChangesAsync();
+        //// POST: api/UploadedFiles
+        //// To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        //[HttpPost]
+        //public async Task<ActionResult<UploadedFile>> PostUploadedFile(UploadedFile uploadedFile)
+        //{
+        //    _context.UploadedFiles.Add(uploadedFile);
+        //    await _context.SaveChangesAsync();
 
-            return NoContent();
-        }
+        //    return CreatedAtAction("GetUploadedFile", new { id = uploadedFile.Id }, uploadedFile);
+        //}
+
+        //// DELETE: api/UploadedFiles/5
+        //[HttpDelete("{id}")]
+        //public async Task<IActionResult> DeleteUploadedFile(int? id)
+        //{
+        //    var uploadedFile = await _context.UploadedFiles.FindAsync(id);
+        //    if (uploadedFile == null)
+        //    {
+        //        return NotFound();
+        //    }
+
+        //    _context.UploadedFiles.Remove(uploadedFile);
+        //    await _context.SaveChangesAsync();
+
+        //    return NoContent();
+        //}
 
         private bool UploadedFileExists(int? id)
         {
