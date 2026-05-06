@@ -11,8 +11,7 @@
 @using L3_WMS_Models.Helper
 @using Microsoft.JSInterop
 
-@implements IAdwWrksListNotifiable<UploadedFile>
-@inject IFileManagementService FileManagementService
+@implements IAdwWrksListNotifiable<UploadedFileView>
 
 <div id="IAdwWrksListNotifiable-modalToolbar">
 <AdvWrksToolBar>
@@ -35,7 +34,7 @@
 
 
   <ContentView>
-     <AdvWrksViewer TItem="UploadedFile" Data="uploadedFile" @ref="@viewer" DataChanged="@DataUploadedFileChanged">
+     <AdvWrksViewer TItem="UploadedFileView" Data="uploadedFileView" @ref="@viewer" DataChanged="@DataUploadedFileChanged">
          <div class="aw-section">
             <div class="aw-section-view-title">
                 <p>Documento</p>
@@ -61,9 +60,9 @@
 
   <ContentEdit>
         <AdvWrksEditer @ref="editer"
-                    TItem="UploadedFile"
-                    Data="uploadedFile"
-                    Service="FileManagementService"
+                    TItem="UploadedFileView"
+                    Data="uploadedFileView"
+                    Service="null"
                     OnSuccessfulSave="SuccessfulSave"
                     IsOKDialogOverride="true"
                     OnOverrideService="HandleOverrideServiceAsync">
@@ -91,20 +90,20 @@
 
 
 @code {
+
     private AdvWrksTabber tabber_Internal = default!;
     private AdvWrksTabber.TabType currentTab = AdvWrksTabber.TabType.view;
 
-    public UploadedFile? uploadedFile { get; set; } = new UploadedFile();
-    private AdvWrksViewer<UploadedFile>? viewer { get; set; }
-    private AdvWrksEditer<UploadedFile>? editer { get; set; }
+    public UploadedFileView? uploadedFileView { get; set; } = new UploadedFileView();
+    private AdvWrksViewer<UploadedFileView>? viewer { get; set; }
+    private AdvWrksEditer<UploadedFileView>? editer { get; set; }
 
-    private IBrowserFile? fileForUpload;
+    private MemoryStream? fileForUploadStream;
     private string currentFileName = string.Empty;
+    private int parentTarjaID = -1;
 
     protected void SuccessfulSave()
     {
-        UploadCurrentFileToOnPremises();
-
 
         if (ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
         {
@@ -125,7 +124,7 @@
 
 
 
-    protected async Task DataUploadedFileChanged(UploadedFile newData)
+    protected async Task DataUploadedFileChanged(UploadedFileView newData)
     {
         await InvokeAsync(StateHasChanged);
 
@@ -138,13 +137,27 @@
 
     }
 
-    private Task SubmitEditerAsync()
+    private async Task SubmitEditerAsync()
     {
-        return editer is null
-            ? Task.CompletedTask
-            : editer.DoSave();
+        if (editer != null)
+        {
+            await AssignValuesToFileView();
+            await editer.DoSave();// this one is called just to allow editer to close and activate other stuff
+        }
+        return;
     }
 
+    private async Task AssignValuesToFileView()
+    {
+        if (uploadedFileView == null) return;
+
+        uploadedFileView.File = fileForUploadStream;
+        uploadedFileView.Nombre = currentFileName;
+        fileForUploadStream = new();
+
+        // we remove the reference to avoid mixup. 
+        // Now the only ref of the file is in the uploadedFileView.
+    }
 
 
 
@@ -159,12 +172,12 @@
 
     private Task HandleOverrideServiceAsync(TrayFetchArgs args)
     {
-        args.value = uploadedFile;
+        args.value = uploadedFileView;
         return Task.CompletedTask;
 
     }
 
-    public async Task SetInstance(UploadedFile instance, AdvWrksListModalStatus status)
+    public async Task SetInstance(UploadedFileView instance, AdvWrksListModalStatus status)
     {
         if (status == AdvWrksListModalStatus.ISReading)
         {
@@ -173,7 +186,7 @@
         else if (status == AdvWrksListModalStatus.ISInserting)
         {
             ModalManagerStatus = AdvWrksListModalStatus.ISInserting;
-            uploadedFile = instance;
+            uploadedFileView = instance;
 
             await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
             {
@@ -183,7 +196,7 @@
         else if (status == AdvWrksListModalStatus.IsUpdating)
         {
             ModalManagerStatus = AdvWrksListModalStatus.IsUpdating;
-            uploadedFile = instance;
+            uploadedFileView = instance;
 
             await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
             {
@@ -196,21 +209,43 @@
     }
     #endregion
 
-    private async void OnFilesSelected(InputFileChangeEventArgs e)
+    private async Task OnFilesSelected(InputFileChangeEventArgs e)
     {
         Console.WriteLine("OnFileCalled");
-        fileForUpload = e.File;
-        currentFileName = fileForUpload.Name;
+        MemoryStream fileStream = new();
+
+        //max size allowed for file 10 MB
+        await e.File.OpenReadStream(1024 * 1024 * 10).CopyToAsync(fileStream);
+        currentFileName = e.File.Name;
+        fileForUploadStream = fileStream;
+        fileForUploadStream.Position = 0;//if this is not reset to 0, stream wont be readed by others
+
         StateHasChanged();
         //await cloudFileManager.UploadFile(e.File, "Folder01");
         //ServerFileManager fileManager = new();
         //var res = await fileManager.UploadFile(e.File, "Folder01");
     }
 
-    private async Task<OperationResult> UploadCurrentFileToOnPremises()
-    {
-        OperationResult result = new();
+    // private async Task<OperationResult> UploadCurrentFileToOnPremises()
+    // {
+    //     OperationResultValue<UploadedFile> result = new();
+    //     if (fileForUpload == null || uploadedFile == null)
+    //     {
+    //         result.ExceptionMessage = "No se tiene información del archivo o los datos del archivo.";
+    //         return result;
+    //     }
 
-        return result;
-    }
+    //     //This creates a Onprem register in the database too
+    //     result = await FileManagementService.UploadFileToOnPrem(fileForUpload, parentTarjaID);
+    //     if (result.IsSuccess)
+    //     {
+    //         uploadedFile = result.Value;
+    //     }
+    //     else
+    //     {
+    //         uploadedFile = new();
+    //     }
+
+    //     return result;
+    // }
 }

@@ -97,16 +97,15 @@ namespace L3_WMS.Web.Services
         //    return result;
         //}
 
-        public async Task<OperationResultValue<UploadedFile>> UploadFileToOnPrem(IBrowserFile file, int tarjaID)
+        public async Task<OperationResultValue<UploadedFile>> UploadFileToOnPrem(MemoryStream file, string fileName, int tarjaID)
         {
             OperationResultValue<UploadedFile> result = new();
             Uri fullUri = new(_http.BaseAddress!, $"api/FileManagement/onprem");
             var content = new MultipartFormDataContent();
 
-            var fileStream = file.OpenReadStream();
-            var fileContent = new StreamContent(fileStream);
+            var fileContent = new StreamContent(file);
 
-            content.Add(fileContent, "file", file.Name);
+            content.Add(fileContent, "file", fileName);
             content.Add(new StringContent(tarjaID.ToString()), "tarjaId");
 
             var response = await _http.PostAsync(fullUri, content);

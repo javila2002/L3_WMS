@@ -12,7 +12,7 @@ namespace L3_WMS.Shared.Services
     public interface IFileManagementService: IServiceable<UploadedFile>
     {
         public Task<List<UploadedFile>> GetAllFilesByTarja(int tarjaId);
-        public Task<OperationResultValue<UploadedFile>> UploadFileToOnPrem(IBrowserFile file, int tarjaId);
+        public Task<OperationResultValue<UploadedFile>> UploadFileToOnPrem(MemoryStream file, string fileName, int tarjaId);
         public Task<OperationResult> MoveFileFromOnPremToCloud(int fileId);
         public Task<OperationResult> DeleteFileFromServer(int fileId);
     }
