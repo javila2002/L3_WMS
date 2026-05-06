@@ -97,9 +97,9 @@ namespace L3_WMS.Web.Services
         //    return result;
         //}
 
-        public async Task<OperationResult> UploadFileToOnPrem(IBrowserFile file, int tarjaID)
+        public async Task<OperationResultValue<UploadedFile>> UploadFileToOnPrem(IBrowserFile file, int tarjaID)
         {
-            OperationResult result = new();
+            OperationResultValue<UploadedFile> result = new();
             Uri fullUri = new(_http.BaseAddress!, $"api/FileManagement/onprem");
             var content = new MultipartFormDataContent();
 
@@ -113,6 +113,7 @@ namespace L3_WMS.Web.Services
 
             if (response.IsSuccessStatusCode)
             {
+                result.Value = await response.Content.ReadFromJsonAsync<UploadedFile>();
                 result.IsSuccess = true;
             }
             else

@@ -119,7 +119,7 @@ namespace L3_WMS_API.Controllers
         /// <param name="tarjaID"></param>
         /// <returns></returns>
         [HttpPost("onprem")]
-        public async Task<ActionResult> UploadFileToOnPrem([FromForm]IFormFile file, [FromForm] string tarjaID)
+        public async Task<ActionResult<UploadedFile?>> UploadFileToOnPrem([FromForm]IFormFile file, [FromForm] string tarjaID)
         {
             string folderPath = Path.Combine(_onPremServerSettings.FileStoragePath, tarjaID);
 
@@ -143,11 +143,11 @@ namespace L3_WMS_API.Controllers
                 await file.CopyToAsync(stream);
             }
 
-            OperationResult result = await CreateFileRegister(sanitizedFileName, int.Parse(tarjaID));
+            OperationResultValue<UploadedFile> result = await CreateFileRegister(sanitizedFileName, int.Parse(tarjaID));
 
             if (result.IsSuccess)
             {
-                return Ok("Archivo subido exitosamente.");
+                return Ok(result.Value);
             }
             else 
             {
@@ -171,9 +171,9 @@ namespace L3_WMS_API.Controllers
             return result;
         }
 
-        private async Task<OperationResult> CreateFileRegister(string fileName, int tarjaID)
+        private async Task<OperationResultValue<UploadedFile>> CreateFileRegister(string fileName, int tarjaID)
         {
-            OperationResult result = new();
+            OperationResultValue<UploadedFile> result = new();
             Tarja? tarja = await _context.Tarjas.FindAsync(tarjaID);
 
             if (tarja == null)
@@ -192,6 +192,7 @@ namespace L3_WMS_API.Controllers
             _context.UploadedFiles.Add(uploadedFile);
             await _context.SaveChangesAsync();
 
+            result.Value = uploadedFile;
             result.IsSuccess = true;
             return result;
         }
