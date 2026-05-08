@@ -15,5 +15,6 @@ namespace L3_WMS.Shared.Services
         public Task<OperationResultValue<UploadedFile>> UploadFileToOnPrem(MemoryStream file, string fileName, int tarjaId);
         public Task<OperationResult> MoveFileFromOnPremToCloud(int fileId);
         public Task<OperationResult> DeleteFileFromServer(int fileId);
+        public Task<string> GenerateSASURL(int fileId);
     }
 }

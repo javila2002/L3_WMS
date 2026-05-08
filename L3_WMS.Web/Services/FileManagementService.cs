@@ -1,4 +1,5 @@
-﻿using L3_WMS.Shared.Services;
+﻿using L3_WMS.Shared.Pages;
+using L3_WMS.Shared.Services;
 using L3_WMS_Models;
 using L3_WMS_Models.Helper;
 using Microsoft.AspNetCore.Components.Forms;
@@ -134,6 +135,20 @@ namespace L3_WMS.Web.Services
             else
             {
                 return [];//if somehow is null, just return an empty list
+            }
+        }
+
+        public async Task<string> GenerateSASURL(int fileId)
+        {
+            Uri fullUri = new(_http.BaseAddress!, $"api/FileManagement/link/{fileId}");
+            var response = await _http.GetAsync(fullUri);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadAsStringAsync();
+            }
+            else
+            {
+                return string.Empty;
             }
         }
     }

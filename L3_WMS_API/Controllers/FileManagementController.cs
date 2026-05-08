@@ -6,6 +6,7 @@ using L3_WMS_Models.Helper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace L3_WMS_API.Controllers
@@ -23,6 +24,33 @@ namespace L3_WMS_API.Controllers
             _context = context;
             _onPremServerSettings = onPremServerSettings.Value;
             _cloudFileManager = cloudFileManager;
+        }
+
+        [HttpGet("link/{fileId}")]
+        public async Task<ActionResult<string>> GenerateSASURL(int fileId)
+        {
+            var fileInfo = await _context.UploadedFiles.FindAsync(fileId);
+            if (fileInfo == null)
+            {
+                return BadRequest("El archivo requerido no existe");
+            }
+
+            if (fileInfo.FileStatus != UploadedFileStatus.OnCloud)
+            {
+                return BadRequest("El archivo aun no se guarda como parte de la Tarja.");
+            }
+
+            string link = "";
+            try
+            {
+                link = _cloudFileManager.GetFileSASURL(fileInfo.TarjaId.ToString(), fileInfo.Nombre);
+            }
+            catch(Exception e)
+            {
+                return BadRequest($"Hubo un error al intentar obtener el link del archivo: {e.Message}");
+            }
+
+            return link;
         }
 
         /// <summary>
@@ -116,12 +144,25 @@ namespace L3_WMS_API.Controllers
         /// Uploads a file to an OnPrem site.
         /// </summary>
         /// <param name="file"></param>
-        /// <param name="tarjaID"></param>
+        /// <param name="tarjaId"></param>
         /// <returns></returns>
         [HttpPost("onprem")]
-        public async Task<ActionResult<UploadedFile?>> UploadFileToOnPrem([FromForm]IFormFile file, [FromForm] string tarjaID)
+        public async Task<ActionResult<UploadedFile?>> UploadFileToOnPrem([FromForm]IFormFile file, [FromForm] string tarjaId)
         {
-            string folderPath = Path.Combine(_onPremServerSettings.FileStoragePath, tarjaID);
+            if (string.IsNullOrWhiteSpace(tarjaId))
+            {
+                return BadRequest("ID de Tarja no válido");
+            }
+
+            int tarjaIdNum = int.Parse(tarjaId);
+            var sanitizedFileName = CloudFileManager.SanitizeFileName(file.FileName);
+            //This only checks names already used for files related to the ID
+            if (await IsNameAlreadyUsed(tarjaIdNum, sanitizedFileName))
+            {
+                return BadRequest($"Nombre del archivo ya es usado en otros archivos de la Tarja. Cambie el nombre o borre el otro archivo. Nombre de archivo no disponible: {sanitizedFileName}");
+            }
+
+            string folderPath = Path.Combine(_onPremServerSettings.FileStoragePath, tarjaId);
 
             if (file == null || file.Length == 0)
             {
@@ -131,19 +172,22 @@ namespace L3_WMS_API.Controllers
             EnsureDirectory(folderPath);
 
             // FileName Sanitization must comply with cloud rules which are more strict than onprem
-            var sanitizedFileName = CloudFileManager.SanitizeFileName(file.FileName);
             var filePath = Path.Combine(folderPath, sanitizedFileName); 
-            if (System.IO.File.Exists(filePath))
-            {
-                return BadRequest($"Ya existe el archivo con un mismo nombre. Nombre: {sanitizedFileName}");
-            }
+
+            // NOTE: We already check for name duplication. To avoid errors where file is uploaded but not registered,
+            // we'll leave this unchecked, and on file creation, any repeated file not registered in DB will be overwritten.
+            // If this is later not inteded, you can use this code to check if file already exists.
+            //if (System.IO.File.Exists(filePath))
+            //{
+            //    return BadRequest($"Ya existe el archivo con un mismo nombre. Nombre: {sanitizedFileName}");
+            //}
 
             using (var stream = new FileStream(filePath, FileMode.Create))
             {
                 await file.CopyToAsync(stream);
             }
 
-            OperationResultValue<UploadedFile> result = await CreateFileRegister(sanitizedFileName, int.Parse(tarjaID));
+            OperationResultValue<UploadedFile> result = await CreateFileRegister(sanitizedFileName, tarjaIdNum);
 
             if (result.IsSuccess)
             {
@@ -282,6 +326,16 @@ namespace L3_WMS_API.Controllers
             OperationResult result;
             result = await _cloudFileManager.RemoveFile(file.TarjaId.ToString(), file.Nombre);
             return result;
+        }
+
+        private async Task<bool> IsNameAlreadyUsed(int tarjaId, string newFileName)
+        {
+            var res = await _context.UploadedFiles.Where(u => u.Nombre == newFileName).FirstOrDefaultAsync();
+            if (res == null)
+            {
+                return false;
+            }
+            return true;
         }
     }
 }

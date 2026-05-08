@@ -28,6 +28,14 @@
 
 @* <Button Color="BlazorBootstrap.ButtonColor.Primary" @onclick="GenerateSASURL"> GetFileLink </Button> *@
 
+@if (showAlert)
+{
+    <Alert Color="BlazorBootstrap.AlertColor.Warning">
+        <strong>@alertTitle</strong> @alertMessage
+        <Button Color="BlazorBootstrap.ButtonColor.Primary" @onclick="CloseAlert">Close</Button>
+    </Alert>
+}
+
 <Button Color="BlazorBootstrap.ButtonColor.Primary" @onclick="SaveFileChanges"> Save Changes </Button>
 <Button Color="BlazorBootstrap.ButtonColor.Danger" @onclick="CancelFileChanges"> Cancel Changes </Button>
 
@@ -55,13 +63,22 @@
 </div>
 
 @code {
+    // Alert Stuff
+    private bool showAlert = false;
+    private string alertTitle = string.Empty;
+    private string alertMessage = string.Empty;
+    // Alert Stuff
+
+
+
     private int tarjaId = 4;
 
-    List<UploadedFileView> fileListContext = new();
+    private List<UploadedFileView> fileListContext = new();
 
     private AdvWrksListComplex<UploadedFileView>? filesListComplexRef;
     private RenderFragment<UploadedFileView> UploadedFileModalContent => uploadedFileView => @<UploadedFileMC/>;
-    private UploadedFile selectedUploadedFile;
+    private UploadedFileView selectedUploadedFile;
+    
     //private UploadedFileMC uploadedFileModalContent = new();//this helps us access the modal content functions
 
     private string sasUrl = string.Empty;
@@ -108,9 +125,10 @@
         args!.value = newfile;
     }
 
-    private void FileSelected(UploadedFile uploadedFile)
+    private void FileSelected(UploadedFileView uploadedFile)
     {
         selectedUploadedFile = uploadedFile;
+        
     }
 
     private async void HandleAdvListStateChanged()
@@ -123,14 +141,32 @@
 
     private async Task ProcessPendingFiles()
     {
+        List<UploadedFileView> itemsToRemove = new();
+
         foreach (var fileView in fileListContext)
         {
             if (!fileView.SavedOnDB)
             {
                 OperationResult result = await StartFileSaveProcess(fileView);
-                //if result failed, we have to remove that list item to avoid confusion
+                if(!result.IsSuccess)
+                {
+                    itemsToRemove.Add(fileView);
+
+                    await ShowAlert("No se pudo agregar archivo: ", result.ExceptionMessage);
+                }
+
+                break; //only one not saved on db file should exist.
             }
         }
+
+        // This items are removed because they were not able to be uploaded correctly. 
+        // Keeping them on list would confuse the user. Trying to upload them again is better.
+        if (itemsToRemove.Count > 0)
+        {
+            fileListContext.RemoveAll(item => itemsToRemove.Contains(item));
+        }
+
+        StateHasChanged();
     }
 
     private async Task<OperationResult> StartFileSaveProcess(UploadedFileView fileView)
@@ -168,6 +204,7 @@
             fileView = new();
             fileView.CopyFrom(file);
             fileView.SavedOnDB = true;
+            fileView.FileLink = await fileManagementService.GenerateSASURL(fileView.Id ?? -1);
             if (fileView.FileStatus == UploadedFileStatus.OnCloud)
             {
                 fileView.FileLink = "This is a link to the file";
@@ -229,5 +266,20 @@
 
         //since data has been updated on database, we need to reload it
         await LoadCurrentFiles();//
+    }
+
+
+    private async Task ShowAlert(string title, string message)
+    {
+        alertMessage = message;
+        alertTitle = title;
+        showAlert = true;
+        StateHasChanged();
+    }
+
+    private async Task CloseAlert()
+    {
+        showAlert = false;
+        StateHasChanged();
     }
 }
