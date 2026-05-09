@@ -114,35 +114,43 @@
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Opéradores:</p>
-                            <AdvWrksListComplex Data="@context.Operadores"
-                                                 @ref="AdvListOperadores"
-                                                 Context="operador"
-                                                 TItem="Operador"
-                                                 OnOpenAddTrayFetcher="GetTrayOperador"
-                                                 OnSelected="OperadorSelected"
-                                                 OnParentStateChanged="HandleAdvListStateChanged"
-                                                 InsertingMoque="InsertingMode.ComplexModel"
-                                                 ModalContent="OperadorModalContent"
-                                                 CRender="typeof(Operadores)"
-                                                 IsChained="false">
-                                @operador.Nombre
-                            </AdvWrksListComplex>
+                            <AdvWrksListHierarchy TItem="Transportista"
+                                                  TChildItem="Operador"
+                                                  @ref="AdvListOperadores"
+                                                  Parent="transportista"
+                                                  CRender="typeof(Operadores)"
+                                                  ModalContent="OperadorModalContent"
+                                                  HeaderIconCssClass="aw-imageconfig-user_main"
+                                                  HeaderTitle="Operadores"
+                                                  HeaderButtonText="Nuevo Operador">
+                                <ChildContent Context="ctxOperador">
+                                    <div class="d-flex align-items-center w-100">
+                                        <p class="m-0">@ctxOperador.Item.Nombre</p>
+                                        <button class="btn btn-link p-0 ms-2" @onclick="ctxOperador.OnEdit">Editar</button>
+                                        <button class="btn btn-link text-danger p-0 ms-2" @onclick="ctxOperador.OnDelete">Eliminar</button>
+                                    </div>
+                                </ChildContent>
+                            </AdvWrksListHierarchy>
                         </div>
                         <div class="aw-holder-col">
                             <p>Vehiculos:</p>
-                            <AdvWrksListComplex Data="@context.Vehiculos"
-                                                 @ref="AdvListVehiculos"
-                                                 Context="vehiculo"
-                                                 TItem="Vehiculo"
-                                                 OnOpenAddTrayFetcher="GetTrayVehiculo"
-                                                 OnSelected="VehiculoSelected"
-                                                 OnParentStateChanged="HandleAdvListStateChanged"
-                                                 InsertingMoque="InsertingMode.ComplexModel"
-                                                 ModalContent="VehiculoModalContent"
-                                                 CRender="typeof(Vehiculos)"
-                                                 IsChained="false">
-                                @vehiculo.Nombre
-                            </AdvWrksListComplex>
+                            <AdvWrksListHierarchy TItem="Transportista"
+                                                  TChildItem="Vehiculo"
+                                                  @ref="AdvListVehiculos"
+                                                  Parent="transportista"
+                                                  CRender="typeof(Vehiculos)"
+                                                  ModalContent="VehiculoModalContent"
+                                                  HeaderIconCssClass="aw-imageconfig-user_company"
+                                                  HeaderTitle="Vehículos"
+                                                  HeaderButtonText="Nuevo Vehículo">
+                                <ChildContent Context="ctxVehiculo">
+                                    <div class="d-flex align-items-center w-100">
+                                        <p class="m-0">@ctxVehiculo.Item.Nombre</p>
+                                        <button class="btn btn-link p-0 ms-2" @onclick="ctxVehiculo.OnEdit">Editar</button>
+                                        <button class="btn btn-link text-danger p-0 ms-2" @onclick="ctxVehiculo.OnDelete">Eliminar</button>
+                                    </div>
+                                </ChildContent>
+                            </AdvWrksListHierarchy>
                         </div>
                     </div>
                 </div>
@@ -157,8 +165,8 @@
     private AdvWrksTabber tabber = default!;
     private AdvWrksViewer<Transportista> viewer = default!;
     private AdvWrksEditer<Transportista> editer = default!;
-    private AdvWrksListComplex<Operador>? AdvListOperadores;
-    private AdvWrksListComplex<Vehiculo>? AdvListVehiculos;
+    private AdvWrksListHierarchy<Transportista, Operador>? AdvListOperadores;
+    private AdvWrksListHierarchy<Transportista, Vehiculo>? AdvListVehiculos;
     private Operador? selectedOperador;
     private Vehiculo? selectedVehiculo;
     private Boolean isEditing = false;
@@ -277,12 +285,14 @@
 
     private async Task setEditOperatorsList()
     {
-        await AdvListOperadores!.Insert();
+        AdvListOperadores?.SetState(ListState.Inserting);
+        await Task.CompletedTask;
     }
 
     private async Task setEditVehiculosList()
     {
-        await AdvListVehiculos!.Insert();
+        AdvListVehiculos?.SetState(ListState.Inserting);
+        await Task.CompletedTask;
     }
 
     private async Task DoSave()

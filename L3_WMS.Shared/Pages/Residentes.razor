@@ -1,0 +1,208 @@
+@implements IAdwWrksListNotifiable<Residente>
+
+@using L3_WMS.Shared.Services;
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using L3_WMS_Models;
+@using L3_WMS_Models.Helper
+@using Microsoft.JSInterop
+
+
+<div id="IAdwWrksListNotifiable-modalToolbar">
+    <AdvWrksToolBar>
+        <AdvWorksButtons>
+            <AdvWorksButton OnClick="SubmitEditerAsync"
+                            CssClass="advwrks-toolbar-extra"
+                            CssIconClass="aw-imageconfig-ActualizarIcon">
+                Guardar
+            </AdvWorksButton>
+            <AdvWorksButton OnClick="NotifyOkAsync"
+                            CssClass="advwrks-toolbar-extra"
+                            CssIconClass="aw-imageconfig-CancelIcon">
+                Cancelar
+            </AdvWorksButton>
+        </AdvWorksButtons>
+    </AdvWrksToolBar>
+</div>
+
+<AdvWrksTabber @ref="tabber_Internal" OnTabChanged="HandleTabChanged">
+
+    <ContentView>
+        <AdvWrksViewer TItem="Residente" Data="residente" @ref="@viewer" DataChanged="@DataResidenteChanged">
+            <div class="aw-section">
+                <div class="aw-section-view-title">
+                    <p>Residente</p>
+                </div>
+
+                <div class="aw-field">
+                    <p>Descripción:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Descripcion</span>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Tipo:</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_main">@context.Tipo</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Id:</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_main">@context.Id</span>
+                    </div>
+                </div>
+            </div>
+        </AdvWrksViewer>
+
+        <button class="aw-button-operative-sub" @onclick="NotifyOkAsync">Ok</button>
+    </ContentView>
+
+    <ContentEdit>
+        <AdvWrksEditer @ref="editer"
+                       TItem="Residente"
+                       Data="residente"
+                       OnSuccessfulSave="SuccessfulSave"
+                       IsOKDialogOverride="true"
+                       OnOverrideService="HandleOverrideServiceAsync">
+
+            <div id="section" class="aw-section">
+                <div class="aw-section-view-title">
+                    <p>Residente</p>
+                </div>
+
+                <div class="aw-field">
+                    <p>Descripción:</p>
+                    <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Descripcion"></TextInput>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Tipo:</p>
+                        <select class="form-select aw-imageconfig aw-imageconfig-user_main" @bind="@context.Tipo">
+                            @foreach (var tipo in Enum.GetValues<TipoResidente>())
+                            {
+                                <option value="@tipo">@tipo</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Id:</p>
+                        <NumberInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Id"></NumberInput>
+                    </div>
+                </div>
+            </div>
+        </AdvWrksEditer>
+    </ContentEdit>
+
+</AdvWrksTabber>
+
+@code {
+    private AdvWrksTabber tabber_Internal = default!;
+    private AdvWrksTabber.TabType currentTab = AdvWrksTabber.TabType.view;
+    private AdvWrksViewer<Residente>? viewer { get; set; }
+    private AdvWrksEditer<Residente>? editer { get; set; }
+
+    public Residente? residente { get; set; } = new()!;
+
+    protected void SuccessfulSave()
+    {
+        if (ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
+        {
+            ContentResponseEventArgs<Residente> args = new ContentResponseEventArgs<Residente>()
+            {
+                Response = ModalContentResponse.Inserted,
+                ProcessedIntance = residente
+            };
+
+            OnIHaveChanged.InvokeAsync(args);
+        }
+
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating)
+        {
+            ContentResponseEventArgs<Residente> args = new ContentResponseEventArgs<Residente>()
+            {
+                Response = ModalContentResponse.Edited,
+                ProcessedIntance = residente
+            };
+
+            OnIHaveChanged.InvokeAsync(args);
+        }
+    }
+
+    protected async Task DataResidenteChanged(Residente newData)
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleTabChanged(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        currentTab = args.tabType;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private Task SubmitEditerAsync()
+    {
+        return editer is null
+            ? Task.CompletedTask
+            : editer.DoSave();
+    }
+
+    private async Task NotifyOkAsync()
+    {
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating || ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
+        {
+            ContentResponseEventArgs<Residente> args = new ContentResponseEventArgs<Residente>()
+            {
+                Response = ModalContentResponse.Canceled,
+                ProcessedIntance = null!
+            };
+
+            await OnIHaveChanged.InvokeAsync(args);
+        }
+    }
+
+    #region Interface Implementations
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; } = AdvWrksListModalStatus.ISReading;
+
+    public EventCallback<ContentResponseEventArgs<Residente>> OnIHaveChanged { get; set; }
+
+    private Task HandleOverrideServiceAsync(TrayFetchArgs args)
+    {
+        args.value = residente;
+        return Task.CompletedTask;
+    }
+
+    public async Task SetInstance(Residente instance, AdvWrksListModalStatus status)
+    {
+        if (status == AdvWrksListModalStatus.ISReading)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISReading;
+        }
+        else if (status == AdvWrksListModalStatus.ISInserting)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISInserting;
+            residente = instance;
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+        else if (status == AdvWrksListModalStatus.IsUpdating)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.IsUpdating;
+            residente = instance;
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+
+        StateHasChanged();
+    }
+
+    #endregion
+}

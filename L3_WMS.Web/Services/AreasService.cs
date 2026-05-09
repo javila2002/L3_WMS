@@ -4,6 +4,7 @@ using L3_WMS.Web.Services.Helper;
 using L3_WMS_Models.Helper;
 using L3_WMS_Models;
 using static System.Net.WebRequestMethods;
+using L3_WMS.Shared.Pages;
 
 
 namespace L3_WMS.Web.Services
@@ -56,7 +57,10 @@ namespace L3_WMS.Web.Services
             var response = await _http.GetFromJsonAsync<PagedResult<Area>>(fullUri);
             return response ?? new PagedResult<Area>();
         }
-
+        public async Task<bool> UpdateRecordAsync(Area Area)
+        {
+            return true;
+        }
         public Task<Area?> SaveRecordAsync(Area ITem)
         {
             throw new NotImplementedException();

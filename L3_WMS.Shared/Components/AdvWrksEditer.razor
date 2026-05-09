@@ -1,4 +1,5 @@
-﻿@typeparam TItem;
+﻿@typeparam TItem 
+
 
 @using L3_WMS_Models;
 @using System;
@@ -31,7 +32,6 @@
 
 @code  
 {
-
     [Parameter]
     public RenderFragment<TItem>? @ChildContent { get; set; } = default!;
 
@@ -49,6 +49,9 @@
 
     [Parameter]
     public EventCallback<TrayFetchArgs> OnOverrideService { get; set; }
+
+    [Parameter]
+    public EventCallback<TItem> OnSavedItem { get; set; }
 
     [Parameter]
     public Boolean IsOkDialogOverride { get; set; } = false;
@@ -164,7 +167,6 @@
             AdvWorksModal.setSpinner(new List<bool> { true, true, false, false });
             TItem? savedItem = default!;
 
-
             if (OnOverrideService.HasDelegate)
             {
                 TrayFetchArgs args = new TrayFetchArgs();
@@ -179,8 +181,15 @@
             }
             else
             {
-                savedItem = await Service!.SaveRecordAsync(Data!);
+                if (Service is not null)
+                {
+                    savedItem = await Service!.SaveRecordAsync(Data!);
+                }
+                
             }
+
+
+
 
             if (savedItem == null)
             {
@@ -188,6 +197,10 @@
             }
             else
             {
+                if (OnSavedItem.HasDelegate)
+                {
+                    await OnSavedItem.InvokeAsync(savedItem);
+                }
 
                 if (!IsOkDialogOverride)
                 {
@@ -200,22 +213,15 @@
                 {
                     AdvWorksModal.Spinner_CloseAll();
                 }
-
-
             }
         }
         catch (Exception ex)
         {
-            /*SHOW IISSUE WINDOW*/
             AdvWorksModal.MostrarPogress = false;
             AdvWorksModal.MostrarCompletedFail = true;
             AdvWorksModal.MostrarCompletedOk = false;
             AdvWorksModal.MostrarSpinner = true;
-
-
         }
-
-
     }
 
     public class OnSavigDataArgs : EventArgs

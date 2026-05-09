@@ -52,6 +52,13 @@ namespace L3_WMS.Web.Services
             return null;
         }
 
+
+
+        public async Task<bool> UpdateRecordAsync(Operador operador)
+        {
+            return true;
+        }
+
         public string Version => "1.0.0";
     }
 }

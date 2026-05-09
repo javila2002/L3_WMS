@@ -1,0 +1,339 @@
+@implements IAdwWrksListNotifiable<CargoItem>
+
+@using L3_WMS_Models
+@using L3_WMS.Shared.Services;
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using Microsoft.JSInterop
+
+
+@inject IEmbalajesService EmbalajesService;
+@inject IAlmacenesService AlmacenesService;
+
+
+<div id="IAdwWrksListNotifiable-modalToolbar">
+    <AdvWrksToolBar>
+        <AdvWorksButtons>
+            <AdvWorksButton OnClick="SubmitEditerAsync"
+                            CssClass="advwrks-toolbar-extra"
+                            CssIconClass="aw-imageconfig-ActualizarIcon">
+                Guardar
+            </AdvWorksButton>
+            <AdvWorksButton OnClick="NotifyOkAsync"
+                            CssClass="advwrks-toolbar-extra"
+                            CssIconClass="aw-imageconfig-CancelIcon">
+                Cancelar
+            </AdvWorksButton>
+        </AdvWorksButtons>
+    </AdvWrksToolBar>
+</div>
+
+<AdvWrksTabber @ref="tabber_Internal" OnTabChanged="HandleTabChanged">
+
+    <ContentView>
+        <AdvWrksViewer TItem="CargoItem" Data="cargoItem"
+                       @ref="@viewer"
+                       DataChanged="@DataCargoItemChanged">
+
+            <div class="aw-section">
+                <div class="aw-section-view-title">
+                    <p>Cargo Item</p>
+                </div>
+
+
+
+                <div class="aw-field">
+                    <p>Nombre:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Nombre</span>
+                </div>
+
+                <div class="aw-field">
+                    <p>Embarque Id:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.EmbarqueId</span>
+                </div>
+
+                <div class="aw-field">
+                    <p>Identificador:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Identificador?.Codigo</span>
+                </div>
+
+              
+
+             
+            </div>
+        </AdvWrksViewer>
+
+        <button class="aw-button-operative-sub" @onclick="NotifyOkAsync">Ok</button>
+    </ContentView>
+
+    <ContentEdit>
+        <AdvWrksEditer @ref="editer"
+                       TItem="CargoItem"
+                       Data="cargoItem"
+                       OnSuccessfulSave="SuccessfulSave"
+                       IsOKDialogOverride="true"
+                       OnOverrideService="HandleOverrideServiceAsync">
+
+                             <div id="section" class="aw-section">
+                <div class="aw-section-view-title">
+                    <p>Identificación</p>
+                </div>
+
+                <div class="aw-field">
+                    <p>Embalaje</p>
+                    <select class="form-control aw-imageconfig aw-imageconfig-Producto" @onchange="OnEmbalajeChanged">
+                        <option value="0">-- Selecciona Embalaje --</option>
+                        @if (embalajes is not null)
+                        {
+                            @foreach (var embalaje in embalajes)
+                            {
+                                <option value="@embalaje.Id" selected="@IsSelectedEmbalaje(embalaje.Id)">@embalaje.Nombre</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Identificador</p>
+                        <TextInput Placeholder="i.e.: BIC" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@nombreCortoEmbalaje" Disabled="true"></TextInput>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Codigo</p>
+                        <TextInput Placeholder="i.e.: HLBU1509039" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Identificador.Codigo"></TextInput>
+                    </div>
+                </div>
+
+
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Lote</p>
+                        <TextInput Placeholder="i.e. :230223-T1" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Identificador.Lote"></TextInput>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Embarque:</p>
+                        <TextInput Placeholder="i.e: TPB6D3" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Identificador.Embarque"></TextInput>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+        </AdvWrksEditer>
+    </ContentEdit>
+
+</AdvWrksTabber>
+
+@code {
+    private AdvWrksTabber tabber_Internal = default!;
+    private AdvWrksTabber.TabType currentTab = AdvWrksTabber.TabType.view;
+
+    public CargoItem? cargoItem { get; set; } = new();
+    private AdvWrksViewer<CargoItem>? viewer { get; set; }
+    private AdvWrksEditer<CargoItem>? editer { get; set; }
+
+    protected void SuccessfulSave()
+    {
+        if (ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
+        {
+            ContentResponseEventArgs<CargoItem> args = new ContentResponseEventArgs<CargoItem>()
+            {
+                Response = ModalContentResponse.Inserted,
+                ProcessedIntance = cargoItem
+            };
+
+            OnIHaveChanged.InvokeAsync(args);
+        }
+
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating)
+        {
+            ContentResponseEventArgs<CargoItem> args = new ContentResponseEventArgs<CargoItem>()
+            {
+                Response = ModalContentResponse.Edited,
+                ProcessedIntance = cargoItem
+            };
+
+            OnIHaveChanged.InvokeAsync(args);
+        }
+    }
+
+    protected async Task DataCargoItemChanged(CargoItem newData)
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleTabChanged(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        currentTab = args.tabType;
+
+        if (currentTab == AdvWrksTabber.TabType.edit)
+        {
+            await fillEmbalajes();
+            await fillAlmacenes();
+
+        }
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private Task SubmitEditerAsync()
+    {
+        return editer is null
+            ? Task.CompletedTask
+            : editer.DoSave();
+    }
+
+    private async Task NotifyOkAsync()
+    {
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating || ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
+        {
+            ContentResponseEventArgs<CargoItem> args = new ContentResponseEventArgs<CargoItem>()
+            {
+                Response = ModalContentResponse.Canceled,
+                ProcessedIntance = null!
+            };
+
+            await OnIHaveChanged.InvokeAsync(args);
+        }
+    }
+
+    #region Interface Implementations
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; } = AdvWrksListModalStatus.ISReading;
+
+    public EventCallback<ContentResponseEventArgs<CargoItem>> OnIHaveChanged { get; set; }
+
+    private Task HandleOverrideServiceAsync(TrayFetchArgs args)
+    {
+        args.value = cargoItem;
+        return Task.CompletedTask;
+    }
+
+    public async Task SetInstance(CargoItem instance, AdvWrksListModalStatus status)
+    {
+        if (status == AdvWrksListModalStatus.ISReading)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISReading;
+        }
+        else if (status == AdvWrksListModalStatus.ISInserting)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISInserting;
+            cargoItem = instance;
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+        else if (status == AdvWrksListModalStatus.IsUpdating)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.IsUpdating;
+            cargoItem = instance;
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+
+        StateHasChanged();
+    }
+    #endregion
+}
+
+
+
+
+@code{
+    private List<Embalaje>? embalajes;
+    private List<Almacen>? almacenes;
+    private List<Bahia>? bahias;
+    private List<Rack>? racks;
+    private int? selectedEmbalajeId = null;
+    private int? selectedAlmacenId = null;
+    private int? selectedBahiaId = null;
+    private int? selectedRackId = null;
+
+
+    private string nombreCortoEmbalaje = string.Empty;
+
+
+
+    private bool IsSelectedEmbalaje(int? id)
+    {
+        return selectedEmbalajeId.HasValue && selectedEmbalajeId.Value == id;
+    }
+
+    private void OnEmbalajeChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || embalajes is null)
+        {
+            return;
+        }
+
+        if (!int.TryParse(args.Value.ToString(), out var id))
+        {
+            return;
+        }
+
+        if (id == 0)
+        {
+            selectedEmbalajeId = null;
+            if (cargoItem!.Identificador != null)
+            {
+                cargoItem!.Identificador.Embalaje = new Embalaje();
+
+            }
+
+            return;
+        }
+
+        selectedEmbalajeId = id;
+        var embalajeSeleccionado = embalajes.FirstOrDefault(e => e.Id == id);
+
+
+        if (cargoItem!.Identificador != null)
+        {
+            cargoItem!.Identificador.EmbalajeId = id;   
+            cargoItem!.Identificador.Embalaje = embalajeSeleccionado ?? new Embalaje { Id = id };
+            nombreCortoEmbalaje = cargoItem!.Identificador.Embalaje.NombreCorto;
+        }
+    }
+
+
+
+   
+    private async Task fillEmbalajes()
+    {
+        embalajes = await EmbalajesService.GetAllRecordsAsync();
+    }
+
+
+    private async Task fillAlmacenes()
+    {
+        almacenes = await AlmacenesService.GetAllRecordsAsync();
+    }
+    private bool IsSelectedAlmacen(int? id)
+    {
+        return selectedAlmacenId.HasValue && selectedAlmacenId.Value == id;
+    }
+
+
+
+ 
+
+
+
+
+}

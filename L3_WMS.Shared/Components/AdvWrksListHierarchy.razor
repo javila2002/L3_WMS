@@ -1,0 +1,382 @@
+﻿@typeparam TItem where TItem : class
+@typeparam TChildItem where TChildItem : class
+
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+@using BlazorBootstrap;
+
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using L3_WMS.Shared.Components.Helpers;
+
+@inject IJSRuntime JSRuntime
+
+<div id="AdvWrksListprincipal@_principalId" class="d-flex  row m-2">    
+    <div id="AdvWrksHeaderSelector" class="d-flex flex-row  w-100">
+        
+            <div class="@HeaderIconCssClass aw-imageconfig p-0  w-100">
+               <p class="aw-field" style="text-indent:40px">@HeaderTitle</p>
+            </div>
+
+            <div  class=" flex-column d-flex ">
+                <AdvWorksButton OnClick="@OnAddingClick"
+                                IsEnabled="true"
+                                CssClass="@getClass()"
+                                Notify="false"
+                                CssIconClass="aw-imageconfig-AddIcon">
+                                <p class="text_color_azul_profundo advwrks-list-text-button-inform">@HeaderButtonText</p>
+                </AdvWorksButton>
+           </div>
+      
+    </div>
+
+    <div id="onlyreader" class="d-flex flex-row  w-100 @GetClassforEmpty() m-0 p-0" style=" margin-left: 5px!Important;
+    margin-right: 20px!Important;
+    height: auto;
+    width: 98.5%!Important">
+        <p style="line-height: 30px!Important;"> -- Sin registros -- </p>
+    </div>
+
+    <div id="lstReader" class="@GetClassforFull() m-0 p-0 container-fluid d-flex row">
+        <SortableList Class="list_bracer mx-3"
+                      TItem="TChildItem"
+                      Data="ChildItems"
+                      AllowSorting="false"
+                      Context="item">
+            <ItemTemplate>
+                <div class="w-100 m-0 p-0" style="height:fit-content" @onclick="() => SelectItem(item)">
+                    @if (ChildContent is not null && Parent is not null)
+                    {
+                        @ChildContent(new ChildContext(
+                            Parent,
+                            item,
+                            EventCallback.Factory.Create(this, () => OnEditRequestedAsync(item)),
+                            EventCallback.Factory.Create(this, () => OnDeleteRequestedAsync(item))))
+                    }
+                    else
+                    {
+                        @item
+                    }
+                </div>
+            </ItemTemplate>
+            <EmptyDataTemplate>
+
+            </EmptyDataTemplate>
+        </SortableList>
+    </div>
+
+
+
+     <AdvWrksListModal TItem="TChildItem"
+                        @ref="listModal"
+                        Data="ITemChildInstance"
+                        ItemTemplate="ModalContent"
+                        CRender="CRender"
+                        OnChildStateChanged="HandleChildStateChanged" />
+
+    <AdvWorksModal @ref="deleteModal" />
+
+</div>
+
+<style>
+    .advwrks-list-header-button {
+        width: max-content !important;
+    }
+
+    advwrks-list-header-button div button {
+        border:1px solid green
+    }
+    .advwrks-list-text-button-inform {
+    text-indent: 1px!Important;
+    margin: 0px!Important;
+    width: 100%;
+    padding: 0px;
+    line-height: 27px!important;
+    height: auto;
+    min-height: 28px;
+    white-space: nowrap;
+    padding:0px!important
+    }
+
+    div[id^="AdvWrksHeaderSelector"] button div p {
+       background-position-y:7px;
+       opacity:83%
+
+    }
+    
+</style>
+@code {
+    #region "Propiedades"
+
+    public sealed record ChildContext(TItem Parent, TChildItem Item, EventCallback OnEdit, EventCallback OnDelete);
+
+    private readonly string _principalId = $"-awh-{Guid.NewGuid()}";
+    private readonly string _addButtonId = $"add-{Guid.NewGuid()}";
+    private ListState _currentState = ListState.ReadOnly;
+    private TChildItem? ITemChildInstance { get; set; }
+    private TChildItem? SelectedITem { get; set; }
+    private bool IsActionEnabled { get; set; } = false;
+    private AdvWrksListModal<TChildItem> listModal = default!;
+    private AdvWorksModal deleteModal = default!;
+
+    [Parameter]
+    public string HeaderIconCssClass { get; set; } = "aw-imageconfig-embark";
+
+    [Parameter]
+    public string HeaderTitle { get; set; } = "ITems";
+
+    [Parameter]
+    public string HeaderButtonText { get; set; } = "Ingresar Embarque";
+
+   
+    [Parameter]
+    public RenderFragment<TChildItem>? ModalContent { get; set; }
+
+    [Parameter]
+    public Type? CRender { get; set; }
+
+    [Parameter]
+    public TItem? Parent { get; set; }
+
+    [Parameter]
+    public List<TChildItem>? ChildItems { get;  set; }
+
+    [Parameter]
+    public EventCallback OnParentStateChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<TChildItem> OnEdit { get; set; }
+
+    [Parameter]
+    public EventCallback<TChildItem> OnDelete { get; set; }
+
+    [Parameter]
+    public RenderFragment<ChildContext>? @ChildContent { get; set; } = default!;
+
+    public List<TChildItem> Deleteds { get; } = new();
+
+
+
+    protected override void OnParametersSet()
+    {        
+       
+            ChildItems = ResolveChildItemsFromParent();
+       
+    }   
+
+
+
+
+    #endregion
+
+
+    #region "Metodos"
+
+    public void SetState(ListState state)
+    {
+        _currentState = state;
+        IsActionEnabled = state is ListState.Inserting or ListState.Inserting;
+    }
+
+    public void CreateInstance()
+    {
+        ITemChildInstance = Activator.CreateInstance<TChildItem>();
+    }
+
+
+
+
+    public async Task OnAddingClick()
+    {
+        CreateInstance();
+        await listModal.SetStatus(AdvWrksListModalStatus.ISInserting, ITemChildInstance);
+        await listModal.ShowAsync();     
+    }
+
+
+    private async Task OnEditRequestedAsync(TChildItem item)
+    {
+        SelectedITem = CloneItem(item);
+
+        if (OnEdit.HasDelegate)
+        {
+            await OnEdit.InvokeAsync(item);
+        }
+
+        await listModal.SetStatus(AdvWrksListModalStatus.IsUpdating, SelectedITem);
+        await listModal.ShowAsync();
+    }
+
+    private async Task OnDeleteRequestedAsync(TChildItem item)
+    {
+        var confirm = await deleteModal.ConfirmAsync("Eliminar registro", "¿Deseas eliminar este registro?");
+        if (!confirm)
+        {
+            return;
+        }
+
+        if (OnDelete.HasDelegate)
+        {
+            await OnDelete.InvokeAsync(item);
+        }
+
+        if (ChildItems is null)
+        {
+            return;
+        }
+
+        var idProperty = typeof(TChildItem).GetProperty("Id");
+        var index = -1;
+
+        if (idProperty is not null)
+        {
+            var idValue = idProperty.GetValue(item);
+            index = ChildItems.FindIndex(x => Equals(idProperty.GetValue(x), idValue));
+        }
+        else
+        {
+            index = ChildItems.FindIndex(x => EqualityComparer<TChildItem>.Default.Equals(x, item));
+        }
+
+        if (index >= 0)
+        {
+            Deleteds.Add(ChildItems[index]);
+            ChildItems.RemoveAt(index);
+        }
+
+        await NotifyParentStateChangedAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private static TChildItem CloneItem(TChildItem item)
+    {
+        var clone = Activator.CreateInstance<TChildItem>();
+
+        foreach (var property in typeof(TChildItem).GetProperties())
+        {
+            if (!property.CanRead || !property.CanWrite)
+            {
+                continue;
+            }
+
+            var value = property.GetValue(item);
+            property.SetValue(clone, value);
+        }
+
+        return clone;
+    }
+
+    public ListState GetCurrentState()
+    {
+        return _currentState;
+    }
+
+    private String GetClassforEmpty()
+    {
+        return IsEmpty() ? "list-Adding-Mode" : "list-noAdding-Mode";
+    }
+    private String GetClassforFull()
+    {
+        return IsEmpty() ? "list-noAdding-Mode":"list-Adding-Mode";
+    }
+    private string getClass()
+    {
+        return "advwrks-toolbar-extra advwrks-list-header-button";
+    }
+
+    private string getIconClass()
+    {
+        return  "ButtonIconCssClass";
+    }
+
+    private bool IsEmpty()
+    {
+        return ChildItems == null || ChildItems.Count == 0;
+    }
+
+    private void SelectItem(TChildItem item)
+    {
+        SelectedITem = item;
+    }
+
+
+
+
+    private async Task HandleChildStateChanged(ContentResponseEventArgs<TChildItem> response)
+    {
+        if (response.Response == ModalContentResponse.Inserted && response.ProcessedIntance is not null)
+        {
+            ChildItems?.Add(response.ProcessedIntance);
+        }
+
+        if (response.Response == ModalContentResponse.Edited && response.ProcessedIntance is not null)
+        {
+            if (ChildItems is null)
+            {
+                return;
+            }
+
+            var idProperty = typeof(TChildItem).GetProperty("Id");
+            var updated = response.ProcessedIntance;
+
+            var index = -1;
+            if (idProperty is not null)
+            {
+                var updatedId = idProperty.GetValue(updated);
+                index = ChildItems.FindIndex(x => Equals(idProperty.GetValue(x), updatedId));
+            }
+
+            if (index < 0 && SelectedITem is not null)
+            {
+                index = ChildItems.FindIndex(x => ReferenceEquals(x, SelectedITem));
+            }
+
+            if (index >= 0)
+            {
+                ChildItems[index] = updated;
+            }
+        }
+
+        if (response.Response == ModalContentResponse.Canceled)
+        {
+            return;
+        }
+
+        await NotifyParentStateChangedAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+
+    private List<TChildItem>? ResolveChildItemsFromParent()
+    {
+        if (Parent == null)
+        {
+            return null;
+        }
+
+        var parentType = Parent.GetType();
+        foreach (var property in parentType.GetProperties())
+        {
+            if (!property.CanRead)
+            {
+                continue;
+            }
+
+            if (property.PropertyType == typeof(List<TChildItem>))
+            {
+                return property.GetValue(Parent) as List<TChildItem>;
+            }
+        }
+
+        return null;
+    }
+
+
+    public async Task NotifyParentStateChangedAsync()
+    {
+        await OnParentStateChanged.InvokeAsync();
+    }
+
+
+    #endregion
+}

@@ -3,7 +3,7 @@ using L3_WMS.Shared.Services;
 using L3_WMS.Web.Services.Helper;
 using L3_WMS_Models;
 using L3_WMS_Models.Helper;
-using System.Text.Json;
+
 
 namespace L3_WMS.Web.Services
 {
@@ -60,6 +60,21 @@ namespace L3_WMS.Web.Services
             {
                 return null;
             }
+        }
+
+        public async Task<bool> UpdateRecordAsync(Tarja tarja)
+        {
+            if (tarja.Id is null)
+            {
+                return false;
+            }
+            
+            var response = await _http.PutAsJsonAsync($"api/tarjas/{tarja.Id}", tarja);
+
+
+            
+
+            return response.IsSuccessStatusCode;
         }
 
         public String Version

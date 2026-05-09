@@ -74,6 +74,10 @@ namespace L3_WMS.Web.Services
             }
         }
 
+        public async Task<bool> UpdateRecordAsync(Almacen almacen)
+        {
+            return true;
+        }
 
 
         public String Version

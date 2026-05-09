@@ -1,12 +1,11 @@
+using BlazorBootstrap; // Add the correct using directive for the intended AddBlazorBootstrap extension method
 using L3_WMS.Shared.Code;
 using L3_WMS.Shared.Code.Config;
 using L3_WMS.Shared.Services;
 using L3_WMS.Web.Components;
 using L3_WMS.Web.Services;
+using L3_WMS_Models;
 using L3_WMS_Models.Config;
-
-
-using BlazorBootstrap; // Add the correct using directive for the intended AddBlazorBootstrap extension method
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -45,10 +44,13 @@ builder.Services.AddScoped<ISecurityManagementService, SecurityManagementService
 builder.Services.AddScoped<ITransportistasService, TransportistasService>();
 builder.Services.AddScoped<IOperadoresService, OperadoresService>();
 builder.Services.AddScoped<IVehiculosService, VehiculosService>();
-builder.Services.AddScoped<ITarjasService, TarjasService>();
+builder.Services.AddScoped<ITarjaTipoOperacionService, TarjaTipoOperacionService>();
 builder.Services.AddScoped<IFoliosService, FoliosService>();
 builder.Services.AddScoped<INotificationManagement, NotificationManagement>();
 builder.Services.AddScoped<INotificationClient, NotificationClient>();
+builder.Services.AddScoped<IIdentificadoresService, IdentificadoresService>();
+builder.Services.AddScoped<IEmbarquesService, EmbarquesService>();
+builder.Services.AddScoped<ITarjasService, TarjasService>();
 
 //Session variables control
 builder.Services.AddScoped<ISessionManager, SessionManager>();

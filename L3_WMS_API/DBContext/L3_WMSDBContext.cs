@@ -1,10 +1,14 @@
 ﻿using L3_WMS_Models;
 using L3_WMS_Models.Notifications;
 using L3_WMS_Models.PasswordManagement;
+using L3_WMS_Models.WorkFlowManagement;
+
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using System.Drawing;
 using System.Reflection.Emit;
+using System.Security.Cryptography.Xml;
 
 namespace L3_WMS_API.DBContext
 {
@@ -44,9 +48,10 @@ namespace L3_WMS_API.DBContext
         public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
         public DbSet<NotificationTokenSession> NotificationTokenSessions { get; set; }
         public DbSet<Tarja> Tarjas { get; set; } = default!;
-        public DbSet<Contenido> Contenidos { get; set; } = default!;
-
-
+        public DbSet<Embarque> Embarques { get; set; } = default!;
+        public DbSet<Identificador> Identificadores { get; set; } = default!;
+        public DbSet<TarjaTipoOperacion> TarjaTipoOperaciones { get; set; } = default!;
+        public DbSet<Espacio> Espacios { get; set; } = default!;
 
         public L3_WMSDBContext(DbContextOptions<L3_WMSDBContext> options) : base(options)
         {
@@ -204,15 +209,39 @@ namespace L3_WMS_API.DBContext
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Tarja>()
-                .HasMany(t => t.Contenido)
-                .WithOne()
-                .OnDelete(DeleteBehavior.Cascade);
+                .HasOne(t => t.TarjaTipoOperacion)
+                .WithMany()
+               .IsRequired(true)
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Tarja>()
                 .Property(t => t.Creada)
                 .HasDefaultValueSql("GETDATE()");
-        }
 
+            modelBuilder.Entity<Tarja>()                    
+                .HasMany(t => t.StageAudits)            
+                .WithOne()
+                .HasForeignKey(sa => sa.EnitityKey)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Tarja>()
+                .HasMany(t=>t.Embarques)
+                .WithOne(e=>(Tarja)e.Parent!)
+                .HasForeignKey(e=>e.ParentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Embarque>()
+                .HasMany(c => c.CargoItems)
+                .WithOne(c => c.Embarque)
+                .HasForeignKey(e => e.EmbarqueId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+
+            modelBuilder.Entity<CargoItem>()
+                .HasOne(ci=> ci.Identificador)
+                .WithOne(i=>(CargoItem)i.Parent!)
+                .OnDelete(DeleteBehavior.Cascade);
+
+        }
     }
-   
 }

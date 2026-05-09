@@ -1,108 +1,66 @@
 ﻿@page "/ISOLATED"
-    @layout Layout.MainLayout
-    @using L3_WMS.Shared.Components
-    @using L3_WMS.Shared.Services
-    @using L3_WMS.Shared.Components.AdvWorksToolBar;
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Components
+@using L3_WMS.Shared.Services
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
 
-    @using L3_WMS_Models;
-    @using L3_WMS.Shared.Components.Helpers;
-    @using BlazorColumnGridAdvWorks.BlazorBootstrap;
-    @using BlazorBootstrap;
-    @using Microsoft.JSInterop
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components.Helpers;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using BlazorBootstrap;
+@using Microsoft.JSInterop
 
-@using ALH=L3_WMS.Shared.Components.Helpers.AdvWrksListModelHelpers;
 
-    @inject IJSRuntime JSRuntime
+<AdvWrksListHierarchy
+            TItem="Condominio"
+            TChildItem="Departamento"
+            @ref="listHierarchy"
+            Parent="Condominio.CondominioLosAlamos"
+            CRender="typeof(Departamentos)"
+            ModalContent="DepartamentosModalContent"    
+            
+        >
+        <ChildContent Context="ctx">
+           <p>@ctx.Item.Descripcion</p>
+           <button class="btn btn-link p-0" @onclick="ctx.OnEdit">Modificar</button>
+           <button class="btn btn-link text-danger p-0 ms-2" @onclick="ctx.OnDelete">Eliminar</button>
 
-<h3>ISOLATED</h3>
-<button class="btn btn-primary mb-2" @onclick="ResetToolbarButtons">cambiar de tab</button>
+           <div class="w-100 ps-4 m-3">
+                        <AdvWrksListHierarchy
+                                    TItem="Departamento"
+                                    TChildItem="Residente"
+                                    @ref="listResidentes"
+                                    Parent="@ctx.Item"
+                                    CRender="typeof(Residentes)"
+                              ModalContent="ResidentessModalContent">
+                                <ChildContent Context="ctxDepartment">
+                                      <p>@ctxDepartment.Item.Descripcion | @ctxDepartment.Item.Tipo</p>
+                                </ChildContent>
+                        </AdvWrksListHierarchy>
 
-<div class="aw-section">
-    <div class="aw-holder-row">
-        <div class="aw-holder-col">
-<AdvWrksListComplex TItem="ALH.Operador"
-              Data="@Operadores"
-              @ref="AdvListOperadores"
-              Context="operador"
-              OnOpenAddTrayFetcher="GetTrayOperador"
-              OnSelected="OperadorSelected"
-              OnParentStateChanged="HandleParentStateChanged"
-              InsertingMoque="InsertingMode.ComplexModel"             
-              IsChained="false"
-              ModalContent="OperadorModalContent"
-              CRender="typeof(OperdaorModalContent)">
-    @operador.Nombre
-</AdvWrksListComplex>
-        </div>
-    </div>
+          </div>
 
-</div>
-@code {
+          
+        </ChildContent>
+</AdvWrksListHierarchy>
 
-    private AdvWrksListComplex<ALH.Operador>? AdvListOperadores { get; set; }
-    private AdvWrksTabber tabber = default!;
-    private AdvWrksViewer<ALH.Operador> viewer = default!;
-    private OperdaorModalContent OMC = default!;
 
-    protected override void OnInitialized()
+@code{
+    private AdvWrksListHierarchy<Condominio, Departamento>? listHierarchy;
+
+    private AdvWrksListHierarchy<Departamento, Residente>? listResidentes;
+
+    private RenderFragment<Departamento> DepartamentosModalContent => Departamentos => @<Departamentos />;
+
+
+
+    private RenderFragment<Residente> ResidentessModalContent => Departamentos => @<Residentes />;
+
+    protected override void OnAfterRender(bool firstRender)
     {
-       
-    }
-
-    protected void GetTrayOperador(TrayFetchArgs args)
-    {
-        ALH.Operador newOperador = new ALH.Operador()
-        {
-            Nombre = args?.nombre!,
-            Id = null
-        };
-
-        args!.value = newOperador;
-    }
-
-    protected void OperadorSelected(ALH.Operador operador)
-    {
-        var message = $"Operador seleccionado:\nId: {operador.Id}\nNombre: {operador.Nombre}";
-        JSRuntime.InvokeVoidAsync("alert", message);
-    }
-
-
-    private RenderFragment<ALH.Operador> OperadorModalContent => operador => @<OperdaorModalContent  @ref="OMC"/>;
-
-   
-
-    private async void ResetToolbarButtons()
-    {
-         await AdvListOperadores!.Insert();
-    }
-
-   
-
-    public void Dispose()
-    {
-      
-    }
+        base.OnAfterRender(firstRender);
+        listHierarchy!.SetState(ListState.Inserting);
 
     }
-}
 
-    @code{
-
-    
-    public List<ALH.Operador> Operadores = new List<ALH.Operador>
-        {
-            new ALH.Operador { Id = 1, Nombre = "Juan Pérez" , Maquinarias= new List<ALH.Maquinaria>()     },
-            new ALH.Operador { Id = 2, Nombre = "María Gómez", Maquinarias= new List<ALH.Maquinaria>()      },
-            new ALH.Operador { Id = 3, Nombre = "Carlos Rodríguez" , Maquinarias= new List<ALH.Maquinaria>()     },
-            new ALH.Operador { Id = 4, Nombre = "Jimena Zragoza" , Maquinarias= new List<ALH.Maquinaria>()     },
-            new ALH.Operador { Id = 5, Nombre = "Alejandro Guemez" , Maquinarias= new List<ALH.Maquinaria>  ()     }
-        };
-    }
-
-    @code {
-     private Task HandleParentStateChanged()
-     {
-         StateHasChanged();
-         return Task.CompletedTask;
-     }
 }

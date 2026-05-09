@@ -6,7 +6,7 @@ namespace L3_WMS.Shared.Services
 {
     public interface IItemEstadoService : IServiceable<ItemEstado>
     {
-                public new String? Version { get; }
-      
+        public new String? Version { get; }
+       
     }
 }

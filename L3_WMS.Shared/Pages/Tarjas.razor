@@ -2,19 +2,27 @@
 @layout Layout.MainLayout
 @using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
+@using L3_WMS_Models.WorkFlowManagement;
 @using L3_WMS.Shared.Components;
 @using BlazorBootstrap;
 @using BlazorColumnGridAdvWorks.BlazorBootstrap;
 @using L3_WMS.Shared.Components.AdvWorksToolBar;
 @using Microsoft.JSInterop
 @using System.Globalization;
+@using L3_WMS.Shared.Components.Helpers;
 
 @inject ITarjasService TarjasService;
 @inject ITransportistasService TransportistasService;
+@inject IOperadoresService OperadoresService;
+@inject IVehiculosService VehiculosService;
 @inject IProductosService ProductosService;
 @inject IItemEstadoService ItemEstadoService;
 @inject IFoliosService FoliosService;
+@inject IEmbarquesService EmbarquesService;
+@inject ITarjaTipoOperacionService TarjaTipoOperacionService;
+
 @inject IJSRuntime JSRuntime
+
 
 <PageTitle>Logistica 3 - Administración de Tarjas</PageTitle>
 
@@ -50,7 +58,7 @@
                         </div>
                         <div class="aw-holder-col">
                             <p>Tipo Operación:</p>
-                            <span class="aw-imageconfig aw-imageconfig-user_tipoUsuario">@context.TipoOperacion</span>
+                            <span class="aw-imageconfig aw-imageconfig-user_tipoUsuario">@context.TarjaTipoOperacion?.Nombre</span>
                         </div>
                     </div>
                 </div>
@@ -112,7 +120,7 @@
         </ContentView>
 
         <ContentEdit>
-            <AdvWrksEditer @ref="editer" TItem="Tarja" Data="tarja" Service="TarjasService" OnSuccessfulSave="SuccessfulSave">
+            <AdvWrksEditer @ref="editer" TItem="Tarja" Data="tarja" Service="TarjasService" OnSuccessfulSave="SuccessfulSave" OnSavedItem="OnTarjaSaved">
                 <div id="section" class="aw-section">
                   
                     <div class="aw-section-view-title">
@@ -123,27 +131,44 @@
 
                     <div class="aw-field">
                         <p>Tipo Operación:</p>
-                        <select class="form-control aw-imageconfig aw-imageconfig-user_tipoUsuario" @bind="@context.TipoOperacion" @bind:after="OnTipoOperacionChangedAsync">
-                            @foreach (var tipo in Enum.GetValues(typeof(TipoOperacionTarja)))
+                        <select class="form-control aw-imageconfig aw-imageconfig-user_tipoUsuario" @onchange="OnTipoOperacionChangedAsync">
+                            <option value="0">-- Selecciona el tipo de Operación --</option>
+                            @if (tiposOperacion is not null)
                             {
-                                <option value="@tipo">@tipo</option>
+                                @foreach (var tipo in tiposOperacion)
+                                {
+                                    <option value="@tipo.Id" selected="@IsSelectedTarjaTipoOperacion(tipo.Id)">@tipo.Nombre</option>
+                                }
                             }
                         </select>
                     </div>
                 
-                    <div class="aw-field">
-                        <p>Nombre/Folio:</p>
-                        <TextInput id="tarjaFolioInput"
-                                   class="aw-imageconfig aw-imageconfig-Producto"
-                                   @bind-Value="folioMasked"
-                                   Disabled="true"></TextInput>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <div class="aw-field">
+                                <p>Folio:</p>
+                                <TextInput id="tarjaFolioInput"
+                                           class="aw-imageconfig aw-imageconfig-Produto"
+                                           @bind-Value="folioMasked"
+                                           Disabled="true"></TextInput>
+                            </div>
+                        </div>
+                        <div class="aw-holder-col">
+                            <div class="aw-field">
+                                <p>Estado:</p>
+                                <TextInput id="tarjaEstadoInput"
+                                           class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                           @bind-Value="tarjaStatusText"
+                                           Disabled="true"></TextInput>
+                            </div>
+                        </div>
                     </div>
                     
                 </div>
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>Detalles de Operación</p>
+                        <p>Operaciónes de Maniobra</p>
                     </div>
                     <div class="aw-field">
                         <p>Transportista:</p>
@@ -158,17 +183,77 @@
                             }
                         </select>
                     </div>
+
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
-                            <p>Fecha/Hora Inicio:</p>
-                            <DateInput TValue="DateTime" @bind-Value="@context.FechaHoraInicio" EnableMinMax="false" class="aw-imageconfig aw-imageconfig-user_main" />
+                            <p>Operador:</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-user_company" @onchange="OnOperadorChanged">
+                                <option value="0">-- Selecciona Operador --</option>
+                                @if (operadores is not null)
+                                {
+                                    @foreach (var operador in operadores)
+                                    {
+                                        <option value="@operador.Id" selected="@IsSelectedOperador(operador.Id)">@operador.NombreCompleto</option>
+                                    }
+                                }
+                            </select>
                         </div>
                         <div class="aw-holder-col">
-                            <p>Fecha/Hora Término:</p>
-                            <DateInput TValue="DateTime" @bind-Value="@context.FechaHoraTermino" EnableMinMax="false" class="aw-imageconfig aw-imageconfig-user_main" />
+                            <p>Vehículo:</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-user_company" @onchange="OnVehiculoChanged">
+                                <option value="0">-- Selecciona Vehículo --</option>
+                                @if (vehiculos is not null)
+                                {
+                                    @foreach (var vehiculo in vehiculos)
+                                    {
+                                        <option value="@vehiculo.Id" selected="@IsSelectedVehiculo(vehiculo.Id)">@vehiculo.Placas</option>
+                                    }
+                                }
+                            </select>
                         </div>
                     </div>
+
                 </div>
+
+
+
+
+
+
+             <div id="section" class="aw-section">
+
+                    <div class="aw-section-view-title">
+                        <p>Fechas de Manióbra</p>
+                    </div>
+             
+                    <div class="aw-holder-row">
+
+                         <div class="aw-holder-col">
+                            <p>Fecha/Hora Inicio:</p>
+                            <TextInput id="tarjaFechaInicioInput"
+                                       class="aw-imageconfig aw-imageconfig-user_main"
+                                       @bind-Value="fechaHoraInicioText"
+                                       Disabled="true"></TextInput>
+                         </div>
+                         
+                         <div class="aw-holder-col">
+                                   <p>Fecha/Hora Término:</p>
+                        <TextInput id="tarjaFechaTerminoInput"
+                                   class="aw-imageconfig aw-imageconfig-user_main"
+                                   @bind-Value="fechaHoraTerminoText"
+                                   Disabled="true"></TextInput>
+                          </div>
+                    </div>
+
+
+
+                </div>
+
+
+
+
+
+
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
@@ -202,20 +287,126 @@
                             </select>
                         </div>
                     </div>
+                </div>
+
+
+
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Contenido de Tarja</p>
+                    </div>
+
                     <div class="aw-field">
-                        <p>Estado Mercancía:</p>
-                        <select class="form-control aw-imageconfig aw-imageconfig-NombreCortoProducto" @onchange="OnEstadoChanged">
-                            <option value="0">-- Selecciona Estado --</option>
-                            @if (estados is not null)
-                            {
-                                @foreach (var estado in estados)
-                                {
-                                    <option value="@estado.Id" selected="@IsSelectedEstado(estado.Id)">@estado.Nombre</option>
-                                }
-                            }
-                        </select>
+                 
+                    
+                            <AdvWrksListHierarchy TItem="Tarja"
+                                                  TChildItem="Embarque"
+                                                  @ref="AdvListEmbarques"
+                                                  Parent="tarja"
+                                                  CRender="typeof(Embarques)"
+                                                  ModalContent="EmbarqueModalContent"
+                                                  HeaderIconCssClass="aw-imageconfig-embark"
+                                                  HeaderTitle="Embarques"
+                                                  HeaderButtonText="Nuevo Embarque">
+                                <ChildContent Context="ctxEmbarque">
+                                     <div id="dv-embark" class="w-100 aw-imageconfig-embark aw-imageconfig p-0  ">
+                                    <p class="aw-field" style="text-indent:40px">Embarque - (@ctxEmbarque.Item.Nombre)</p>
+
+                                    <div class="container-fluid row flex-row-reverse">
+                                        <div class="flex-column d-flex  aw-imageconfig aw-imageconfig-magic_icon_macro" style="min-width:fit-content;width:fit-content">
+                                            <p class="toolbar_color_drkorange_text" style="text-decoration:underline;cursor:pointer;padding-left:1.05em"
+                                               @onclick="() => OpenMacroVolumenesAsync(ctxEmbarque.Item)">
+                                                Volumen Automatico
+                                            </p>
+                                        </div>
+                                    </div>
+
+
+                                            <AdvWrksListHierarchy TItem="Embarque"
+                                                          TChildItem="CargoItem"
+                                                          @ref="AdvListCargoItems"
+                                                          Parent="ctxEmbarque.Item"
+                                                          CRender="typeof(CargoItems)"
+                                                          ModalContent="CargoItemModalContent"
+                                                          HeaderIconCssClass="aw-imageconfig-cargoitem"
+                                                          HeaderButtonText="Nuevo Volumen"
+                                                          HeaderTitle="Volumenes">
+                                                          <ChildContent Context="ctxCargoItem">
+                                                              <div id="dv-cargoItem" class="w-100 p-0 border-top container-fluid d-flex row">
+                                                                  <div class="d-flex flex-row align-items-center w-100 gap-2">
+                                                                     
+                                                                      <div class="d-flex align-items-center aw-imageconfig aw-imageconfig-cargoitem " style="flex:1 1 0; min-width:0;">
+
+                                                                          <div style="min-width:80px; margin-left:2em!important;width:fit-content " class="ms-2 ">
+                                                                               <p class="aw-field " style="overflow:hidden; white-space:nowrap;padding-left:5px!important;width:100px!important">
+                                                                                 <label style="color:#FD734B !important">
+                                                                                                                                @(((ctxCargoItem.Item.Identificador?.Embalaje?.Nombre?.Length ?? 0) > 10
+                                                                                                                                ? $"{ctxCargoItem.Item.Identificador!.Embalaje!.Nombre.Substring(0, 10)}:..."
+                                                                                                                                : (ctxCargoItem.Item.Identificador?.Embalaje?.Nombre ?? "Sin embalaje")))
+                                                                                                                                </label>
+                                                                              </p>
+                                                                          </div>
+
+                                                                          <div style="min-width:80px;margin-left: 0.2em!important;width:fit-content" class="ms-2 ">
+                                                                              @{
+                                                                                  string identificacion = $"{ctxCargoItem.Item.Identificador?.Embalaje?.NombreCorto ?? string.Empty} - {ctxCargoItem.Item.Identificador?.Codigo ?? ""}";
+                                                                              }
+                                                            <p class="aw-field " style="overflow:hidden;padding:0px!important;text-indent:0px;width:100px!important">
+                                                                @(((identificacion?.Length ?? 0) > 15
+                                                                    ? $"{identificacion?.Substring(0, 15)}..."
+                                                                    : (identificacion ?? "")))
+                                                            </p>
+
+                                                                          </div>
+  
+                                                                          <div style="min-width:80px; margin-left:.2em!important;width:fit-content " class="ms-2 ">
+                                                            <p class="aw-field " style="overflow:hidden;padding-left:5px!important;text-indent:0px;;width:100px!important">
+                                                                                <label style="color:#FD734B !important">Lote:&nbsp;&nbsp;</label> @(((ctxCargoItem.Item.Identificador?.Lote.Length ?? 0) > 10
+                                                                                                                                                ? $"{ctxCargoItem.Item.Identificador?.Lote.Substring(0, 10)}..."
+                                                                                                                                                : (ctxCargoItem.Item.Identificador?.Lote ?? "Sin embalaje")))
+                                                                            </p>
+                                                                        </div>
+
+                                                                           <div style="min-width:80px; margin-left:.2em!important;width:fit-content " class="ms-2 ">
+                                                            <p class="aw-field " style="overflow:hidden;padding-left:5px!important;text-indent:0px;;width:100px!important">
+                                                                                <label style="color:#FD734B !important">Peso:&nbsp;&nbsp;</label> @ctxCargoItem.Item.Identificador?.Embalaje?.PesoMaximo
+                                                                            </p>
+                                                                        </div>
+
+
+                                                                    <div style="min-width:80px; margin-left:.2em!important;width:fit-content " class="ms-2 ">
+                                                                        <p class="aw-field " style="overflow:hidden;padding-left:5px!important;text-indent:0px;width:160px!important">
+                                                                            <label style="color:#FD734B !important">Estado Producto:&nbsp;&nbsp;</label> @(ctxCargoItem?.Item?.Estado?.Nombre ?? "Sin estado")
+                                                                        </p>
+                                                                    </div>
+
+
+
+
+                                                                      </div>
+
+                                                                
+                                                            </div>
+                                   
+                                                              
+                                                              </div>
+                                                          </ChildContent>
+                                            </AdvWrksListHierarchy>
+
+
+
+
+                                  </div>
+                                </ChildContent>
+                            </AdvWrksListHierarchy>
+                   
                     </div>
                 </div>
+
+
+
+
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
@@ -230,9 +421,15 @@
                         <textarea class="form-control" rows="4" @bind="@context.Observaciones" placeholder="Observaciones adicionales"></textarea>
                     </div>
                 </div>
+
+
+
+
             </AdvWrksEditer>
         </ContentEdit>
     </AdvWrksTabber>
+
+    <MacroVolumenes @ref="macroVolumenes" OnGenerated="OnMacroVolumenesGeneratedAsync" />
 </div>
 
 @code {
@@ -244,23 +441,71 @@
     private Boolean isEditing = false;
 
     private List<Transportista>? transportistas;
+    private List<Operador>? operadores;
+    private List<Vehiculo>? vehiculos;
     private List<Producto>? productos;
     private List<Clasificacion>? clasificaciones;
     private List<ItemEstado>? estados;
+    private List<TarjaTipoOperacion>? tiposOperacion;
 
     private int? selectedTransportistaId;
+    private int? selectedOperadorId;
+    private int? selectedVehiculoId;
     private int? selectedProductoId;
     private int? selectedClasificacionId;
     private int? selectedEstadoId;
+    private int? selectedTarjaTipoOperacionId;
+    private TipoOperacionTarja? selectedTipoOperacion;
     private int? folioConsecutivo;
     private string folioMasked = string.Empty;
     private string folioNomenclatura = string.Empty;
+    private string tarjaStatusText = string.Empty;
+    private string fechaHoraInicioText = string.Empty;
+    private string fechaHoraTerminoText = string.Empty;
+
+    private AdvWrksListHierarchy<Tarja,Embarque>? AdvListEmbarques;
+    private AdvWrksListHierarchy<Embarque, CargoItem>? AdvListCargoItems;
+
+    private Embarque? selectedEmbarque;
+
+    private List<Embarque> Embarques => tarja.Embarques ??= new List<Embarque>();
+
+    private async Task OnAddEmbarqueTray(TrayFetchArgs args)
+    {
+        if (string.IsNullOrWhiteSpace(args.nombre))
+        {
+            return;
+        }
+
+        var embarque = new Embarque
+        {
+            Nombre = args.nombre,
+            IdEmbarque = args.nombre,
+            ParentId = tarja.Id ?? 0,
+            ParentName = tarja.EnitityType ?? string.Empty,
+            Parent = tarja
+        };
+
+        args.value = embarque;
+        await NotifyEmbarquesStateChangedAsync();
+    }
+
+    private Task OnEmbarqueSelected(Embarque embarque)
+    {
+        selectedEmbarque = embarque;
+        return Task.CompletedTask;
+    }
+
+    private Task NotifyEmbarquesStateChangedAsync()
+    {
+        return InvokeAsync(StateHasChanged);
+    }
 
     private List<KeyValuePair<String, String>> columnsDefinition = new()
     {
         new KeyValuePair<String,String>("Folio","Id"),
         new KeyValuePair<String,String>("Nombre","Nombre"),
-        new KeyValuePair<String,String>("Tipo Operación","TipoOperacion"),
+        new KeyValuePair<String,String>("Tipo Operación","TarjaTipoOperacion.Nombre"),
         new KeyValuePair<String,String>("Transportista","Transportista.NombreComercial"),
         new KeyValuePair<String,String>("Producto","Producto.Nombre"),
         new KeyValuePair<String,String>("Fecha Inicio","FechaHoraInicio"),
@@ -290,30 +535,64 @@
 
     protected void DataTarjaChanged(Tarja LoadedTarja)
     {
+        tarja.StageChanged -= OnTarjaStageChanged;
         tarja = LoadedTarja;
+        tarja.StageChanged += OnTarjaStageChanged;
+
         selectedTransportistaId = tarja.Transportista?.Id;
+        selectedOperadorId = tarja.Operador?.Id;
+        selectedVehiculoId = tarja.Vehiculo?.Id;
         selectedProductoId = tarja.Producto?.Id;
         selectedClasificacionId = tarja.Clasificacion?.Id;
-        //selectedEstadoId = tarja.EstadoMercancia?.Id;
+        operadores = tarja.Transportista?.Operadores?.ToList() ?? new List<Operador>();
+        vehiculos = tarja.Transportista?.Vehiculos?.ToList() ?? new List<Vehiculo>();
         clasificaciones = tarja.Producto?.Clasificaciones?.ToList() ?? new List<Clasificacion>();
         folioMasked = tarja.Nombre;
         folioNomenclatura = string.Empty;
+        tarjaStatusText = tarja.Status.ToString();
+        SetFechasManiobraText();
+        selectedTarjaTipoOperacionId = tarja.TarjaTipoOperacion?.Id;
     }
 
     protected async Task newTarja()
     {
         isEditing = false;
+        tarja.StageChanged -= OnTarjaStageChanged;
         tarja = new Tarja();
+        tarja.StageChanged += OnTarjaStageChanged;
+
         selectedTransportistaId = null;
+        selectedOperadorId = null;
+        selectedVehiculoId = null;
         selectedProductoId = null;
         selectedClasificacionId = null;
         selectedEstadoId = null;
+        operadores = new List<Operador>();
+        vehiculos = new List<Vehiculo>();
         clasificaciones = new List<Clasificacion>();
         folioConsecutivo = null;
         folioMasked = string.Empty;
         folioNomenclatura = string.Empty;
+        tarjaStatusText = tarja.Status.ToString();
+        SetFechasManiobraText();
+        selectedTarjaTipoOperacionId = null;
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = tarja, tabType = AdvWrksTabber.TabType.edit });
     }
+
+    private void SetFechasManiobraText()
+    {
+        fechaHoraInicioText = FormatFechaManiobra(tarja.FechaHoraInicio);
+        fechaHoraTerminoText = FormatFechaManiobra(tarja.FechaHoraTermino);
+    }
+
+    private static string FormatFechaManiobra(DateTime value)
+    {
+        return value == default
+            ? "-- Sin fecha aun --"
+            : value.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"));
+    }
+
+
 
     public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
     {
@@ -322,7 +601,15 @@
             await fillTransportistas();
             await fillProductos();
             await fillEstados();
+            await fillTiposOperacion();
+            await setEditEmbarquesList();
         }
+    }
+
+    private async Task setEditEmbarquesList()
+    {
+        AdvListEmbarques!.SetState(ListState.Inserting);
+        await Task.CompletedTask;
     }
 
     private async Task fillTransportistas()
@@ -340,85 +627,43 @@
         estados = await ItemEstadoService.GetAllRecordsAsync();
     }
 
-    private void OnTransportistaChanged(ChangeEventArgs args)
+    private async Task fillOperadores()
+    {
+        var transportistaSeleccionado = transportistas?.FirstOrDefault(t => t.Id == selectedTransportistaId);
+        operadores = transportistaSeleccionado?.Operadores?.ToList() ?? new List<Operador>();
+    }
+
+    private async Task fillVehiculos()
+    {
+        var transportistaSeleccionado = transportistas?.FirstOrDefault(t => t.Id == selectedTransportistaId);
+        vehiculos = transportistaSeleccionado?.Vehiculos?.ToList() ?? new List<Vehiculo>();
+    }
+
+    private async Task fillTiposOperacion()
+    {
+        tiposOperacion = await TarjaTipoOperacionService.GetAllRecordsAsync();
+    }
+
+    private bool IsSelectedTarjaTipoOperacion(int? id)
+        => selectedTarjaTipoOperacionId.HasValue && selectedTarjaTipoOperacionId.Value == id;
+
+    private async Task OnTipoOperacionChangedAsync(ChangeEventArgs args)
     {
         if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
         {
-            selectedTransportistaId = null;
-            tarja.Transportista = null;
+            selectedTarjaTipoOperacionId = null;
+            tarja.TarjaTipoOperacion = null!;
+            folioConsecutivo = null;
+            folioMasked = string.Empty;
+            folioNomenclatura = string.Empty;
+            tarja.Nombre = string.Empty;
             return;
         }
 
-        selectedTransportistaId = id;
-        var transportistaSeleccionado = transportistas?.FirstOrDefault(t => t.Id == id);
-        tarja.Transportista = transportistaSeleccionado ?? new Transportista { Id = id };
-    }
+        selectedTarjaTipoOperacionId = id;
+        var tipoSeleccionado = tiposOperacion?.FirstOrDefault(t => t.Id == id);
+        tarja.TarjaTipoOperacion = tipoSeleccionado ?? new TarjaTipoOperacion { Id = id };
 
-    private void OnProductoChanged(ChangeEventArgs args)
-    {
-        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
-        {
-            selectedProductoId = null;
-            selectedClasificacionId = null;
-            tarja.Producto = null;
-            tarja.Clasificacion = null;
-            clasificaciones = new List<Clasificacion>();
-            return;
-        }
-
-        selectedProductoId = id;
-        var productoSeleccionado = productos?.FirstOrDefault(p => p.Id == id);
-        tarja.Producto = productoSeleccionado ?? new Producto { Id = id };
-        clasificaciones = productoSeleccionado?.Clasificaciones?.ToList() ?? new List<Clasificacion>();
-
-        if (clasificaciones.Count > 0)
-        {
-            var firstClasificacion = clasificaciones[0];
-            selectedClasificacionId = firstClasificacion.Id;
-            tarja.Clasificacion = firstClasificacion;
-        }
-        else
-        {
-            selectedClasificacionId = null;
-            tarja.Clasificacion = null;
-        }
-    }
-
-    private void OnClasificacionChanged(ChangeEventArgs args)
-    {
-        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
-        {
-            selectedClasificacionId = null;
-            tarja.Clasificacion = null;
-            return;
-        }
-
-        selectedClasificacionId = id;
-        var clasificacionSeleccionada = clasificaciones?.FirstOrDefault(c => c.Id == id);
-        tarja.Clasificacion = clasificacionSeleccionada ?? new Clasificacion { Id = id };
-    }
-
-    private void OnEstadoChanged(ChangeEventArgs args)
-    {
-        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
-        {
-            selectedEstadoId = null;
-          //  tarja.EstadoMercancia = null;
-            return;
-        }
-
-        selectedEstadoId = id;
-        var estadoSeleccionado = estados?.FirstOrDefault(e => e.Id == id);
-        //tarja.EstadoMercancia = estadoSeleccionado ?? new ItemEstado { Id = id };
-    }
-
-    private bool IsSelectedTransportista(int? id) => selectedTransportistaId.HasValue && selectedTransportistaId.Value == id;
-    private bool IsSelectedProducto(int? id) => selectedProductoId.HasValue && selectedProductoId.Value == id;
-    private bool IsSelectedClasificacion(int? id) => selectedClasificacionId.HasValue && selectedClasificacionId.Value == id;
-    private bool IsSelectedEstado(int? id) => selectedEstadoId.HasValue && selectedEstadoId.Value == id;
-
-    private async Task OnTipoOperacionChangedAsync()
-    {
         var nextConsecutivo = await GetNextFolioConsecutivoAsync();
         folioConsecutivo = nextConsecutivo;
         folioMasked = FormatFolioMasked(folioNomenclatura, nextConsecutivo);
@@ -426,8 +671,6 @@
 
         await InvokeAsync(StateHasChanged);
     }
-
-
 
     private async Task<int> GetNextFolioConsecutivoAsync()
     {
@@ -438,15 +681,19 @@
             return 0;
         }
 
-        var tipoOperacion = tarja.TipoOperacion.ToString();
+        var tipoOperacion = tarja.TarjaTipoOperacion?.Nombre.ToString() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(tipoOperacion))
+        {
+            folioNomenclatura = string.Empty;
+            return 0;
+        }
+
         var folio = folios.FirstOrDefault(f =>
             string.Equals(f.Nombre, tipoOperacion, StringComparison.OrdinalIgnoreCase));
 
         folioNomenclatura = folio?.Nomenclatura ?? string.Empty;
         return folio?.Consecutivo ?? 0;
     }
-
-
 
     private static string FormatFolioMasked(string nomenclatura, int consecutivo)
     {
@@ -460,9 +707,40 @@
 
     private async Task SuccessfulSave()
     {
+
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = tarja, tabType = AdvWrksTabber.TabType.list });
         SetToolbarState(AdvWrksTabber.TabType.list);
+
+
+
     }
+
+    private Task OnTarjaSaved(Tarja savedTarja)
+    {
+        tarja.Id = savedTarja.Id;
+        var stage = tarja.Stages.First(s => s.Status == TarjaEstados.Capturada);
+        tarja.SetStage(stage);
+        //tarjaStatusText = savedTarja.Status.ToString();
+        return InvokeAsync(StateHasChanged);
+    }
+
+    
+    private async void OnTarjaStageChanged(object? sender, StageChangedEventArgs<TarjaEstados> args)
+    {
+
+        
+        tarjaStatusText = args.Status.ToString();
+
+        var updated = await TarjasService.UpdateRecordAsync(tarja);
+        if (!updated)
+        {
+            // await JSRuntime.InvokeVoidAsync("alert", "No se pudo actualizar el estado ni el historial.");
+            return;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
 
     private async Task CancelEditAsync()
     {
@@ -544,4 +822,152 @@
             StateHasChanged();
         }
     }
-}
+
+    private RenderFragment<Embarque> EmbarqueModalContent => embarques => @<Embarques />;
+
+    private RenderFragment<CargoItem> CargoItemModalContent => cargoItem => @<CargoItems />;
+
+    private MacroVolumenes macroVolumenes = default!;
+
+    private async Task OpenMacroVolumenesAsync(Embarque embarque)
+    {
+        selectedEmbarque = embarque;
+        await macroVolumenes.ShowAsync();
+    }
+
+    private async Task OnMacroVolumenesGeneratedAsync(List<CargoItem> items)
+    {
+        if (selectedEmbarque is null || items.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var item in items)
+        {
+            item.Embarque = selectedEmbarque;
+            item.EmbarqueId = selectedEmbarque.Id ?? 0;
+            selectedEmbarque.CargoItems.Add(item);
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+
+
+    private void OnTransportistaChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
+        {
+            selectedTransportistaId = null;
+            selectedOperadorId = null;
+            selectedVehiculoId = null;
+            operadores = new List<Operador>();
+            vehiculos = new List<Vehiculo>();
+            tarja.Transportista = null;
+            tarja.Operador = null;
+            tarja.Vehiculo = null;
+            return;
+        }
+
+        selectedTransportistaId = id;
+        var transportistaSeleccionado = transportistas?.FirstOrDefault(t => t.Id == id);
+        tarja.Transportista = transportistaSeleccionado ?? new Transportista { Id = id };
+
+        operadores = transportistaSeleccionado?.Operadores?.ToList() ?? new List<Operador>();
+        vehiculos = transportistaSeleccionado?.Vehiculos?.ToList() ?? new List<Vehiculo>();
+        selectedOperadorId = null;
+        selectedVehiculoId = null;
+        tarja.Operador = null;
+        tarja.Vehiculo = null;
+    }
+
+    private void OnProductoChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
+        {
+            selectedProductoId = null;
+            selectedClasificacionId = null;
+            tarja.Producto = null;
+            tarja.Clasificacion = null;
+            clasificaciones = new List<Clasificacion>();
+            return;
+        }
+
+        selectedProductoId = id;
+        var productoSeleccionado = productos?.FirstOrDefault(p => p.Id == id);
+        tarja.Producto = productoSeleccionado ?? new Producto { Id = id };
+        clasificaciones = productoSeleccionado?.Clasificaciones?.ToList() ?? new List<Clasificacion>();
+
+        if (clasificaciones.Count > 0)
+        {
+            var firstClasificacion = clasificaciones[0];
+            selectedClasificacionId = firstClasificacion.Id;
+            tarja.Clasificacion = firstClasificacion;
+        }
+        else
+        {
+            selectedClasificacionId = null;
+            tarja.Clasificacion = null;
+        }
+    }
+
+    private void OnClasificacionChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
+        {
+            selectedClasificacionId = null;
+            tarja.Clasificacion = null;
+            return;
+        }
+
+        selectedClasificacionId = id;
+        var clasificacionSeleccionada = clasificaciones?.FirstOrDefault(c => c.Id == id);
+        tarja.Clasificacion = clasificacionSeleccionada ?? new Clasificacion { Id = id };
+    }
+
+    private void OnEstadoChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
+        {
+            selectedEstadoId = null;
+            return;
+        }
+
+        selectedEstadoId = id;
+    }
+
+    private void OnOperadorChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
+        {
+            selectedOperadorId = null;
+            tarja.Operador = null;
+            return;
+        }
+
+        selectedOperadorId = id;
+        var operadorSeleccionado = operadores?.FirstOrDefault(o => o.Id == id);
+        tarja.Operador = operadorSeleccionado ?? new Operador { Id = id };
+    }
+
+    private void OnVehiculoChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
+        {
+            selectedVehiculoId = null;
+            tarja.Vehiculo = null;
+            return;
+        }
+
+        selectedVehiculoId = id;
+        var vehiculoSeleccionado = vehiculos?.FirstOrDefault(v => v.Id == id);
+        tarja.Vehiculo = vehiculoSeleccionado ?? new Vehiculo { Id = id };
+    }
+
+    private bool IsSelectedTransportista(int? id) => selectedTransportistaId.HasValue && selectedTransportistaId.Value == id;
+    private bool IsSelectedOperador(int? id) => selectedOperadorId.HasValue && selectedOperadorId.Value == id;
+    private bool IsSelectedVehiculo(int? id) => selectedVehiculoId.HasValue && selectedVehiculoId.Value == id;
+    private bool IsSelectedProducto(int? id) => selectedProductoId.HasValue && selectedProductoId.Value == id;
+    private bool IsSelectedClasificacion(int? id) => selectedClasificacionId.HasValue && selectedClasificacionId.Value == id;
+    private bool IsSelectedEstado(int? id) => selectedEstadoId.HasValue && selectedEstadoId.Value == id;
+    }

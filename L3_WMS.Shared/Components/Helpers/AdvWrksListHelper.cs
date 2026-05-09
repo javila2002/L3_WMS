@@ -9,13 +9,14 @@ namespace L3_WMS.Shared.Components.Helpers
         ComplexModel
     }
 
-    public enum ModelContentResponse
+    public enum ModalContentResponse
     {
         Ok,
         Inserted,
         Edited,
         Deleted,
-        Refresh
+        Refresh,
+        Canceled
     }
 
 
@@ -25,6 +26,7 @@ namespace L3_WMS.Shared.Components.Helpers
         Updating,
         Inserting
     }
+
     public enum AdvWrksListModalStatus
     {
         ISReading,

@@ -74,6 +74,11 @@ namespace L3_WMS.Web.Services
         }
 
 
+        public async Task<bool> UpdateRecordAsync(Usuario usuario)
+        {
+            return true;
+        }
+
 
         public String Version
         {

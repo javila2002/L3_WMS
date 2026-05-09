@@ -168,6 +168,11 @@ namespace L3_WMS.Web.Services
         }
 
 
+        public async Task<bool> UpdateRecordAsync(Role role)
+        {
+            return true;
+        }
+
 
         public string Version
         {

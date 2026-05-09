@@ -6,4 +6,6 @@ namespace L3_WMS.Shared.Services
     {
         public new String? Version { get; }
     }
+
+
 }

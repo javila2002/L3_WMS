@@ -61,6 +61,11 @@ namespace L3_WMS.Web.Services
             throw new NotImplementedException();
         }
 
-     
+        public async Task<bool> UpdateRecordAsync(Compania compania)
+        {
+            return true;
+        }
+
+
     }
 }

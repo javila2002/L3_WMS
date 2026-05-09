@@ -82,17 +82,45 @@ namespace L3_WMS_API.Controllers
         [HttpPost]
         public async Task<ActionResult<InventarioItem>> PostInventarioItem(InventarioItem inventarioItem)
         {
+            if (inventarioItem.Compania is not null)
+            {
+                _context.Entry(inventarioItem.Compania).State = EntityState.Unchanged;
+            }
 
+            if (inventarioItem.Clasificacion is not null)
+            {
+                _context.Entry(inventarioItem.Clasificacion).State = EntityState.Unchanged;
+            }
 
-            inventarioItem.Compania = null;
-            inventarioItem.Clasificacion = null;
-            inventarioItem.Producto = null;
-            inventarioItem.Identificador!.Embalaje = null;
-            inventarioItem.Estancia!.Estado = null;
+            if (inventarioItem.Producto is not null)
+            {
+                _context.Entry(inventarioItem.Producto).State = EntityState.Unchanged;
+            }
 
-            inventarioItem.Localizacion!.Almacen = null;
-            inventarioItem.Localizacion!.Bahia = null;
-            inventarioItem.Localizacion!.Rack = null;
+            if (inventarioItem.Identificador?.Embalaje is not null)
+            {
+                _context.Entry(inventarioItem.Identificador.Embalaje).State = EntityState.Unchanged;
+            }
+
+            if (inventarioItem.Estancia?.Estado is not null)
+            {
+                _context.Entry(inventarioItem.Estancia.Estado).State = EntityState.Unchanged;
+            }
+
+            if (inventarioItem.Localizacion?.Almacen is not null)
+            {
+                _context.Entry(inventarioItem.Localizacion.Almacen).State = EntityState.Unchanged;
+            }
+
+            if (inventarioItem.Localizacion?.Bahia is not null)
+            {
+                _context.Entry(inventarioItem.Localizacion.Bahia).State = EntityState.Unchanged;
+            }
+
+            if (inventarioItem.Localizacion?.Rack is not null)
+            {
+                _context.Entry(inventarioItem.Localizacion.Rack).State = EntityState.Unchanged;
+            }
 
             _context.InventarioItems.Add(inventarioItem);
             await _context.SaveChangesAsync();

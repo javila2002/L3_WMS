@@ -435,10 +435,12 @@ table[id^="AdvWksGrid"] tbody tr td.text-start {
     .aw-section .aw-field span,
     .aw-section .aw-field input,
     .aw-section .aw-field select,
+
     .aw-section .aw-holder-row .aw-holder-col span,
     .aw-section .aw-holder-row .aw-holder-col input:not([type="date"]),
     .aw-section .aw-holder-row .aw-holder-col select,
-    .aw-section .aw-holder-row .aw-holder-col utc-to-local {
+    .aw-section .aw-holder-row .aw-holder-col utc-to-local
+    {
         line-height: 32px;
         height: 30px;
         background-color: #f5f2f2;
@@ -459,7 +461,7 @@ div[id="onlyreader"] {
     background-color: #f5f2f2;
     display: flex;
     border-radius: 8px 8px;
-    text-indent: 33px;
+    text-indent: 5px;
     font-size: .92rem !important;
     font-weight: 620 !important;
     color: #103352;
@@ -467,12 +469,17 @@ div[id="onlyreader"] {
     font-variation-settings: "opsz" 40,"wght" 620;
     opacity: .8;
 }
+
+div[id="onlyreader"] p  {
+  height:30px!important;
+  /* padding: 0px; */
+}
     
     
           .aw-section .aw-holder-row .aw-holder-col .list-group-item
         , .aw-section .aw-field .list-group-item{
             line-height: 32px;
-            height: 30px;
+            height: fit-content;
             background-color: #f5f2f2;
             border: none;
             margin: 0px;
@@ -482,7 +489,6 @@ div[id="onlyreader"] {
 
             .aw-section .aw-holder-row .aw-holder-col .list-group-item .list-group-item-template {
                 padding: 3px !important;
-                /* height: 22px; */
                 line-height: 22px;
                 margin: 0px;
                 text-indent: 33px;
@@ -495,7 +501,6 @@ div[id="onlyreader"] {
                 margin-top: 0px;
                 margin-left: 2px;
                 padding: 2px;
-                /* border: 1px solid green; */
                 margin-bottom: 2px;
             }
             .aw-section .aw-holder-row .aw-holder-col .list-group-item .list-group-item-icon {
@@ -667,7 +672,15 @@ div#title_circle p:nth-child(2) {
 }
 
 
+.aw-imageconfig-user_main {
+    background-image: url("img/user_main.png");
+}
 
+
+
+.aw-imageconfig-embark {
+    background-image: url("img/Embark.png");
+}
 
 
 
@@ -697,6 +710,26 @@ div#title_circle p:nth-child(2) {
 
 
 
+.aw-imageconfig-cargoitem {
+    background-image: url("img/CargoItem.png");
+}
+
+
+.aw-imageconfig-magic_icon_macro {
+    background-image: url("img/magic_icon_macro.png");
+}
+
+
+
+
+.aw-imageconfig-warehouse {
+    background-image: url("img/warehouse_icon.png");
+}
+
+
+
+
+
 .aw-imageconfig-keycode {
     background-image: url("img/key_code.png");
 }
@@ -707,7 +740,7 @@ div#title_circle p:nth-child(2) {
     background-position-y:6px;
 }
 
-.aw-imageconfig-Clasification {
+.aw-imageconfig-Clasificacion {
     background-image: url("img/clasification.png");
     background-size: 15px 15px;
     background-position-y: 6px;
@@ -771,6 +804,9 @@ div#title_circle p:nth-child(2) {
 .list_bracer {
     flex: auto;
     padding: 1px;
+    height:fit-content;
+    padding:2px
+    
    /* border: 1px solid #dee2e6;*/
     
 }
@@ -791,7 +827,7 @@ background-position: 0px 0px;
 }
 
 .AdvWrks_TB_Button {
-    /* border-radius: 8px 8px 8px 8px; */
+    border-radius: 8px 8px 8px 8px;
     cursor: pointer;
     height:29px;
 }
@@ -1174,11 +1210,13 @@ div[id^="DivWrapperADVWrks"] {
 
 
     .advwrks-toolbar-extra div {
-        background-color: transparent !important;
-        /*border-right: 1px dashed #ff655036;*/
+        background-color: #7c727217 !important;
+        border-right: 1px dashed #ff65500f;
         display: flex !important;
+        --bs-border-radius: 4px;
         padding-right: 5px;
         width: 100%;
+        padding-left: 8px!important;
     }
 
 
@@ -1219,24 +1257,3 @@ div[id^="DivWrapperADVWrks"] {
 
 }
 
-
-.aw-button-operative-sub {
-    font-size: 0.80em !important;
-    font-weight: normal !important;
-    color: #ffffff !important;
-    border-radius: 8px;
-    height: 33px;
-    /* padding:8px; */
-    width: 111px;
-    border:none!important;
-    background-color:#6da2d7
-}
-
-div[id^="AdvWrksListMiniTool"] button div p {
-    background-position-y: 7px
-}
-
-div[id^="IAdwWrksListNotifiable-modalToolbar"] div div div button div p {
-    height:14px!important;
-    line-height:14px!important
-}

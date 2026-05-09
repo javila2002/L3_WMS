@@ -94,7 +94,7 @@
                                 }
                             </select>
                         </div>
-                   
+                  
                 </div>
 
 
@@ -151,8 +151,6 @@
 </div>
 
 @code {
-
-
 
     [SupplyParameterFromQuery(Name = "token")]
     public string token { get; set; } = string.Empty;
@@ -211,7 +209,7 @@
             }
 
             //TODO: JOUSE, REVISA SI AQUI QUIERES EL AUTOMATIC LOGIN, O SI NECESITA SER HASTA QUE SE CUMPLA ALGUNA OTRA CONDICIÓN
-            SendToHomeIfUserAlreadyLogged();
+            //SendToHomeIfUserAlreadyLogged();
         }
     }
 

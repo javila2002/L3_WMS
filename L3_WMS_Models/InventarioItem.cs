@@ -34,18 +34,7 @@ namespace L3_WMS_Models
         public Localizacion? Localizacion { get; set; }
       
 
-        //public InventarioItemSkeleton ToSkeleton()
-        //{
-        //    return new InventarioItemSkeleton
-        //    {
-        //        Id = this.Id,
-        //        Nombre = this.Nombre,
-        //        ProductoId = Producto?.Id,
-        //        ClasificacionId = this.ClasificacionId,
-        //        CompaniaId = this.CompaniaId
-        //    };
-        //}
-
+      
 
     }
 }

@@ -40,15 +40,15 @@ namespace L3_WMS.Web.Services
             return null;
         }
 
-        public async Task<ItemEstado?> UpdateRecordAsync(ItemEstado item)
+        public async Task<bool> UpdateRecordAsync(ItemEstado item)
         {
             var fullUri = new Uri(_http.BaseAddress!, $"api/ItemEstado/{item.Id}");
             var resp = await _http.PutAsJsonAsync(fullUri, item);
             if (resp.IsSuccessStatusCode)
             {
-                return await resp.Content.ReadFromJsonAsync<ItemEstado>();
+                return true;
             }
-            return null;
+            return false;
         }
 
         public async Task<bool> DeleteRecordAsync(int id)

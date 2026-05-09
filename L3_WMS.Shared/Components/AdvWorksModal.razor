@@ -51,6 +51,25 @@
             </div>
         </div>
     </div>
+
+    <div class="adv-modal_general align-self-center modal-dialog fade @(MostrarConfirm ? "show d-block" : "d-none")">
+
+        <div class="adv-modal_general_content modal-content text-center p-4 dms-dialog">
+            <div class="adv-modal-title azul_profundo_principal">
+                <div class="adv-modal-title-icon aw-imageconfig @IconClass"></div>
+                <span class="adv-modal-title-text">@TitleText</span>
+            </div>
+            <div class="flex-column">
+                <img src="_content/L3_WMS.Shared/img/exclamation_confirmation.png" />
+            </div>
+            <p id="msg_title_confirm_@(Guid.NewGuid())" class="dms_ptitle_prdialog">@MsgTitleConfirm</p>
+            <p id="msg_content_confirm_@(Guid.NewGuid())" class="dms_pmessage_prdialog">@MsgContentConfirm</p>
+            <div class="d-flex justify-content-center gap-2">
+                <button class="dms_btn_initial_adjs Button_Initial azul_profundo_principal font_style_label_init" @onclick="@ConfirmOk">Eliminar</button>
+                <button class="dms_btn_initial_adjs Button_Initial font_style_label_init" @onclick="@ConfirmCancel">Cancelar</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 @code {
@@ -78,6 +97,12 @@
     [Parameter]
     public string MsgContentCompletedFail { get; set; } = string.Empty;
 
+    [Parameter]
+    public string MsgTitleConfirm { get; set; } = string.Empty;
+
+    [Parameter]
+    public string MsgContentConfirm { get; set; } = string.Empty;
+
 
     [CascadingParameter]
     public ComponentBase Parent { get; set; } = default!;
@@ -87,6 +112,9 @@
     public bool MostrarPogress { get; set; } = false;
     public bool MostrarCompletedOk { get; set; } = false;
     public bool MostrarCompletedFail { get; set; } = false;
+    public bool MostrarConfirm { get; set; } = false;
+
+    private TaskCompletionSource<bool>? confirmTcs;
 
     [Parameter]
     public EventCallback OnModalStatusChanged { get; set; }
@@ -129,12 +157,45 @@
         await NotifyParentStateChangedAsync();
     }
 
+    public async Task<bool> ConfirmAsync(string title, string message)
+    {
+        TitleText = title ?? string.Empty;
+        MsgTitleConfirm = "Confirmación";
+        MsgContentConfirm = message ?? string.Empty;
+        MostrarSpinner = true;
+        MostrarConfirm = true;
+        confirmTcs = new TaskCompletionSource<bool>();
+
+        StateHasChanged();
+        await NotifyParentStateChangedAsync();
+
+        return await confirmTcs.Task;
+    }
+
+    private void ConfirmOk()
+    {
+        MostrarConfirm = false;
+        MostrarSpinner = false;
+        StateHasChanged();
+        confirmTcs?.TrySetResult(true);
+    }
+
+    private void ConfirmCancel()
+    {
+        MostrarConfirm = false;
+        MostrarSpinner = false;
+
+        StateHasChanged();
+        confirmTcs?.TrySetResult(false);
+    }
+
     public void Spinner_CloseAll()
     {
         MostrarPogress = false;
         MostrarCompletedFail = false;
         MostrarCompletedOk = false;
         MostrarSpinner = false;
+        MostrarConfirm = false;
 
         StateHasChanged();
         OnModalClosedOk.InvokeAsync(null);

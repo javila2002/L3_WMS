@@ -1,0 +1,217 @@
+@implements IAdwWrksListNotifiable<Departamento>
+
+@using L3_WMS.Shared.Services;
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using L3_WMS_Models;
+@using L3_WMS_Models.Helper
+@using Microsoft.JSInterop
+
+
+<div id="IAdwWrksListNotifiable-modalToolbar">
+    <AdvWrksToolBar>
+        <AdvWorksButtons>
+            <AdvWorksButton OnClick="SubmitEditerAsync"
+                            CssClass="advwrks-toolbar-extra"
+                            CssIconClass="aw-imageconfig-ActualizarIcon">
+                Guardar
+            </AdvWorksButton>
+            <AdvWorksButton OnClick="NotifyOkAsync"
+                            CssClass="advwrks-toolbar-extra"
+                            CssIconClass="aw-imageconfig-CancelIcon">
+                Cancelar
+            </AdvWorksButton>
+        </AdvWorksButtons>
+    </AdvWrksToolBar>
+</div>
+
+<AdvWrksTabber @ref="tabber_Internal" OnTabChanged="HandleTabChanged">
+
+    <ContentView>
+        <AdvWrksViewer TItem="Departamento" Data="departamento" @ref="@viewer" DataChanged="@DataDepartamentoChanged">
+            <div class="aw-section">
+                <div class="aw-section-view-title">
+                    <p>Departamento</p>
+                </div>
+
+                <div class="aw-field">
+                    <p>Descripción:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Descripcion</span>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Número:</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_main">@context.Numero</span>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Id:</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_main">@context.Id</span>
+                    </div>
+                </div>
+            </div>
+        </AdvWrksViewer>
+
+        <button class="aw-button-operative-sub" @onclick="NotifyOkAsync">Ok</button>
+    </ContentView>
+
+    <ContentEdit>
+        <AdvWrksEditer @ref="editer"
+                       TItem="Departamento"
+                       Data="departamento"
+                       OnSuccessfulSave="SuccessfulSave"
+                       IsOKDialogOverride="true"
+                       OnOverrideService="HandleOverrideServiceAsync">
+
+            <div id="section" class="aw-section">
+                <div class="aw-section-view-title">
+                    <p>Departamento</p>
+                </div>
+
+                <div class="aw-field">
+                    <p>Descripción:</p>
+                    <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Descripcion"></TextInput>
+                </div>
+
+                <div class="aw-holder-row">
+                    <div class="aw-holder-col">
+                        <p>Número:</p>
+                        <NumberInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Numero"></NumberInput>
+                    </div>
+                    <div class="aw-holder-col">
+                        <p>Id:</p>
+                        <NumberInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Id"></NumberInput>
+                    </div>
+                </div>
+            </div>
+        </AdvWrksEditer>
+    </ContentEdit>
+
+</AdvWrksTabber>
+
+@code {
+    private AdvWrksTabber tabber_Internal = default!;
+    private AdvWrksTabber.TabType currentTab = AdvWrksTabber.TabType.view;
+    private AdvWrksViewer<Departamento>? viewer { get; set; }
+    private AdvWrksEditer<Departamento>? editer { get; set; }
+
+    public Departamento? departamento { get; set; } =new()!;
+ 
+    protected void SuccessfulSave()
+    {
+        if (ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
+        {
+            ContentResponseEventArgs<Departamento> args = new ContentResponseEventArgs<Departamento>()
+            {
+                Response = ModalContentResponse.Inserted,
+                ProcessedIntance = departamento
+            };
+
+            OnIHaveChanged.InvokeAsync(args);
+        }
+
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating)
+        {
+            ContentResponseEventArgs<Departamento> args = new ContentResponseEventArgs<Departamento>()
+            {
+                Response = ModalContentResponse.Edited,
+                ProcessedIntance = departamento
+            };
+
+            OnIHaveChanged.InvokeAsync(args);
+        }
+
+
+
+    }
+
+    protected async Task DataDepartamentoChanged(Departamento newData)
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleTabChanged(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        currentTab = args.tabType;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private Task SubmitEditerAsync()
+    {
+        return editer is null
+            ? Task.CompletedTask
+            : editer.DoSave();
+    }
+
+    private async Task NotifyOkAsync()
+    {
+        //Acaba de Cancelar la ventana
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating || ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
+        {
+            ContentResponseEventArgs<Departamento> args = new ContentResponseEventArgs<Departamento>()
+            {
+                Response = ModalContentResponse.Canceled,
+                ProcessedIntance = null!
+            };
+
+            await OnIHaveChanged.InvokeAsync(args);
+        }
+
+
+
+
+    }
+
+    #region Interface Implementations
+  
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; } = AdvWrksListModalStatus.ISReading;
+    
+    public EventCallback<ContentResponseEventArgs<Departamento>> OnIHaveChanged { get; set; }
+
+    private Task HandleOverrideServiceAsync(TrayFetchArgs args)
+    {
+        args.value = departamento;
+        return Task.CompletedTask;
+    }
+
+    public async Task SetInstance(Departamento instance, AdvWrksListModalStatus status)
+    {
+        if (status == AdvWrksListModalStatus.ISReading)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISReading;
+        }
+
+        else if (status == AdvWrksListModalStatus.ISInserting)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISInserting;
+            departamento = instance;
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+
+        else if (status == AdvWrksListModalStatus.IsUpdating)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.IsUpdating;
+            departamento = instance;
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+
+        StateHasChanged();
+
+     
+
+    }
+    #endregion
+
+
+}

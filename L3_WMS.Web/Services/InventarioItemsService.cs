@@ -6,6 +6,7 @@ using L3_WMS_Models;
 using L3_WMS_Models.Helper;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 
@@ -65,6 +66,17 @@ namespace L3_WMS.Web.Services
             {
                 return null;
             }
+        }
+
+        public async Task<bool> UpdateRecordAsync(InventarioItem inventarioItem)
+        {
+            if (inventarioItem.Id is null)
+            {
+                return false;
+            }
+
+            var response = await _http.PutAsJsonAsync($"api/InventarioItems/{inventarioItem.Id}", inventarioItem);
+            return response.IsSuccessStatusCode;
         }
 
         public String Version

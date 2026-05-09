@@ -58,7 +58,10 @@ namespace L3_WMS.Web.Services
             return response ?? new PagedResult<Embalaje>();
         }
 
-      
+        public async Task<bool> UpdateRecordAsync(Embalaje embalaje)
+        {
+            return true;
+        }
         public String Version
         {
             get

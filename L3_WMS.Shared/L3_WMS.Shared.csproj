@@ -21,7 +21,6 @@
   <ItemGroup>
     <Content Remove="Components\AdvWrksColumnGrid.razor" />
     <Content Remove="Components\OperdaorModalContent.razor" />
-    <Content Remove="Pages\ISOLATED.razor" />
     <Content Remove="wwwroot\advwrksTabber.js" />
   </ItemGroup>
 
@@ -49,10 +48,6 @@
   <ItemGroup>
     <Folder Include="wwwroot\img\" />
     <Folder Include="wwwroot\TemporaryFiles\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="Pages\Operadores.razor" />
   </ItemGroup>
 
 </Project>

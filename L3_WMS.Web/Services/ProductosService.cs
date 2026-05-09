@@ -75,7 +75,16 @@ namespace L3_WMS.Web.Services
         }
 
 
-
+        public async Task<bool> UpdateRecordAsync(Producto producto)
+        {
+            var fullUri = new Uri(_http.BaseAddress!, $"api/Productos/{producto.Id}");
+            var resp = await _http.PutAsJsonAsync(fullUri, producto);
+            if (resp.IsSuccessStatusCode)
+            {
+                return true;
+            }
+            return false;
+        }
         public String Version
         {
             get

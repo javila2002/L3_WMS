@@ -3,6 +3,7 @@
 @using BlazorBootstrap
 @using L3_WMS.Shared.Components.Helpers
 
+<div id="@_modalWrapperId">
 <Modal @ref="modal"
        Centered="true"
        DialogClass="advwrks-list-modal-dialog"
@@ -27,6 +28,7 @@
         } *@
     </FooterTemplate>
 </Modal>
+</div>
 
 <style>
 .advwrks-list-modal-dialog {
@@ -53,39 +55,48 @@
 @code {
     private Modal modal = default!;
     private AdvWrksListModalStatus status = AdvWrksListModalStatus.ISReading;
+    private readonly string _modalWrapperId = $"advwrks-list-modal-{Guid.NewGuid()}";
+    private TItem? data;
+    private bool isDataLocked;
 
     [Parameter]
     public string Title { get; set; } = "Agregar";
     [Parameter]
-    public TItem? modalItem { get; set; }
+    public TItem? Data { get; set; }
     [Parameter]
     public RenderFragment<TItem>? ItemTemplate { get; set; }
+    [Parameter]
+    public Type? CRender { get; set; }
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<TItem>> OnChildStateChanged { get; set; }
 
     public AdvWrksListModalStatus Status => status;
 
-    [Parameter]
-    public Type? CRender { get; set; }
-
-    [Parameter]
-    public EventCallback<ModelContentResponse> OnChildStateChanged { get; set; }
-
     private DynamicComponent? _componentRef;
 
-    public Task ShowAsync()
+
+
+
+    public async Task ShowAsync()
     {
-        return modal.ShowAsync();
+        await InvokeAsync(StateHasChanged);
+        await modal.ShowAsync();
     }
 
     protected async Task OnModalShown()
     {
-        if (modalItem != default && _componentRef != default!)
+
+
+        if (data != default && _componentRef != default!)
         {
-            if (_componentRef.Instance is IAdwWrksListNotifiable<TItem> notifiable && modalItem is not null)
-            {                
-                await notifiable.SetInstance(modalItem, status);
+            if (_componentRef.Instance is IAdwWrksListNotifiable<TItem> notifiable && data is not null)
+            { 
+
+                await notifiable.SetInstance(data, status);
                 try
                 {
-                    notifiable.OnIHaveChanged = EventCallback.Factory.Create<ModelContentResponse>(this, HandleChildStateChanged);
+
+                    notifiable.OnIHaveChanged = EventCallback.Factory.Create<ContentResponseEventArgs<TItem>>(this, HandleChildStateChanged);
                 }
                 catch (Exception ex)
                 {
@@ -95,44 +106,49 @@
         }
     }
 
-    private async Task HandleChildStateChanged(ModelContentResponse response)
+    private async Task HandleChildStateChanged(ContentResponseEventArgs<TItem> args)
     {
-        if (response == ModelContentResponse.Refresh)
-        {
-            StateHasChanged();
-        }
-        if (response == ModelContentResponse.Ok)
-        {
-            StateHasChanged();
-            status = AdvWrksListModalStatus.ISReading;
-            await CloseAsync();
-        }
-        else{
-            status = AdvWrksListModalStatus.ISReading;
-            await CloseAsync();
-           
-        }
-        await OnChildStateChanged.InvokeAsync(response);
+
+        status = AdvWrksListModalStatus.ISReading;
+        await CloseAsync();
+        await OnChildStateChanged.InvokeAsync(args);
     }
 
-
-
-
-    public async Task SetStatus(AdvWrksListModalStatus Status, TItem? Item = default)
+    public async Task SetStatus(AdvWrksListModalStatus Status, TItem? ITemData = default)
     {
         status = Status;
-        modalItem = Item;
-        StateHasChanged();
-        await Task.CompletedTask;
+        data = ITemData;
+        isDataLocked = true;
+        await InvokeAsync(StateHasChanged); 
+
     }
 
-    protected override void OnParametersSet()
+
+
+
+    protected override async Task OnParametersSetAsync()
     {
-        base.OnParametersSet();
+        if (!isDataLocked)
+        {
+            data = Data;
+        }
+
+        await base.OnParametersSetAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync   (firstRender);    
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
     }
 
     public Task CloseAsync()
     {
+        isDataLocked = false;
         return modal.HideAsync();
     }
 }

@@ -1,10 +1,12 @@
+using L3_WMS_Models.WorkFlowManagement;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
 
 namespace L3_WMS_Models
 {
-    public class Tarja : Entity
+    public class Tarja : Entity, IWorkFlowable<TarjaEstados>
     {
         public override int? Id { get; set; } = null!;
         public override string Nombre { get; set; } = string.Empty;
@@ -14,28 +16,81 @@ namespace L3_WMS_Models
 
         public DateTime Creada { get; set; } = DateTime.Now;
 
-        public TipoOperacionTarja TipoOperacion { get; set; } = TipoOperacionTarja.Recepcion;
 
-        public Transportista Transportista { get; set; }
+   
+        public TarjaTipoOperacion TarjaTipoOperacion { get; set; }
 
-        public DateTime FechaHoraInicio { get; set; }
+        public Transportista Transportista { get; set; } = default!;
+        public Operador Operador { get; set; } = default!;
+        public Vehiculo Vehiculo { get; set; } = default!;
+
+        public DateTime FechaHoraInicio { get; set; } = DateTime.Now;
         public DateTime FechaHoraTermino { get; set; }
 
         public Producto Producto { get; set; }
         public Clasificacion Clasificacion { get; set; }
 
-        public List<Contenido> Contenido { get; set; } = new();
+        public virtual List<Embarque> Embarques { get; set; } = default!;
 
         public string Sello { get; set; } = string.Empty;
 
         public string Observaciones { get; set; } = string.Empty;
 
-    }
+        #region IFLowable Implementation
+        public TarjaEstados Status { get; set; } = TarjaEstados.Inicializando;
 
-    public enum TipoOperacionTarja
+        private static readonly List<Stage<TarjaEstados>> StagesDefinition =
+        [
+            new Stage<TarjaEstados> { Id = 1, Descripcion = "Capturada", Status = TarjaEstados.Capturada, StageType = StageType.Incio },
+            new Stage<TarjaEstados> { Id = 2, Descripcion = "Validación", Status = TarjaEstados.Validacion, StageType = StageType.Fase },
+            new Stage<TarjaEstados> { Id = 3, Descripcion = "Aplicada", Status = TarjaEstados.Aplicada, StageType = StageType.Fase },
+            new Stage<TarjaEstados> { Id = 4, Descripcion = "Detenido", Status = TarjaEstados.Detenido, StageType = StageType.Fase },
+            new Stage<TarjaEstados> { Id = 5, Descripcion = "Verificada", Status = TarjaEstados.Verificada, StageType = StageType.Fase },
+            new Stage<TarjaEstados> { Id = 6, Descripcion = "Revaluada", Status = TarjaEstados.Revaluada, StageType = StageType.Fase },
+            new Stage<TarjaEstados> { Id = 7, Descripcion = "Cancelada", Status = TarjaEstados.Cancelada, StageType = StageType.Final }
+        ];
+
+        [NotMapped]
+        public List<Stage<TarjaEstados>> Stages
+        {
+            get => StagesDefinition;
+            set { }
+        }
+
+        public List<StageAudit<TarjaEstados>> StageAudits { get; set; } = new();
+
+        public event EventHandler<StageChangedEventArgs<TarjaEstados>>? StageChanged;
+
+        public void SetStage(Stage<TarjaEstados> stage)
+        {
+            Status = stage.Status;
+
+            var audit = new StageAudit<TarjaEstados>
+            {
+                EnitityKey = Id ?? 0,
+                EntityName = EnitityType!,
+                TimeStamp = DateTime.UtcNow,
+                Stage = stage
+            };
+
+            StageAudits.Add(audit);
+
+            StageChanged?.Invoke(this, new StageChangedEventArgs<TarjaEstados>(stage, Status, audit));
+        }
+        #endregion
+  
+        }
+
+
+    public enum TarjaEstados
     {
-        Entrega,
-        Recepcion,
-        Exportacion
+        Inicializando,
+        Capturada,
+        Validacion,
+        Aplicada,
+        Detenido,
+        Verificada,
+        Revaluada,
+        Cancelada
     }
 }

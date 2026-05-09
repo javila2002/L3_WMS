@@ -4,6 +4,8 @@ using L3_WMS_API.DBContext;
 using L3_WMS_Models;
 using L3_WMS_Models.Helper;
 using L3_WMS_API.Helpers;
+using L3_WMS_Models.WorkFlowManagement;
+using System.Data;
 
 namespace L3_WMS_API.Controllers
 {
@@ -25,9 +27,10 @@ namespace L3_WMS_API.Controllers
                 .Include(t => t.Transportista)
                 .Include(t => t.Producto)
                 .Include(t => t.Clasificacion)
-                .Include(t => t.Contenido)
-                        .ThenInclude (s=> s.EstadoMercancia)
-                        
+                //.Include(t => t.Volumenes)
+                .Include(t => t.Transportista)
+                .Include(t => t.Vehiculo)
+                .Include(t => t.TarjaTipoOperacion)
                 .ToListAsync();
         }
 
@@ -38,8 +41,8 @@ namespace L3_WMS_API.Controllers
                 .Include(t => t.Transportista)
                 .Include(t => t.Producto)
                 .Include(t => t.Clasificacion)
-                .Include(t => t.Contenido)
-                        .ThenInclude (s=> s.EstadoMercancia)
+                //.Include(t => t.Volumenes)
+                .Include(t => t.TarjaTipoOperacion)
                 .FirstOrDefaultAsync(t => t.Id == id);
 
             if (tarja == null)
@@ -59,6 +62,14 @@ namespace L3_WMS_API.Controllers
             }
 
             _context.Entry(tarja).State = EntityState.Modified;
+
+            if (tarja is IWorkFlowable<TarjaEstados> flow && flow.StageAudits.Count > 0)
+            {
+                foreach (var audit in flow.StageAudits)
+                {
+                    _context.Set<StageAudit<TarjaEstados>>().Add(audit);
+                }
+            }
 
             try
             {
@@ -82,13 +93,57 @@ namespace L3_WMS_API.Controllers
         [HttpPost]
         public async Task<ActionResult<Tarja>> PostTarja(Tarja tarja)
         {
-            tarja.Transportista = null;
-            tarja.Producto = null;
-            tarja.Clasificacion = null;
-        
+            var tipoOperacion = tarja.TarjaTipoOperacion?.TipoOperacion.ToString();
+            if (string.IsNullOrWhiteSpace(tipoOperacion))
+            {
+                return BadRequest("Tipo de operación requerido.");
+            }
+
+            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+            var folio = await _context.Folios.FirstOrDefaultAsync(f => f.Nombre == tipoOperacion);
+            if (folio is null)
+            {
+                return BadRequest($"Folio no encontrado para el tipo de operación: {tipoOperacion}.");
+            }
+
+            tarja.Nombre = $"{folio.Nomenclatura}-{folio.Consecutivo.ToString().PadLeft(6, '0')}";
+
+            folio.Consecutivo++;
+
+            if (tarja.Transportista is not null)
+            {
+                _context.Entry(tarja.Transportista).State = EntityState.Unchanged;
+            }
+
+            if (tarja.Producto is not null)
+            {
+                _context.Entry(tarja.Producto).State = EntityState.Unchanged;
+            }
+
+            if (tarja.Clasificacion is not null)
+            {
+                _context.Entry(tarja.Clasificacion).State = EntityState.Unchanged;
+            }
+
+            if (tarja.Operador is not null)
+            {
+                _context.Entry(tarja.Operador).State = EntityState.Unchanged;
+            }
+
+            if (tarja.Vehiculo is not null)
+            {
+                _context.Entry(tarja.Vehiculo).State = EntityState.Unchanged;
+            }
+
+            if (tarja.TarjaTipoOperacion is not null)
+            {
+                _context.Entry(tarja.TarjaTipoOperacion).State = EntityState.Unchanged;
+            }
 
             _context.Tarjas.Add(tarja);
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
             return CreatedAtAction("GetTarja", new { id = tarja.Id }, tarja);
         }
@@ -130,8 +185,10 @@ namespace L3_WMS_API.Controllers
                 .Include(t => t.Transportista)
                 .Include(t => t.Producto)
                 .Include(t => t.Clasificacion)
-                .Include(t => t.Contenido)
-                        .ThenInclude (s=> s.EstadoMercancia);
+                //.Include(t => t.Volumenes)
+                .Include(t => t.Transportista)
+                .Include(t => t.Vehiculo)
+                .Include(t => t.TarjaTipoOperacion);
 
             if (filter is not null && !string.IsNullOrWhiteSpace(filter.Field) && !string.IsNullOrWhiteSpace(filter.Operator))
             {

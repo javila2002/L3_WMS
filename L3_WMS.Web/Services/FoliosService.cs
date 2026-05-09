@@ -3,6 +3,7 @@ using L3_WMS.Shared.Services;
 using L3_WMS.Web.Services.Helper;
 using L3_WMS_Models;
 using L3_WMS_Models.Helper;
+using System.Net.Http.Json;
 
 namespace L3_WMS.Web.Services
 {
@@ -48,6 +49,17 @@ namespace L3_WMS.Web.Services
             return null;
         }
 
+        public async Task<bool> UpdateRecordAsync(Folio folio)
+        {
+            if (folio.Id is null)
+            {
+                return false;
+            }
+
+            var response = await _http.PutAsJsonAsync($"api/Folios/{folio.Id}", folio);
+            return response.IsSuccessStatusCode;
+        }
+        
         public string Version => "1.0.0";
     }
 }

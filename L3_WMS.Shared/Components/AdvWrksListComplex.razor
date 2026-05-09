@@ -63,6 +63,8 @@
 					<div class="list-group-item-icon advwrks-list-delete-icon @GetDeleteClass()"
 						 @onclick="@(() => Delete((object)item))"></div>
 				</div>
+
+
 			</div>
 		</ItemTemplate>
 		<EmptyDataTemplate>
@@ -81,7 +83,21 @@
 
 
 @code {
-	bool isLoading = false;
+	#region Propiedades
+
+	private bool isLoading = false;
+	private TItem? modalItem = Activator.CreateInstance<TItem>();
+	private ListState CurrentState { get; set; } = ListState.ReadOnly;
+	private bool IsUpdating => CurrentState == ListState.Updating;
+	private bool IsEditingState => (CurrentState == ListState.Updating || CurrentState == ListState.Inserting);
+	private bool IsUpdatingItem { get; set; } = false;
+	private bool IsActionEnabled { get; set; }
+	private AdvWrksListModal<TItem> listModal = default!;
+	private string txtEditItem { get; set; } = String.Empty;
+	private TItem? selectedItem;
+	private TItem? editingItem;
+	private Entity Parent = null!;
+	private string _uniqueId = Guid.NewGuid().ToString("N");
 
 	[Parameter]
 	public List<TItem> Data { get; set; } = new List<TItem>();
@@ -125,88 +141,15 @@
 	[Parameter]
 	public RenderFragment<TItem>? ModalContent { get; set; }
 
-
 	[Parameter]
 	public Type? CRender { get; set; }
 
 	[Parameter]
 	public bool AllowEditing { get; set; } = true;
 
+	#endregion
 
-	private TItem? modalItem = Activator.CreateInstance<TItem>();
-	private ListState CurrentState { get; set; } = ListState.ReadOnly;
-	private bool IsUpdating => CurrentState == ListState.Updating;
-	private bool IsEditingState => (CurrentState == ListState.Updating || CurrentState == ListState.Inserting);
-	private bool IsUpdatingItem { get; set; } = false;
-	private bool IsActionEnabled { get; set; }
-	private AdvWrksListModal<TItem> listModal = default!;
-	private string txtEditItem { get; set; } = String.Empty;
-	private TItem? selectedItem;
-	private TItem? editingItem;
-	private Entity Parent = null!;
-	private string _uniqueId = Guid.NewGuid().ToString("N");
-
-
-	protected override async Task OnInitializedAsync()		
-	{
-		await base.OnInitializedAsync();
-	}
-
-
-
-	protected override void OnParametersSet()
-	{
-		if (!IsChained)
-		{
-			IsActionEnabled = true;
-		}
-	}
-
-	// public async Task Edit(Entity? entity = null)
-	// {
-	// 	CurrentState = ListState.Updating;
-	// 	Parent = entity!;
-
-	// 	if (IsChained)
-	// 	{
-	// 		IsActionEnabled = entity is not null;
-	// 	}
-
-	// 	await InvokeAsync(StateHasChanged);
-
-	// 	Console.WriteLine($"Edit: {_uniqueId}");	
-	// 	Console.WriteLine($"CurrentState: {CurrentState}");
-
-	// 	await NotifyParentStateChangedAsync();
-	// }
-
-	public async Task Insert(Entity? entity = null)
-	{
-		CurrentState = ListState.Inserting;
-		Parent = entity!;
-
-		if (IsChained)
-		{
-			IsActionEnabled = entity is not null;
-		}
-
-		await InvokeAsync(StateHasChanged);
-
-		Console.WriteLine($"Insert: {_uniqueId}");
-		Console.WriteLine($"CurrentState: {CurrentState}");
-
-		await NotifyParentStateChangedAsync();
-	}
-
-
-
-	public async Task OnlyRead()
-	{
-		CurrentState = ListState.ReadOnly;
-		StateHasChanged();
-		await NotifyParentStateChangedAsync();
-
-	}
+	#region Metodos
 
 	private async Task SelectItem(TItem item)
 	{
@@ -297,11 +240,6 @@
 
 	}
 
-	public void Clear()
-	{
-		Data  = new List<TItem>();	
-	}
-
 	private bool Exist(string ItemNombre)
 	{
 		var nombreProperty = typeof(TItem).GetProperty("Nombre");
@@ -318,6 +256,126 @@
 		});
 
 		return foundItem is not null;
+	}
+
+	private string getClass()
+	{
+		return IsUpdatingItem ? ButtonUpdateCssClass : ButtonCssClass;
+	}
+
+	private string getIconClass()
+	{
+		return IsUpdatingItem ? ButtonUpdateIconCssClass : ButtonIconCssClass;
+	}
+
+	private String GetClassforEmpty()
+	{
+		if (CurrentState == ListState.ReadOnly)
+		{
+			return IsEmpty() ? "list-Adding-Mode" : "list-noAdding-Mode";
+		}
+
+		return "list-noAdding-Mode";
+	}
+
+	private string GetEditingClass()
+	{
+		return AllowEditing && IsEditingState
+			? "list-Adding-Mode"
+			: "list-noAdding-Mode";
+	}
+
+	private string GetDeleteClass()
+	{
+		return IsEditingState
+			? "list-Adding-Mode"
+			: "list-noAdding-Mode";
+	}
+
+	private async Task HandleChildStateChanged(ContentResponseEventArgs<TItem> response)
+	{
+		if (response.Response == ModalContentResponse.Inserted && response.ProcessedIntance is not null)
+		{
+			Data.Add(response.ProcessedIntance);
+		}
+
+		if (response.Response == ModalContentResponse.Edited && response.ProcessedIntance is not null)
+		{
+			var nombreProperty = typeof(TItem).GetProperty("Nombre");
+
+			if (nombreProperty is not null)
+			{
+				var modalNombre = nombreProperty.GetValue(modalItem) as string;
+
+				if (!string.IsNullOrEmpty(modalNombre))
+				{
+					var index = Data.FindIndex(x =>
+					{
+						var value = nombreProperty.GetValue(x) as string;
+						return string.Equals(value, modalNombre, StringComparison.Ordinal);
+					});
+
+					if (index >= 0)
+					{
+						Data[index] = response.ProcessedIntance;
+					}
+				}
+			}
+		}
+
+		if (response.Response == ModalContentResponse.Canceled)
+		{
+			await NotifyParentStateChangedAsync();
+			await InvokeAsync(StateHasChanged);
+			return;
+		}
+
+		await NotifyParentStateChangedAsync();
+		await InvokeAsync(StateHasChanged);
+	}
+
+	protected override async Task OnInitializedAsync()		
+	{
+		await base.OnInitializedAsync();
+	}
+
+	protected override void OnParametersSet()
+	{
+		if (!IsChained)
+		{
+			IsActionEnabled = true;
+		}
+	}
+	
+	public async Task Insert(Entity? entity = null)
+	{
+		CurrentState = ListState.Inserting;
+		Parent = entity!;
+
+		if (IsChained)
+		{
+			IsActionEnabled = entity is not null;
+		}
+
+		await InvokeAsync(StateHasChanged);
+
+		Console.WriteLine($"Insert: {_uniqueId}");
+		Console.WriteLine($"CurrentState: {CurrentState}");
+
+		await NotifyParentStateChangedAsync();
+	}
+
+	public async Task OnlyRead()
+	{
+		CurrentState = ListState.ReadOnly;
+		StateHasChanged();
+		await NotifyParentStateChangedAsync();
+
+	}
+
+	public void Clear()
+	{
+		Data  = new List<TItem>();	
 	}
 
 	public async Task<TItem> OnAddingWrapper()
@@ -359,77 +417,10 @@
 		StateHasChanged();
 	}
 
-	private string getClass()
-	{
-		return IsUpdatingItem ? ButtonUpdateCssClass : ButtonCssClass;
-	}
-
-	private string getIconClass()
-	{
-		return IsUpdatingItem ? ButtonUpdateIconCssClass : ButtonIconCssClass;
-	}
-
-	private String GetClassforEmpty()
-	{
-		if (CurrentState == ListState.ReadOnly)
-		{
-			return IsEmpty() ? "list-Adding-Mode" : "list-noAdding-Mode";
-		}
-
-		return "list-noAdding-Mode";
-	}
-
-	private string GetEditingClass()
-	{
-		return AllowEditing && IsEditingState
-			? "list-Adding-Mode"
-			: "list-noAdding-Mode";
-	}
-
-	private string GetDeleteClass()
-	{
-		return IsEditingState
-			? "list-Adding-Mode"
-			: "list-noAdding-Mode";
-	}
-
 	public async Task NotifyParentStateChangedAsync()
 	{
 		await OnParentStateChanged.InvokeAsync();
 	}
 
-	private async Task HandleChildStateChanged(ModelContentResponse response)
-	{
-		if (response == ModelContentResponse.Inserted && modalItem is not null)
-		{
-			Data.Add(modalItem);
-		}
-
-		if (response == ModelContentResponse.Edited && modalItem is not null)
-		{
-			var nombreProperty = typeof(TItem).GetProperty("Nombre");
-
-			if (nombreProperty is not null)
-			{
-				var modalNombre = nombreProperty.GetValue(modalItem) as string;
-
-				if (!string.IsNullOrEmpty(modalNombre))
-				{
-					var index = Data.FindIndex(x =>
-					{
-						var value = nombreProperty.GetValue(x) as string;
-						return string.Equals(value, modalNombre, StringComparison.Ordinal);
-					});
-
-					if (index >= 0)
-					{
-						Data[index] = modalItem;
-					}
-				}
-			}
-		}
-
-		await NotifyParentStateChangedAsync();
-		await InvokeAsync(StateHasChanged);
-	}
+	#endregion
 }

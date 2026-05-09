@@ -56,6 +56,18 @@ namespace L3_WMS.Web.Services
             return null;
         }
 
+
+        public async Task<bool> UpdateRecordAsync(Transportista transportista)
+        {
+            var fullUri = new Uri(_http.BaseAddress!, $"api/Transportistas/{transportista.Id}");
+            var resp = await _http.PutAsJsonAsync(fullUri, transportista);
+            if (resp.IsSuccessStatusCode)
+            {
+                return true;
+            }
+            return false;
+        }
+
         public string Version => "1.0.0";
 
       

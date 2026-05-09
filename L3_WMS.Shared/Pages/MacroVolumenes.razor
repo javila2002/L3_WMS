@@ -1,0 +1,379 @@
+@using System.ComponentModel.DataAnnotations
+@using L3_WMS_Models
+@using L3_WMS.Shared.Services;
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using BlazorBootstrap;
+
+@inject IEmbalajesService EmbalajesService;
+@inject IItemEstadoService ItemEstadoService;
+
+
+
+<Modal @ref="modal"
+       Centered="true"
+       DialogClass="advwrks-list-modal-dialog"
+       ContentClass="advwrks-list-modal-content"
+       HeaderCssClass="advwrks-list-modal-header"
+       OnShown="HandleModalShownAsync">
+    <HeaderTemplate>
+        <h1 class="m-0 advwrks-list-modal-title">Macro Volúmenes</h1>
+    </HeaderTemplate>
+    <BodyTemplate>
+
+        <div id="IAdwWrksListNotifiable-modalToolbar">
+            <AdvWrksToolBar>
+                <AdvWorksButtons>
+                    <AdvWorksButton OnClick="OnGenerarAsync"
+                                    CssClass="advwrks-toolbar-extra"
+                                    CssIconClass="aw-imageconfig-ActualizarIcon">
+                        Generar
+                    </AdvWorksButton>
+                    <AdvWorksButton OnClick="OnCancelarAsync"
+                                    CssClass="advwrks-toolbar-extra"
+                                    CssIconClass="aw-imageconfig-CancelIcon">
+                        Cancelar
+                    </AdvWorksButton>
+                </AdvWorksButtons>
+            </AdvWrksToolBar>
+        </div>
+
+        <AdvWrksTabber @ref="tabber">
+            <ContentEdit>
+                <AdvWrksEditer @ref="editer"
+                               TItem="MacroVolumenForm"
+                               Data="formModel"
+                               IsOKDialogOverride="true"
+                               OnOverrideService="HandleOverrideServiceAsync">
+                    <div id="section" class="aw-section">
+                        <div class="aw-section-view-title">
+                            <p>Identificación</p>
+                        </div>
+
+                        <div class="aw-field">
+                            <p>Template</p>
+                            <TextInput Placeholder="Template"
+                                       class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                       @bind-Value="TemplateValue"
+                                       Disabled="true"></TextInput>
+                        </div>
+
+                        <div class="aw-field">
+                            <p>Embalaje</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-Producto" @onchange="OnEmbalajeChanged">
+                                <option value="0">-- Selecciona Embalaje --</option>
+                                @if (embalajes is not null)
+                                {
+                                    @foreach (var embalaje in embalajes)
+                                    {
+                                        <option value="@embalaje.Id" selected="@IsSelectedEmbalaje(embalaje.Id)">@embalaje.Nombre</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="aw-field">
+                            <p>Estado</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-Producto" @onchange="OnEstadoChanged">
+                                <option value="0">-- Selecciona Estado --</option>
+                                @if (estados is not null)
+                                {
+                                    @foreach (var estado in estados)
+                                    {
+                                        <option value="@estado.Id" selected="@IsSelectedEstado(estado.Id)">@estado.Nombre</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="aw-holder-row">
+                            <div class="aw-holder-col">
+                                <p>Identificador Desde</p>
+                                <InputNumber class="form-control aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                             @bind-Value="formModel.IdentificadorDesde" />
+                            </div>
+                            <div class="aw-holder-col">
+                                <p>Identificador Hasta</p>
+                                <InputNumber class="form-control aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                             @bind-Value="formModel.IdentificadorHasta" />
+                            </div>
+                        </div>
+
+                        <div class="aw-holder-row">
+                            <div class="aw-holder-col">
+                                <p>Lote</p>
+                                <TextInput Placeholder="Lote"
+                                           class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                           @bind-Value="formModel.Lote"></TextInput>
+                            </div>
+
+                            <div class="aw-holder-col">
+                                <p>Peso</p>
+                                <InputNumber Placeholder="Peso"
+                                           class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                           @bind-Value="formModel.Embalaje!.PesoMaximo"></InputNumber>
+                            </div>
+
+                        </div>
+                    </div>
+                </AdvWrksEditer>
+            </ContentEdit>
+        </AdvWrksTabber>
+    </BodyTemplate>
+</Modal>
+
+@code {
+    private Modal modal = default!;
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksEditer<MacroVolumenForm> editer = default!;
+    private List<Embalaje>? embalajes;
+    private int? selectedEmbalajeId;
+    private string DummyPattern = "SC-###"; 
+
+    private List<ItemEstado>? estados;
+    private int? selectedEstadoId;
+
+    private MacroVolumenForm formModel = CreateFormModel();
+
+    [Parameter]
+    public EventCallback<List<CargoItem>> OnGenerated { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        embalajes = await EmbalajesService.GetAllRecordsAsync();
+        estados = await ItemEstadoService.GetAllRecordsAsync();
+        SetDefaultEstado();
+    }
+
+    private void SetDefaultEstado()
+    {
+        var estadoDefault = estados?.FirstOrDefault();
+        if (estadoDefault is null)
+        {
+            return;
+        }
+
+        selectedEstadoId = estadoDefault.Id;
+        formModel.EstadoId = estadoDefault.Id;
+        formModel.Estado = estadoDefault;
+    }
+
+    private static MacroVolumenForm CreateFormModel(string? pattern = null)
+    {
+        return new MacroVolumenForm
+        {
+            Pattern = pattern ?? "SC-###"
+        };
+    }
+
+    private async Task HandleOverrideServiceAsync(TrayFetchArgs args)
+    {
+        var items = GenerateCargoItems();
+        args.value = formModel;
+
+        if (OnGenerated.HasDelegate)
+        {
+            await OnGenerated.InvokeAsync(items);
+        }
+
+        ResetForm();
+        await CloseAsync();
+    }
+
+    public Task ShowAsync()
+    {
+        return modal.ShowAsync();
+    }
+
+    public Task CloseAsync()
+    {
+        return modal.HideAsync();
+    }
+
+    private bool IsSelectedEmbalaje(int? id)
+    {
+        return selectedEmbalajeId.HasValue && selectedEmbalajeId.Value == id;
+    }
+
+    private bool IsSelectedEstado(int? id)
+    {
+        return selectedEstadoId.HasValue && selectedEstadoId.Value == id;
+    }
+
+    private void OnEmbalajeChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || embalajes is null)
+        {
+            return;
+        }
+
+        if (!int.TryParse(args.Value.ToString(), out var id))
+        {
+            return;
+        }
+
+        if (id == 0)
+        {
+            selectedEmbalajeId = null;
+            formModel.EmbalajeId = null;
+            formModel.Embalaje = null;
+            return;
+        }
+
+        selectedEmbalajeId = id;
+        var embalajeSeleccionado = embalajes.FirstOrDefault(e => e.Id == id);
+        formModel.EmbalajeId = id;
+        formModel.Embalaje = embalajeSeleccionado ?? new Embalaje { Id = id };
+    }
+
+    private void OnEstadoChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || estados is null)
+        {
+            return;
+        }
+
+        if (!int.TryParse(args.Value.ToString(), out var id))
+        {
+            return;
+        }
+
+        if (id == 0)
+        {
+            selectedEstadoId = null;
+            formModel.EstadoId = null;
+            formModel.Estado = null;
+            return;
+        }
+
+        selectedEstadoId = id;
+        var estadoSeleccionado = estados.FirstOrDefault(e => e.Id == id);
+        formModel.EstadoId = id;
+        formModel.Estado = estadoSeleccionado ?? new ItemEstado { Id = id };
+    }
+
+    private Task OnGenerarAsync()
+    {
+        return editer.DoSave();
+    }
+
+    private async Task OnCancelarAsync()
+    {
+        ResetForm();
+        await CloseAsync();
+    }
+
+    private List<CargoItem> GenerateCargoItems()
+    {
+        var items = new List<CargoItem>();
+        var desde = formModel.IdentificadorDesde ?? 0;
+        var hasta = formModel.IdentificadorHasta ?? 0;
+
+        for (var current = desde; current <= hasta; current++)
+        {
+            items.Add(new CargoItem
+            {
+                Nombre = formModel.Template,
+                EstadoId = formModel.EstadoId,
+                Estado = formModel.Estado,
+                Identificador = new Identificador
+                {
+                    Codigo = current.ToString(),
+                    Lote = formModel.Lote,
+                    EmbalajeId = formModel.EmbalajeId,
+                    Embalaje = formModel.Embalaje
+                }
+            });
+        }
+
+        return items;
+    }
+
+    private void ResetForm()
+    {
+        formModel = CreateFormModel(DummyPattern);
+        selectedEmbalajeId = null;
+        selectedEstadoId = null;
+    }
+
+    private sealed class MacroVolumenForm : IValidatableObject
+    {
+        public string Pattern { get; set; } = "SC-###";
+
+        public string Template
+        {
+            get
+            {
+                if (!IdentificadorDesde.HasValue || !IdentificadorHasta.HasValue)
+                {
+                    return string.Empty;
+                }
+
+                var desde = FormatPattern(Pattern, IdentificadorDesde.Value);
+                var hasta = FormatPattern(Pattern, IdentificadorHasta.Value);
+
+                return IdentificadorDesde == IdentificadorHasta
+                    ? desde
+                    : $"{desde} - {hasta}";
+            }
+        }
+
+        [Required(ErrorMessage = "Embalaje es requerido.")]
+        public int? EmbalajeId { get; set; }
+
+        public Embalaje? Embalaje { get; set; }
+
+        [Required(ErrorMessage = "Estado es requerido.")]
+        public int? EstadoId { get; set; }
+
+        public ItemEstado? Estado { get; set; }
+
+        [Required(ErrorMessage = "Identificador Desde es requerido.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Identificador Desde debe ser mayor a 0.")]
+        public int? IdentificadorDesde { get; set; } = 1;
+
+        [Required(ErrorMessage = "Identificador Hasta es requerido.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Identificador Hasta debe ser mayor a 0.")]
+        public int? IdentificadorHasta { get; set; } = 1;
+
+        public string Lote { get; set; } = string.Empty;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (IdentificadorDesde.HasValue && IdentificadorHasta.HasValue && IdentificadorHasta < IdentificadorDesde)
+            {
+                yield return new ValidationResult(
+                    "Identificador Hasta debe ser mayor o igual que Desde.",
+                    new[] { nameof(IdentificadorHasta) });
+            }
+
+            if (IdentificadorDesde == 1 && IdentificadorHasta != 1)
+            {
+                yield return new ValidationResult(
+                    "Si Identificador Desde es 1, Identificador Hasta debe ser igual a 1.",
+                    new[] { nameof(IdentificadorHasta) });
+            }
+        }
+    }
+
+    private async Task HandleModalShownAsync()
+    {
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+        {
+            tabType = AdvWrksTabber.TabType.edit
+        });
+    }
+
+    private static string FormatPattern(string pattern, int value)
+    {
+        var digits = value.ToString().PadLeft(3, '0');
+        return pattern.Replace("###", digits);
+    }
+
+    private string TemplateValue
+    {
+        get => formModel.Template;
+        set { }
+    }
+}
