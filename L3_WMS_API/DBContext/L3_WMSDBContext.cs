@@ -48,6 +48,8 @@ namespace L3_WMS_API.DBContext
         public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
         public DbSet<NotificationTokenSession> NotificationTokenSessions { get; set; }
         public DbSet<Tarja> Tarjas { get; set; } = default!;
+        public DbSet<Contenido> Contenidos { get; set; } = default!;
+        public DbSet<UploadedFile> UploadedFiles { get; set; }
         public DbSet<Embarque> Embarques { get; set; } = default!;
         public DbSet<Identificador> Identificadores { get; set; } = default!;
         public DbSet<TarjaTipoOperacion> TarjaTipoOperaciones { get; set; } = default!;
@@ -224,8 +226,17 @@ namespace L3_WMS_API.DBContext
                 .HasForeignKey(sa => sa.EnitityKey)
                 .OnDelete(DeleteBehavior.Cascade);
 
+           
+
+            modelBuilder.Entity<UploadedFile>()
+                .HasOne(t => t.Tarja)
+                .WithMany(f => f.Documentos)
+                .HasForeignKey(t => t.TarjaId)
+                .IsRequired();
+
+
             modelBuilder.Entity<Tarja>()
-                .HasMany(t=>t.Embarques)
+               .HasMany(t=>t.Embarques)
                 .WithOne(e=>(Tarja)e.Parent!)
                 .HasForeignKey(e=>e.ParentId)
                 .OnDelete(DeleteBehavior.Cascade);

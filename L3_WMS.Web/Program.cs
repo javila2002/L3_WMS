@@ -46,6 +46,7 @@ builder.Services.AddScoped<IOperadoresService, OperadoresService>();
 builder.Services.AddScoped<IVehiculosService, VehiculosService>();
 builder.Services.AddScoped<ITarjaTipoOperacionService, TarjaTipoOperacionService>();
 builder.Services.AddScoped<IFoliosService, FoliosService>();
+builder.Services.AddScoped<IFileManagementService, FileManagementService>();
 builder.Services.AddScoped<INotificationManagement, NotificationManagement>();
 builder.Services.AddScoped<INotificationClient, NotificationClient>();
 builder.Services.AddScoped<IIdentificadoresService, IdentificadoresService>();
@@ -62,7 +63,6 @@ builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Emai
 builder.Services.AddScoped<EmailService>();
 builder.Services.Configure<FirebaseSettings>(builder.Configuration.GetSection("FirebaseSettings"));
 builder.Services.Configure<FileShareSettings>(builder.Configuration.GetSection("FileShareSettings"));
-builder.Services.AddScoped<CloudFileManager>();
 
 var app = builder.Build();
 

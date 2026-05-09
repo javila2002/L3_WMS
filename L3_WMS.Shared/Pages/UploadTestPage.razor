@@ -1,31 +1,285 @@
 ﻿@using BlazorBootstrap
-@using Code;
+@using Code
+@using L3_WMS.Shared.Services
+@using L3_WMS.Shared.Pages.ModalContent
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components
+@using L3_WMS.Shared.Components.Helpers
+@using BlazorColumnGridAdvWorks.BlazorBootstrap
+@using L3_WMS.Shared.Components.AdvWorksToolBar
+@using L3_WMS_Models.Helper
+@using Microsoft.JSInterop
 
 @page "/UploadTest"
 @layout Layout.LandingLayout
 
-@inject CloudFileManager cloudFileManager;
+@inject IFileManagementService fileManagementService
+
 
 <h3>UploadTestPage</h3>
-<InputFile id="file-upload" OnChange="@OnFilesSelected"></InputFile>
-<Button Color="ButtonColor.Primary" @onclick="GenerateSASURL"> Upload </Button>
+@* <InputFile id="file-upload" OnChange="@OnFilesSelected"></InputFile> *@
+@* <div>
+    <InputFile id="fileInputhome" OnChange="@OnFilesSelected" style="display: none;" />
+
+    <label for="fileInput" class="btn btn-primary">
+        <i class="oi"></i> Agregar Archivo
+    </label>
+</div> *@
+
+@* <Button Color="BlazorBootstrap.ButtonColor.Primary" @onclick="GenerateSASURL"> GetFileLink </Button> *@
+
+@if (showAlert)
+{
+    <Alert Color="BlazorBootstrap.AlertColor.Warning">
+        <strong>@alertTitle</strong> @alertMessage
+        <Button Color="BlazorBootstrap.ButtonColor.Primary" @onclick="CloseAlert">Close</Button>
+    </Alert>
+}
+
+<Button Color="BlazorBootstrap.ButtonColor.Primary" @onclick="SaveFileChanges"> Save Changes </Button>
+<Button Color="BlazorBootstrap.ButtonColor.Danger" @onclick="CancelFileChanges"> Cancel Changes </Button>
+
 <div><a href="@sasUrl">@linkName</a></div>
 
+<div class="d-flex container-fluid container-responsive p-1 track3 flex-column aw-fill-height">
+    <div class="aw-holder-row">
+        <div class="aw-holder-col">
+            <p>Documentos</p>
+            <AdvWrksListComplex Data="@fileListContext"
+                                @ref="filesListComplexRef"
+                                Context="uploadedFile"
+                                TItem="UploadedFileView"
+                                OnOpenAddTrayFetcher="GetTryUploadedFile"
+                                OnSelected="FileSelected"
+                                OnParentStateChanged="HandleAdvListStateChanged"
+                                InsertingMoque="InsertingMode.ComplexModel"
+                                ModalContent="UploadedFileModalContent"
+                                CRender="typeof(UploadedFileMC)"
+                                IsChained="false">
+                @uploadedFile.Nombre
+            </AdvWrksListComplex>
+        </div>
+    </div>
+</div>
+
 @code {
+    // Alert Stuff
+    private bool showAlert = false;
+    private string alertTitle = string.Empty;
+    private string alertMessage = string.Empty;
+    // Alert Stuff
+
+
+
+    private int tarjaId = 4;
+
+    private List<UploadedFileView> fileListContext = new();
+
+    private AdvWrksListComplex<UploadedFileView>? filesListComplexRef;
+    private RenderFragment<UploadedFileView> UploadedFileModalContent => uploadedFileView => @<UploadedFileMC/>;
+    private UploadedFileView selectedUploadedFile;
+    
+    //private UploadedFileMC uploadedFileModalContent = new();//this helps us access the modal content functions
+
     private string sasUrl = string.Empty;
     private string linkName = string.Empty;
     private string filePath;
+    private List<int?> savedFileIds = new();
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            //uploadedFileModalContent.SetTarjaId(4);
+            await filesListComplexRef.Insert();
+            await LoadCurrentFiles();
+        }
+    }
 
     private async Task GenerateSASURL()
     {
-        sasUrl = cloudFileManager.GetFileSASURL("Folder01","TestFile.txt");
+        //sasUrl = cloudFileManager.GetFileSASURL("Folder01", "TestFile.txt");
         linkName = "Download File";
     }
 
     private async void OnFilesSelected(InputFileChangeEventArgs e)
     {
         Console.WriteLine("OnFileCalled");
-        //await cloudFileManager.UploadSmallFile(e.File);
-        await cloudFileManager.UploadFile(e.File, "Folder01");
+        //await cloudFileManager.UploadFile(e.File, "Folder01");
+        //ServerFileManager fileManager = new();
+        //var res = await fileManager.UploadFile(e.File, "Folder01");
+        //await uploadedFileService.UploadFileToOnPrem(e.File, 4);
+    }
+
+    // UPLOADED FILES RELATED
+    private void GetTryUploadedFile(TrayFetchArgs args)
+    {
+        UploadedFile newfile = new UploadedFile()
+        {
+            Nombre = args?.nombre!,
+            Id = null,
+            TarjaId = tarjaId
+        };
+
+        args!.value = newfile;
+    }
+
+    private void FileSelected(UploadedFileView uploadedFile)
+    {
+        selectedUploadedFile = uploadedFile;
+        
+    }
+
+    private async void HandleAdvListStateChanged()
+    {
+        // Each time the parent is notified that the listcomplex changed, 
+        // we need to check if there are files to process
+        await ProcessPendingFiles();
+        StateHasChanged();
+    }
+
+    private async Task ProcessPendingFiles()
+    {
+        List<UploadedFileView> itemsToRemove = new();
+
+        foreach (var fileView in fileListContext)
+        {
+            if (!fileView.SavedOnDB)
+            {
+                OperationResult result = await StartFileSaveProcess(fileView);
+                if(!result.IsSuccess)
+                {
+                    itemsToRemove.Add(fileView);
+
+                    await ShowAlert("No se pudo agregar archivo: ", result.ExceptionMessage);
+                }
+
+                break; //only one not saved on db file should exist.
+            }
+        }
+
+        // This items are removed because they were not able to be uploaded correctly. 
+        // Keeping them on list would confuse the user. Trying to upload them again is better.
+        if (itemsToRemove.Count > 0)
+        {
+            fileListContext.RemoveAll(item => itemsToRemove.Contains(item));
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task<OperationResult> StartFileSaveProcess(UploadedFileView fileView)
+    {
+        OperationResult result = new();
+        if (fileView.File == null)
+        {
+            result.ExceptionMessage = "El archivo no puede ser nulo.";
+            return result;
+        }
+
+        OperationResultValue<UploadedFile> uploadResult = await fileManagementService.UploadFileToOnPrem(fileView.File, fileView.Nombre, tarjaId);
+        if (uploadResult.IsSuccess && uploadResult.Value != null)
+        {
+            fileView.CopyFrom(uploadResult.Value);
+            fileView.SavedOnDB = true;
+            result.IsSuccess = true;
+        }
+        else
+        {
+            result.ExceptionMessage = uploadResult.ExceptionMessage;
+        }
+        return result;
+    }
+
+    private async Task LoadCurrentFiles()
+    {
+        UploadedFileView fileView;
+        fileListContext.Clear();
+        savedFileIds.Clear();
+        var allfiles = await fileManagementService.GetAllFilesByTarja(tarjaId);
+        foreach (var file in allfiles)
+        {
+            savedFileIds.Add(file.Id); //this is needed for deleted files
+            fileView = new();
+            fileView.CopyFrom(file);
+            fileView.SavedOnDB = true;
+            fileView.FileLink = await fileManagementService.GenerateSASURL(fileView.Id ?? -1);
+            if (fileView.FileStatus == UploadedFileStatus.OnCloud)
+            {
+                fileView.FileLink = "This is a link to the file";
+            }
+            fileListContext.Add(fileView);
+        }
+        StateHasChanged();
+    }
+
+    private async Task SaveFileChanges()
+    {
+        // NOTE: the -1 just helps ignore the nullable feature from the Id 
+        // -1 is not a valid key, so it won't erase other files.
+
+        OperationResult result;
+        // For new files
+        // Only files that are onPrem must be moved
+        foreach (var file in fileListContext)
+        {
+            if (file.FileStatus == UploadedFileStatus.OnPremises)
+            {
+                result = await fileManagementService.MoveFileFromOnPremToCloud(file.Id ?? -1);
+                //result can be used to manage problems later.
+            }
+        }
+
+        UploadedFileView? foundFileView = null;
+        // For Removed files
+        // Files that appear on savedFileIds, but not on the fileListContext, were deleted.
+        foreach (var oldFileId in savedFileIds)
+        {
+            if (oldFileId == null) continue;
+            foundFileView = fileListContext.Find(f => f.Id == oldFileId);
+            if (foundFileView == null)
+            {
+                //file was removed
+                result = await fileManagementService.DeleteFileFromServer(oldFileId ?? -1);
+            }
+        }
+
+        //since data has been updated on database, we need to reload it
+        await LoadCurrentFiles();
+    }
+
+    private async Task CancelFileChanges()
+    {
+        // Erased files are ignored. When reloading data, they will appear again in the list
+
+        // Files that were left as OnPrem must be removed from server.
+        OperationResult result;
+        foreach (var file in fileListContext)
+        {
+            if (file.FileStatus == UploadedFileStatus.OnPremises)
+            {
+                result = await fileManagementService.DeleteFileFromServer(file.Id ?? -1);
+                //result can be used to manage problems later.
+            }
+        }
+
+        //since data has been updated on database, we need to reload it
+        await LoadCurrentFiles();//
+    }
+
+
+    private async Task ShowAlert(string title, string message)
+    {
+        alertMessage = message;
+        alertTitle = title;
+        showAlert = true;
+        StateHasChanged();
+    }
+
+    private async Task CloseAlert()
+    {
+        showAlert = false;
+        StateHasChanged();
     }
 }
