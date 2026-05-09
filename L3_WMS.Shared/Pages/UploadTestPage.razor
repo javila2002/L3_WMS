@@ -45,7 +45,23 @@
     <div class="aw-holder-row">
         <div class="aw-holder-col">
             <p>Documentos</p>
-            <AdvWrksListComplex Data="@fileListContext"
+
+
+@* 
+            <AdvWrksListHierarchy TItem="Tarja"
+                                  TChildItem="Residente"
+                                  @ref="listResidentes"
+                                  Parent="@ctx.Item"
+                                  CRender="typeof(Residentes)"
+                                  ModalContent="ResidentessModalContent">
+                <ChildContent Context="ctxDepartment">
+                    <p>@ctxDepartment.Item.Descripcion | @ctxDepartment.Item.Tipo</p>
+                </ChildContent>
+            </AdvWrksListHierarchy> *@
+
+
+
+          @*   <AdvWrksListComplex Data="@fileListContext"
                                 @ref="filesListComplexRef"
                                 Context="uploadedFile"
                                 TItem="UploadedFileView"
@@ -57,7 +73,7 @@
                                 CRender="typeof(UploadedFileMC)"
                                 IsChained="false">
                 @uploadedFile.Nombre
-            </AdvWrksListComplex>
+            </AdvWrksListComplex> *@
         </div>
     </div>
 </div>

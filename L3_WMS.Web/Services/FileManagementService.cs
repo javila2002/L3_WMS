@@ -151,5 +151,10 @@ namespace L3_WMS.Web.Services
                 return string.Empty;
             }
         }
+
+        public Task<bool> UpdateRecordAsync(UploadedFile ITem)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

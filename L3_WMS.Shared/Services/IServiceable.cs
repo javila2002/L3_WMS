@@ -12,7 +12,6 @@ namespace L3_WMS.Shared.Services
 
         public Task<bool> UpdateRecordAsync(T ITem);
 
-
         public String Version { get; }
     }
 }

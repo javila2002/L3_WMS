@@ -13,20 +13,13 @@ namespace L3_WMS_Models
 
         [NotMapped]
         public override string? EnitityType { get; set; } = "TARJA";
-
         public DateTime Creada { get; set; } = DateTime.Now;
-
-
-   
         public TarjaTipoOperacion TarjaTipoOperacion { get; set; }
-
         public Transportista Transportista { get; set; } = default!;
         public Operador Operador { get; set; } = default!;
         public Vehiculo Vehiculo { get; set; } = default!;
-
         public DateTime FechaHoraInicio { get; set; } = DateTime.Now;
         public DateTime FechaHoraTermino { get; set; }
-
         public Producto Producto { get; set; }
         public Clasificacion Clasificacion { get; set; }
 
@@ -35,6 +28,11 @@ namespace L3_WMS_Models
         public string Sello { get; set; } = string.Empty;
 
         public string Observaciones { get; set; } = string.Empty;
+
+
+       // Documents Navigator
+        public List<UploadedFile> Documentos { get; set; } = new List<UploadedFile>();
+
 
         #region IFLowable Implementation
         public TarjaEstados Status { get; set; } = TarjaEstados.Inicializando;
