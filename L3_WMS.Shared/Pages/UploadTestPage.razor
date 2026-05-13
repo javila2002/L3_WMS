@@ -55,9 +55,13 @@
                                   Parent="tarjaTest"
                                   CRender="typeof(UploadedFileMC)"
                                   ModalContent="UploadedFileModalContent"
-                                  OnParentStateChanged="HandleAdvListStateChanged">
+                                  OnParentStateChanged="HandleAdvListStateChanged"
+                                  HeaderTitle="Documentos"
+                                  HeaderButtonText= "Agregar Documento">
                 <ChildContent Context="ctxUploadedFile">
-                    <p>-</p>
+                    <div style="min-width:80px;margin-left: 0.2em!important;width:fit-content" class="ms-2 ">
+                        @ctxUploadedFile.Item.Nombre <Button @onclick="ctxUploadedFile.OnDelete">Delete</Button>
+                    </div>
                 </ChildContent>
             </AdvWrksListHierarchy>
 
@@ -108,14 +112,13 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        tarjaTest = (await TarjasService.GetAllRecordsAsync()).Where(t => t.Id == tarjaId).FirstOrDefault();
-        StateHasChanged();
-
         if (firstRender)
         {
+            tarjaTest = (await TarjasService.GetAllRecordsAsync()).Where(t => t.Id == tarjaId).FirstOrDefault();
+            StateHasChanged();
             //uploadedFileModalContent.SetTarjaId(4);
             listHierarchyRef.SetState(ListState.Inserting);
-            await LoadCurrentFiles();
+            //await LoadCurrentFiles();
         }
     }
 

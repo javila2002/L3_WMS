@@ -31,6 +31,7 @@ namespace L3_WMS_API.Controllers
                 .Include(t => t.Transportista)
                 .Include(t => t.Vehiculo)
                 .Include(t => t.TarjaTipoOperacion)
+                .Include(t => t.Documentos)
                 .ToListAsync();
         }
 
@@ -43,6 +44,7 @@ namespace L3_WMS_API.Controllers
                 .Include(t => t.Clasificacion)
                 //.Include(t => t.Volumenes)
                 .Include(t => t.TarjaTipoOperacion)
+                .Include(t => t.Documentos)
                 .FirstOrDefaultAsync(t => t.Id == id);
 
             if (tarja == null)
