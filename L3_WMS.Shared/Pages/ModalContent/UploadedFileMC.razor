@@ -1,4 +1,4 @@
-@implements IAdwWrksListNotifiable<UploadedFileView>
+@implements IAdwWrksListNotifiable<UploadedFile>
 
 @using L3_WMS_Models
 @using L3_WMS.Shared.Components;
@@ -27,7 +27,7 @@
 <AdvWrksTabber @ref="tabber_Internal" OnTabChanged="HandleTabChanged">
 
     <ContentView>
-        <AdvWrksViewer TItem="UploadedFileView" Data="uploadedFile"
+        <AdvWrksViewer TItem="UploadedFile" Data="uploadedFile"
                        @ref="@viewer"
                        DataChanged="@DataUploadedFileChanged">
 
@@ -63,7 +63,7 @@
 
     <ContentEdit>
         <AdvWrksEditer @ref="editer"
-                       TItem="UploadedFileView"
+                       TItem="UploadedFile"
                        Data="uploadedFile"
                        OnSuccessfulSave="SuccessfulSave"
                        IsOKDialogOverride="true"
@@ -108,15 +108,15 @@
     private AdvWrksTabber tabber_Internal = default!;
     private AdvWrksTabber.TabType currentTab = AdvWrksTabber.TabType.view;
 
-    public UploadedFileView? uploadedFile { get; set; } = new UploadedFileView();
-    private AdvWrksViewer<UploadedFileView>? viewer { get; set; }
-    private AdvWrksEditer<UploadedFileView>? editer { get; set; }
+    public UploadedFile? uploadedFile { get; set; } = new UploadedFile();
+    private AdvWrksViewer<UploadedFile>? viewer { get; set; }
+    private AdvWrksEditer<UploadedFile>? editer { get; set; }
 
     protected void SuccessfulSave()
     {
         if (ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
         {
-            ContentResponseEventArgs<UploadedFileView> args = new ContentResponseEventArgs<UploadedFileView>()
+            ContentResponseEventArgs<UploadedFile> args = new ContentResponseEventArgs<UploadedFile>()
             {
                 Response = ModalContentResponse.Inserted,
                 ProcessedIntance = uploadedFile
@@ -127,7 +127,7 @@
 
         if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating)
         {
-            ContentResponseEventArgs<UploadedFileView> args = new ContentResponseEventArgs<UploadedFileView>()
+            ContentResponseEventArgs<UploadedFile> args = new ContentResponseEventArgs<UploadedFile>()
             {
                 Response = ModalContentResponse.Edited,
                 ProcessedIntance = uploadedFile
@@ -137,7 +137,7 @@
         }
     }
 
-    protected async Task DataUploadedFileChanged(UploadedFileView newData)
+    protected async Task DataUploadedFileChanged(UploadedFile newData)
     {
         await InvokeAsync(StateHasChanged);
     }
@@ -159,7 +159,7 @@
     {
         if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating || ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
         {
-            ContentResponseEventArgs<UploadedFileView> args = new ContentResponseEventArgs<UploadedFileView>()
+            ContentResponseEventArgs<UploadedFile> args = new ContentResponseEventArgs<UploadedFile>()
             {
                 Response = ModalContentResponse.Canceled,
                 ProcessedIntance = null!
@@ -172,7 +172,7 @@
     #region Interface Implementations
     public AdvWrksListModalStatus ModalManagerStatus { get; set; } = AdvWrksListModalStatus.ISReading;
 
-    public EventCallback<ContentResponseEventArgs<UploadedFileView>> OnIHaveChanged { get; set; }
+    public EventCallback<ContentResponseEventArgs<UploadedFile>> OnIHaveChanged { get; set; }
 
     private Task HandleOverrideServiceAsync(TrayFetchArgs args)
     {
@@ -180,7 +180,7 @@
         return Task.CompletedTask;
     }
 
-    public async Task SetInstance(UploadedFileView instance, AdvWrksListModalStatus status)
+    public async Task SetInstance(UploadedFile instance, AdvWrksListModalStatus status)
     {
         if (status == AdvWrksListModalStatus.ISReading)
         {

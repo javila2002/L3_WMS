@@ -14,6 +14,7 @@
 @layout Layout.LandingLayout
 
 @inject IFileManagementService fileManagementService
+@inject ITarjasService TarjasService
 
 
 <h3>UploadTestPage</h3>
@@ -47,24 +48,25 @@
             <p>Documentos</p>
 
 
-@* 
+
             <AdvWrksListHierarchy TItem="Tarja"
-                                  TChildItem="Residente"
-                                  @ref="listResidentes"
-                                  Parent="@ctx.Item"
-                                  CRender="typeof(Residentes)"
-                                  ModalContent="ResidentessModalContent">
-                <ChildContent Context="ctxDepartment">
-                    <p>@ctxDepartment.Item.Descripcion | @ctxDepartment.Item.Tipo</p>
+                                  TChildItem="UploadedFile"
+                                  @ref="listHierarchyRef"
+                                  Parent="tarjaTest"
+                                  CRender="typeof(UploadedFileMC)"
+                                  ModalContent="UploadedFileModalContent"
+                                  OnParentStateChanged="HandleAdvListStateChanged">
+                <ChildContent Context="ctxUploadedFile">
+                    <p>-</p>
                 </ChildContent>
-            </AdvWrksListHierarchy> *@
+            </AdvWrksListHierarchy>
 
 
 
           @*   <AdvWrksListComplex Data="@fileListContext"
                                 @ref="filesListComplexRef"
                                 Context="uploadedFile"
-                                TItem="UploadedFileView"
+                                TItem="UploadedFile"
                                 OnOpenAddTrayFetcher="GetTryUploadedFile"
                                 OnSelected="FileSelected"
                                 OnParentStateChanged="HandleAdvListStateChanged"
@@ -86,14 +88,15 @@
     // Alert Stuff
 
 
+    private Tarja? tarjaTest;
+    private int tarjaId = 10;
+    private AdvWrksListHierarchy<Tarja, UploadedFile>? listHierarchyRef;
 
-    private int tarjaId = 4;
+    //private List<UploadedFile> fileListContext = new();
 
-    private List<UploadedFileView> fileListContext = new();
-
-    private AdvWrksListComplex<UploadedFileView>? filesListComplexRef;
-    private RenderFragment<UploadedFileView> UploadedFileModalContent => uploadedFileView => @<UploadedFileMC/>;
-    private UploadedFileView selectedUploadedFile;
+    //private AdvWrksListComplex<UploadedFile>? filesListComplexRef;
+    private RenderFragment<UploadedFile> UploadedFileModalContent => UploadedFile => @<UploadedFileMC/>;
+    private UploadedFile selectedUploadedFile;
     
     //private UploadedFileMC uploadedFileModalContent = new();//this helps us access the modal content functions
 
@@ -105,10 +108,13 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        tarjaTest = (await TarjasService.GetAllRecordsAsync()).Where(t => t.Id == tarjaId).FirstOrDefault();
+        StateHasChanged();
+
         if (firstRender)
         {
             //uploadedFileModalContent.SetTarjaId(4);
-            await filesListComplexRef.Insert();
+            listHierarchyRef.SetState(ListState.Inserting);
             await LoadCurrentFiles();
         }
     }
@@ -141,7 +147,7 @@
         args!.value = newfile;
     }
 
-    private void FileSelected(UploadedFileView uploadedFile)
+    private void FileSelected(UploadedFile uploadedFile)
     {
         selectedUploadedFile = uploadedFile;
         
@@ -157,9 +163,12 @@
 
     private async Task ProcessPendingFiles()
     {
-        List<UploadedFileView> itemsToRemove = new();
+        if (listHierarchyRef == null || listHierarchyRef.ChildItems == null) return;
 
-        foreach (var fileView in fileListContext)
+        List<UploadedFile> itemsToRemove = new();
+
+
+        foreach (var fileView in listHierarchyRef.ChildItems)
         {
             if (!fileView.SavedOnDB)
             {
@@ -179,13 +188,13 @@
         // Keeping them on list would confuse the user. Trying to upload them again is better.
         if (itemsToRemove.Count > 0)
         {
-            fileListContext.RemoveAll(item => itemsToRemove.Contains(item));
+            listHierarchyRef.ChildItems.RemoveAll(item => itemsToRemove.Contains(item));
         }
 
         StateHasChanged();
     }
 
-    private async Task<OperationResult> StartFileSaveProcess(UploadedFileView fileView)
+    private async Task<OperationResult> StartFileSaveProcess(UploadedFile fileView)
     {
         OperationResult result = new();
         if (fileView.File == null)
@@ -197,7 +206,7 @@
         OperationResultValue<UploadedFile> uploadResult = await fileManagementService.UploadFileToOnPrem(fileView.File, fileView.Nombre, tarjaId);
         if (uploadResult.IsSuccess && uploadResult.Value != null)
         {
-            fileView.CopyFrom(uploadResult.Value);
+            fileView.CopyBasePropertiesFrom(uploadResult.Value);
             fileView.SavedOnDB = true;
             result.IsSuccess = true;
         }
@@ -210,22 +219,26 @@
 
     private async Task LoadCurrentFiles()
     {
-        UploadedFileView fileView;
-        fileListContext.Clear();
+        UploadedFile fileView;
+        // if (listHierarchyRef.ChildItems == null)
+        // {
+        //     listHierarchyRef.ChildItems = new();
+        // }
+        listHierarchyRef.ChildItems.Clear();
         savedFileIds.Clear();
         var allfiles = await fileManagementService.GetAllFilesByTarja(tarjaId);
         foreach (var file in allfiles)
         {
             savedFileIds.Add(file.Id); //this is needed for deleted files
             fileView = new();
-            fileView.CopyFrom(file);
+            fileView.CopyBasePropertiesFrom(file);
             fileView.SavedOnDB = true;
             fileView.FileLink = await fileManagementService.GenerateSASURL(fileView.Id ?? -1);
             if (fileView.FileStatus == UploadedFileStatus.OnCloud)
             {
                 fileView.FileLink = "This is a link to the file";
             }
-            fileListContext.Add(fileView);
+            listHierarchyRef.ChildItems.Add(fileView);
         }
         StateHasChanged();
     }
@@ -238,7 +251,7 @@
         OperationResult result;
         // For new files
         // Only files that are onPrem must be moved
-        foreach (var file in fileListContext)
+        foreach (var file in listHierarchyRef.ChildItems)
         {
             if (file.FileStatus == UploadedFileStatus.OnPremises)
             {
@@ -247,13 +260,13 @@
             }
         }
 
-        UploadedFileView? foundFileView = null;
+        UploadedFile? foundFileView = null;
         // For Removed files
         // Files that appear on savedFileIds, but not on the fileListContext, were deleted.
         foreach (var oldFileId in savedFileIds)
         {
             if (oldFileId == null) continue;
-            foundFileView = fileListContext.Find(f => f.Id == oldFileId);
+            foundFileView = listHierarchyRef.ChildItems.Find(f => f.Id == oldFileId);
             if (foundFileView == null)
             {
                 //file was removed
@@ -271,7 +284,7 @@
 
         // Files that were left as OnPrem must be removed from server.
         OperationResult result;
-        foreach (var file in fileListContext)
+        foreach (var file in listHierarchyRef.ChildItems)
         {
             if (file.FileStatus == UploadedFileStatus.OnPremises)
             {

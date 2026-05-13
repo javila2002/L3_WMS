@@ -21,6 +21,26 @@ namespace L3_WMS_Models
         public int TarjaId { get; set; }
         //Navigator
         public Tarja? Tarja { get; set; } = null;
+
+        // VIEW PROPERTIES
+        // THIS PROPERTIES ARE ONLY FOR VIEW IN A MODAL CONTENT
+        // DO NOT ADD TO DATABASE
+        [NotMapped]
+        public bool SavedOnDB = false;
+        [NotMapped]
+        public string FileLink = string.Empty;
+        [NotMapped]
+        public MemoryStream? File = null;
+
+        public void CopyBasePropertiesFrom(UploadedFile properties)
+        {
+            Id = properties.Id;
+            Nombre = properties.Nombre;
+            EnitityType = properties.EnitityType;
+            FileStatus = properties.FileStatus;
+            TarjaId = properties.TarjaId;
+            Tarja = properties.Tarja;
+        }
     }
 
     public enum UploadedFileStatus
@@ -30,34 +50,24 @@ namespace L3_WMS_Models
         Deleted
     }
 
-    public class UploadedFileView : UploadedFile
-    {
-        // THIS PROPERTIES ARE ONLY FOR VIEW IN A MODAL CONTENT
-        // DO NOT ADD TO DATABASE
-        public bool SavedOnDB = false;
-        public string FileLink = string.Empty;
-        public MemoryStream? File = null;
+    //public class UploadedFileView : UploadedFile
+    //{
+    //    // THIS PROPERTIES ARE ONLY FOR VIEW IN A MODAL CONTENT
+    //    // DO NOT ADD TO DATABASE
+    //    public bool SavedOnDB = false;
+    //    public string FileLink = string.Empty;
+    //    public MemoryStream? File = null;
 
-        public UploadedFile GetUploadedFile()
-        {
-            return new UploadedFile
-            {
-                Id = this.Id,
-                Nombre = this.Nombre,
-                EnitityType = this.EnitityType,
-                FileStatus = this.FileStatus,
-                TarjaId = this.TarjaId,
-            };
-        }
-
-        public void CopyFrom(UploadedFile properties)
-        {
-            Id = properties.Id;
-            Nombre = properties.Nombre;
-            EnitityType = properties.EnitityType;
-            FileStatus = properties.FileStatus;
-            TarjaId = properties.TarjaId;
-
-        }
-    }
+    //    public UploadedFile GetUploadedFile()
+    //    {
+    //        return new UploadedFile
+    //        {
+    //            Id = this.Id,
+    //            Nombre = this.Nombre,
+    //            EnitityType = this.EnitityType,
+    //            FileStatus = this.FileStatus,
+    //            TarjaId = this.TarjaId,
+    //        };
+    //    }
+    //}
 }
