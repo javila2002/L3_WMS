@@ -57,10 +57,18 @@
                                   ModalContent="UploadedFileModalContent"
                                   OnParentStateChanged="HandleAdvListStateChanged"
                                   HeaderTitle="Documentos"
-                                  HeaderButtonText= "Agregar Documento">
+                                  HeaderButtonText= "Agregar Documento"
+                                  HeaderIconCssClass="aw-imageconfig-document">
                 <ChildContent Context="ctxUploadedFile">
-                    <div style="min-width:80px;margin-left: 0.2em!important;width:fit-content" class="ms-2 ">
-                        @ctxUploadedFile.Item.Nombre <Button @onclick="ctxUploadedFile.OnDelete">Delete</Button>
+                    <div style="display:flex; justify-content: space-between;">
+                        <div>
+                            @ctxUploadedFile.Item.Nombre 
+                        </div>
+                            @* <Button @onclick="ctxUploadedFile.OnDelete">Delete</Button> *@
+                        <div class="d-flex align-items-center aw-imageconfig aw-imageconfig-DeleteIcon "
+                             style="width:24px;height:24px;object-fit:contain;cursor:pointer"
+                                @onclick="ctxUploadedFile.OnDelete">
+                        </div>
                     </div>
                 </ChildContent>
             </AdvWrksListHierarchy>
@@ -106,8 +114,7 @@
 
     private string sasUrl = string.Empty;
     private string linkName = string.Empty;
-    private string filePath;
-    private List<int?> savedFileIds = new();
+    private List<UploadedFile> _allFilesReference;
 
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -115,10 +122,12 @@
         if (firstRender)
         {
             tarjaTest = (await TarjasService.GetAllRecordsAsync()).Where(t => t.Id == tarjaId).FirstOrDefault();
-            StateHasChanged();
+            _allFilesReference = tarjaTest.Documentos;
+            //Documents need to create data that is not stored on DATABASE
+            await ProcessCurrentFilesViewData();
+
             //uploadedFileModalContent.SetTarjaId(4);
             listHierarchyRef.SetState(ListState.Inserting);
-            //await LoadCurrentFiles();
         }
     }
 
@@ -220,28 +229,20 @@
         return result;
     }
 
-    private async Task LoadCurrentFiles()
+    private async Task ProcessCurrentFilesViewData()
     {
-        UploadedFile fileView;
-        // if (listHierarchyRef.ChildItems == null)
-        // {
-        //     listHierarchyRef.ChildItems = new();
-        // }
-        listHierarchyRef.ChildItems.Clear();
-        savedFileIds.Clear();
-        var allfiles = await fileManagementService.GetAllFilesByTarja(tarjaId);
-        foreach (var file in allfiles)
+        foreach (var file in _allFilesReference)
         {
-            savedFileIds.Add(file.Id); //this is needed for deleted files
-            fileView = new();
-            fileView.CopyBasePropertiesFrom(file);
-            fileView.SavedOnDB = true;
-            fileView.FileLink = await fileManagementService.GenerateSASURL(fileView.Id ?? -1);
-            if (fileView.FileStatus == UploadedFileStatus.OnCloud)
+            //savedFileIds.Add(file.Id); //this is needed for deleted files
+            file.SavedOnDB = true;
+            if (file.FileStatus == UploadedFileStatus.OnCloud)
             {
-                fileView.FileLink = "This is a link to the file";
+                file.FileLink = await fileManagementService.GenerateSASURL(file.Id ?? -1);
             }
-            listHierarchyRef.ChildItems.Add(fileView);
+            else
+            {
+                file.FileLink = "Should there be a link for ONPREM?";
+            }
         }
         StateHasChanged();
     }
@@ -253,8 +254,8 @@
 
         OperationResult result;
         // For new files
-        // Only files that are onPrem must be moved
-        foreach (var file in listHierarchyRef.ChildItems)
+        // Only files that are onPrem must be moved to cloud
+        foreach (var file in _allFilesReference)
         {
             if (file.FileStatus == UploadedFileStatus.OnPremises)
             {
@@ -265,39 +266,37 @@
 
         UploadedFile? foundFileView = null;
         // For Removed files
-        // Files that appear on savedFileIds, but not on the fileListContext, were deleted.
-        foreach (var oldFileId in savedFileIds)
+        // Files in the DeleteIds list were marked for deletion. 
+        foreach (var fileMarkedForDelete in listHierarchyRef.Deleteds)
         {
-            if (oldFileId == null) continue;
-            foundFileView = listHierarchyRef.ChildItems.Find(f => f.Id == oldFileId);
-            if (foundFileView == null)
-            {
-                //file was removed
-                result = await fileManagementService.DeleteFileFromServer(oldFileId ?? -1);
-            }
+            result = await fileManagementService.DeleteFileFromServer(fileMarkedForDelete.Id ?? -1);
         }
+        listHierarchyRef.Deleteds.Clear();
 
-        //since data has been updated on database, we need to reload it
-        await LoadCurrentFiles();
+        StateHasChanged();
     }
 
     private async Task CancelFileChanges()
     {
-        // Erased files are ignored. When reloading data, they will appear again in the list
-
-        // Files that were left as OnPrem must be removed from server.
+        // Files that were left as OnPrem must be removed from the server.
         OperationResult result;
-        foreach (var file in listHierarchyRef.ChildItems)
+        List<UploadedFile> removedItems = new();
+        foreach (var file in _allFilesReference)
         {
             if (file.FileStatus == UploadedFileStatus.OnPremises)
             {
                 result = await fileManagementService.DeleteFileFromServer(file.Id ?? -1);
                 //result can be used to manage problems later.
+                removedItems.Add(file);
             }
         }
+        _allFilesReference.RemoveAll(i => removedItems.Contains(i));
+        removedItems.Clear();
 
-        //since data has been updated on database, we need to reload it
-        await LoadCurrentFiles();//
+        //Files that were marked for deletion must return to source list
+        _allFilesReference.AddRange(listHierarchyRef.Deleteds);
+        listHierarchyRef.Deleteds.Clear();
+        StateHasChanged();
     }
 
 

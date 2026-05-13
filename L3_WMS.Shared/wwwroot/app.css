@@ -682,6 +682,9 @@ div#title_circle p:nth-child(2) {
     background-image: url("img/Embark.png");
 }
 
+.aw-imageconfig-document {
+    background-image: url("img/DocIcon.png");
+}
 
 
 

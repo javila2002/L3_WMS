@@ -125,11 +125,26 @@
         await InvokeAsync(StateHasChanged);
     }
 
-    private Task SubmitEditerAsync()
+    private async Task SubmitEditerAsync()
     {
-        return editer is null
-            ? Task.CompletedTask
-            : editer.DoSave();
+        if (editer != null)
+        {
+            await AssignValuesToFileView();
+            await editer.DoSave();// this one is called just to allow editer to close and activate other stuff
+        }
+        return;
+    }
+
+    private async Task AssignValuesToFileView()
+    {
+        if (uploadedFile == null) return;
+
+        uploadedFile.File = fileForUploadStream;
+        uploadedFile.Nombre = currentFileName;
+        fileForUploadStream = new();
+
+        // we remove the reference from fileForUploadStream to avoid mixup.
+        // Now the only ref of the file is in the uploadedFileView.
     }
 
     private async Task NotifyOkAsync()
