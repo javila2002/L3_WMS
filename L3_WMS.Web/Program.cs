@@ -55,6 +55,7 @@ builder.Services.AddScoped<ITarjasService, TarjasService>();
 
 //Session variables control
 builder.Services.AddScoped<ISessionManager, SessionManager>();
+builder.Services.AddScoped<UserSession>();
 
 //builder.Services.AddValidation();
 

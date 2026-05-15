@@ -1,20 +1,20 @@
 ﻿@using L3_WMS.Shared.Code
-@using L3_WMS.Shared.Services;
-@using L3_WMS_Models.Helper;
-@using L3_WMS_Models.PasswordManagement;
-@using L3_WMS_Models;
-@using L3_WMS.Shared.Components.Helpers;
-@using System.ComponentModel.DataAnnotations;
-@using BlazorBootstrap;
+@using L3_WMS.Shared.Services
+@using L3_WMS_Models.Helper
+@using L3_WMS_Models.PasswordManagement
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+@using System.ComponentModel.DataAnnotations
+@using BlazorBootstrap
 @inject ISecurityManagementService securityManagementService
 
 @layout Layout.LandingLayout
 @inject NavigationManager Navigation
-@inject ISessionManager sessionManager;
-@inject ISecurityManagementService securityService;
-@inject ICompaniaService CompaniaService;
-@inject EmailService EmailService;
-@inject IJSRuntime JSRuntime;
+@inject UserSession userSession
+@inject ISecurityManagementService securityService
+@inject ICompaniaService CompaniaService
+@inject EmailService EmailService
+@inject IJSRuntime JSRuntime
 
     
 
@@ -167,7 +167,6 @@
     private UserPasswordContainer userPasswordContainer = new UserPasswordContainer();
     private UserRegisterData registerData = new UserRegisterData();
 
-    private UserSession? userSession;
     private AdvWrksEditer<UserPasswordContainer> LoginEditer = default!;
     private AdvWrksEditer<PasswordContainer> PasswrodChanger = default!;
     private AdvWrksEditer<UserRegisterData> RegistrationEditer = default!;
@@ -187,10 +186,6 @@
     {
         if (firstRender)
         {
-            userSession = new();
-            userSession.SetSessionManager(sessionManager);
-            await userSession.LoadSessionAsync();
-
             await JSRuntime.InvokeVoidAsync("applyEmailMask");
             await JSRuntime.InvokeVoidAsync("applyPhoneMask");
 
@@ -209,13 +204,13 @@
             }
 
             //TODO: JOUSE, REVISA SI AQUI QUIERES EL AUTOMATIC LOGIN, O SI NECESITA SER HASTA QUE SE CUMPLA ALGUNA OTRA CONDICIÓN
-            //SendToHomeIfUserAlreadyLogged();
+            //await SendToHomeIfUserAlreadyLogged();
         }
     }
 
-    private void SendToHomeIfUserAlreadyLogged()
+    private async Task SendToHomeIfUserAlreadyLogged()
     {
-        if (userSession != null && userSession.IsLogged)
+        if (await userSession.IsUserLoggedIn())
         {
             Navigation.NavigateTo("/Home");
         }
