@@ -12,6 +12,7 @@
 @inject IAlmacenesService AlmacenesService;
 @inject ICompaniaService CompaniaService;
 @inject IJSRuntime JSRuntime
+@inject IEspaciosService EspaciosService;
 
 <PageTitle>Logistica 3 -Administracion de Almacenes</PageTitle>
 
@@ -55,7 +56,7 @@
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
-                            <p>Capacidad (Toneladas):</p>
+                            <p>Capacidad (Kilogramos):</p>
                             <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Capacidad</span>
                         </div>
 
@@ -65,33 +66,89 @@
                         </div>
                     </div>
 
-                    <div class="aw-holder-row">
-                        <div class="aw-holder-col">
-                            <p>Bahias:</p>
-                            <AdvWrksList Data="@context.Bahias"
-                                         @ref="AdvListBahias"
-                                         Context="bahia"
-                                         TItem="Bahia"
-                                         OnSelected="BahiaSelectedRead"
-                                         OnParentStateChanged="HandleAdvListStateChanged"
-                                         IsConstranted="false">
-                                @bahia.Nombre
-                            </AdvWrksList>
+
+                    <div id="section" class="aw-section">
+                        <div class="aw-section-view-title" style="margin-bottom:15px!important">
+                            <p>Asignación Actual</p>
                         </div>
 
-                        <div class="aw-holder-col">
-                            <p>Racks:</p>
-                            <AdvWrksList 
-                                    Data="selectedBahia?.Racks ?? new List<Rack>()" 
-                                    @ref="AdvListRacks" 
-                                    Context="rack" 
-                                    TItem="Rack" 
-                                    IsConstranted="true"
-                                    OnParentStateChanged="HandleAdvListStateChanged">
-                                @rack.Nombre
-                            </AdvWrksList>
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-striped"
+                                 role="progressbar"
+                                 style="width: @(GetDisponibilidadPorcentaje(almacen))%"
+                                 aria-valuenow="@GetDisponibilidadPorcentaje(almacen)"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                                @GetDisponibilidadEtiqueta(almacen)
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <div id="section" class="aw-section">
+                        <div class="aw-section-view-title">
+                            <p>Estructura de Almacén</p>
+                        </div>
+
+                        <div class="aw-field">
+
+                          
+
+                            <AdvWrksListHierarchy TItem="Almacen"
+                                                  TChildItem="Bahia"
+                                                  @ref="AdvListBahias"
+                                                  Parent="almacen"
+                                                  State="ListState.ReadOnly"
+                                                  CRender="typeof(Bahias)"
+                                                  ModalContent="BahiaModalContent"
+                                                  HeaderIconCssClass="aw-imageconfig-embark"
+                                                  HeaderTitle="Bahias de Almacén"
+                                                  HeaderButtonText="Definir Bahía">
+                                <ChildContent Context="ctxBahia">
+                                    <div id="dv-embark" class="w-100 aw-imageconfig-embark aw-imageconfig p-0  ">
+
+
+                                        <p class="aw-field" style="text-indent:40px">Bahia - (@ctxBahia.Item.Nombre)</p>
+
+
+
+                                        <AdvWrksListHierarchy TItem="Bahia"
+                                                              TChildItem="Rack"
+                                                              @ref="AdvListRacks"
+                                                              Parent="ctxBahia.Item"
+                                                              State="ListState.ReadOnly"
+                                                              CRender="typeof(Racks)"
+                                                              ModalContent="RacksModalContent"
+                                                              HeaderIconCssClass="aw-imageconfig-embark"
+                                                              HeaderTitle="Racks de Bahias"
+                                                              HeaderButtonText="Definir Racks ">
+                                            <ChildContent Context="ctxRack">
+                                                <div id="dv-embark" class="w-100 aw-imageconfig-embark aw-imageconfig p-0  ">
+                                                    <p class="aw-field" style="text-indent:40px">Rack - (@ctxRack.Item.Nombre)</p>
+                                                </div>
+                                            </ChildContent>
+                                        </AdvWrksListHierarchy>
+
+
+
+
+
+
+
+
+                                    </div>
+                                </ChildContent>
+                            </AdvWrksListHierarchy>
+
+
                         </div>
                     </div>
+
+
+
+
+
                 </div>
             </AdvWrksViewer>
         </ContentView>
@@ -113,6 +170,8 @@
                         <TextInput Placeholder="Ubicacion" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Ubicacion"></TextInput>
                     </div>
 
+                   
+
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Compañia:</p>
@@ -128,44 +187,104 @@
                             </select>
                         </div>
                         <div class="aw-holder-col">
-                            <p>Capacidad(Toneladas):</p>
+                            <p>Capacidad(Kilogramos):</p>
                             <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Capacidad"></NumberInput>
                         </div>
                     </div>
 
-                    <div class="aw-holder-row">
-                        <div class="aw-holder-col">
-                            <p>Bahias:</p>
-                            <AdvWrksList Data="@context.Bahias"
-                                         @ref="AdvListBahias"
-                                         Context="bahia"
-                                         TItem="Bahia"
-                                         OnOpenAddTrayFetcher="GetTrayBahia"
-                                         OnSelected="BahiaSelected"
-                                         OnParentStateChanged="HandleAdvListStateChanged"
-                                         IsConstranted="false">
-                                @bahia.Nombre
-                            </AdvWrksList>
-                        </div>
-                        <div class="aw-holder-col">
-                            <p>Racks:</p>
-                            <AdvWrksList 
-                                 Data="selectedBahia?.Racks ?? new List<Rack>()" 
-                                 @ref="AdvListRacks" 
-                                 Context="rack" 
-                                 TItem="Rack" 
-                                 IsConstranted="true" 
-                                 OnOpenAddTrayFetcher="GetTrayRack" 
-                                 OnParentStateChanged="HandleAdvListStateChanged">
-                              @rack.Nombre
-                            </AdvWrksList>
-                        </div>
+
+
+                    <div id="section" class="aw-section">
+                            <div class="aw-section-view-title">
+                                <p>Estructura de Almacén</p>
+                            </div>
+
+                            <div class="aw-field">
+
+                            <div class="w-100 d-flex flex-row-reverse">
+
+                                <button type="button"
+                                        @onclick="() => OpenMacroGenerateBahiasAsync(almacen)"
+                                        style="background-color:transparent;border:none;width:fit-content;margin-right:18px">
+                                    <p class="aw-imageconfig aw-imageconfig-magic_icon_macro toolbar_color_drkorange_text"
+                                       style="text-decoration:underline;cursor:pointer;padding-left:1.05em;background-position-x:0px">
+                                        Generar Bahias
+                                    </p>
+                                </button>
+                            </div>
+
+
+                               <AdvWrksListHierarchy TItem="Almacen"
+                                                  TChildItem="Bahia"
+                                                  @ref="AdvListBahias"
+                                                  Parent="almacen"
+                                                  State="ListState.Updating"
+                                                  CRender="typeof(Bahias)"
+                                                  ModalContent="BahiaModalContent"
+                                                  HeaderIconCssClass="aw-imageconfig-embark"
+                                                  HeaderTitle="Bahias de Almacén"
+                                                  HeaderButtonText="Definir Bahía">
+                                                    <ChildContent Context="ctxBahia">
+                                                      <div id="dv-embark" class="w-100 aw-imageconfig-embark aw-imageconfig p-0  ">
+
+
+                                                         <p class="aw-field" style="text-indent:40px">Bahia - (@ctxBahia.Item.Nombre)</p>
+
+
+                                                            <div class="w-100 d-flex flex-row-reverse">
+
+                                                                <button type="button"
+                                                                        @onclick="() => OpenMacroGenerateRackAsync(ctxBahia.Item)"
+                                                                        style="background-color:transparent;border:none;width:fit-content;margin-right:18px">
+                                                                    <p class="aw-imageconfig aw-imageconfig-magic_icon_macro toolbar_color_drkorange_text"
+                                                                       style="text-decoration:underline;cursor:pointer;padding-left:1.05em;background-position-x:0px">
+                                                                        Generar Racks
+                                                                    </p>
+                                                                </button>
+                                                            </div>
+
+                                                            <AdvWrksListHierarchy TItem="Bahia"
+                                                                    TChildItem="Rack"
+                                                                    @ref="AdvListRacks"
+                                                                    Parent="ctxBahia.Item"
+                                                                    State="ListState.Updating"
+                                                                    CRender="typeof(Racks)"
+                                                                    ModalContent="RacksModalContent"
+                                                                    HeaderIconCssClass="aw-imageconfig-embark"
+                                                                    HeaderTitle="Racks de Bahias"
+                                                                    HeaderButtonText="Definir Racks ">
+                                                                    <ChildContent Context="ctxRack">
+                                                                        <div id="dv-embark" class="w-100 aw-imageconfig-embark aw-imageconfig p-0  ">
+                                                                            <p class="aw-field" style="text-indent:40px">Rack - (@ctxRack.Item.Nombre)</p>
+                                                                        </div>
+                                                                    </ChildContent>
+                                                            </AdvWrksListHierarchy>
+
+
+
+
+
+
+
+
+                                                     </div>
+                                </ChildContent>
+                                </AdvWrksListHierarchy>
+
+
+                            </div>
                     </div>
+
+
+
                 </div>
             </AdvWrksEditer>
         </ContentEdit>
     </AdvWrksTabber>
 </div>
+
+<MacroBahias @ref="macroBahias" OnGenerated="HandleBahiasGeneratedAsync" />
+<MacroRacks @ref="macroRacks" OnGenerated="HandleRacksGeneratedAsync" />
 
 @code {
     private List<Almacen>? almacenes;
@@ -174,17 +293,28 @@
     private AdvWrksTabber tabber = default!;
     private AdvWrksViewer<Almacen> viewer = default!;
     private AdvWrksEditer<Almacen> editer = default!;
-    private AdvWrksList<Bahia>? AdvListBahias = default!;
-    private AdvWrksList<Rack>? AdvListRacks = default!;
+
+    private AdvWrksListHierarchy<Almacen, Bahia>? AdvListBahias = default!;
+    private AdvWrksListHierarchy<Bahia, Rack>? AdvListRacks = default!;
+
     private List<Compania>? companias;
     private Bahia? selectedBahia;
     private Boolean isEditing = false;
+
+
+    private RenderFragment<Bahia> BahiaModalContent => bahias => @<Bahias />;
+    private RenderFragment<Rack> RacksModalContent => racks => @<Racks />;
+
+
 
     private List<KeyValuePair<String, String>> columnsDefinition = new()
     {
         new KeyValuePair<String,string>("Folio","Id"),
         new KeyValuePair<String,string>("Nombre","Nombre"),
         new KeyValuePair<String,string>("Ubicacion","Ubicacion"),
+        new KeyValuePair<String,string>("Compañia","Compania.Nombre"),
+        new KeyValuePair<String,string>("Capacidad","Capacidad")
+       
     };
 
     private List<ToolbarButton> toolbarButtons =
@@ -196,6 +326,9 @@
         new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
     ];
 
+    private int espaciosDisponibles = 0;
+    private int espaciosTotales = 0;
+
     protected override void OnInitialized()
     {
         SetToolbarState(AdvWrksTabber.TabType.list);
@@ -203,6 +336,9 @@
 
     private async Task SelectedAlmacen(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<Almacen> args)
     {
+        almacen = args.Item;
+        await LoadDisponibilidadAsync(almacen);
+
         SetToolbarState(AdvWrksTabber.TabType.view);
         await viewer.SetData(args.Item);
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = args.Item, tabType = AdvWrksTabber.TabType.view });
@@ -216,7 +352,7 @@
     private async Task BahiaSelected(Bahia bahia)
     {
         selectedBahia = bahia;
-        await setEditRacksList(bahia);
+      
     }
 
     private async Task BahiaSelectedRead(Bahia bahia)
@@ -229,6 +365,9 @@
         isEditing = false;
         almacen = new Almacen();
         selectedBahia = default;
+        espaciosDisponibles = 0;
+        espaciosTotales = 0;
+
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = almacen, tabType = AdvWrksTabber.TabType.edit });
     }
 
@@ -236,7 +375,7 @@
     {
         if (args.tabType == AdvWrksTabber.TabType.edit && !isEditing)
         {
-            await setEditBahiasList();
+         
             await fillCompanias();
         }
     }
@@ -268,15 +407,7 @@
         companias = await CompaniaService.GetAllRecordsAsync();
     }
 
-    private async Task setEditBahiasList()
-    {
-        await AdvListBahias!.Edit();
-    }
-
-    private async Task setEditRacksList(Entity args)
-    {
-        await AdvListRacks!.Edit(args);
-    }
+  
 
     private async Task DoSave()
     {
@@ -370,8 +501,94 @@
         }
     }
 
+    private async Task LoadDisponibilidadAsync(Almacen? target)
+{
+    espaciosDisponibles = 0;
+    espaciosTotales = GetEspaciosTotales(target);
+
+    if (target?.Id is null)
+    {
+        return;
+    }
+
+    var espacios = await EspaciosService.GetDisponiblesAsync(target.Id);
+    espaciosDisponibles = espacios.Count;
+}
+
+private int GetEspaciosTotales(Almacen? target)
+{
+    if (target?.Bahias is null)
+    {
+        return 0;
+    }
+
+    return target.Bahias.Sum(bahia => bahia.Racks?.Count ?? 0);
+}
+
+private int GetDisponibilidadPorcentaje(Almacen? target)
+{
+    if (espaciosTotales <= 0)
+    {
+        return 0;
+    }
+
+    var espaciosUtilizados = Math.Max(espaciosTotales - espaciosDisponibles, 0);
+    var porcentaje = (int)Math.Round((espaciosUtilizados / (double)espaciosTotales) * 100);
+
+    return Math.Clamp(porcentaje, 0, 100);
+}
+
+private string GetDisponibilidadEtiqueta(Almacen? target)
+{
+    if (espaciosTotales <= 0)
+    {
+        return "0%";
+    }
+
+    var espaciosUtilizados = Math.Max(espaciosTotales - espaciosDisponibles, 0);
+    var porcentaje = GetDisponibilidadPorcentaje(target);
+
+    return $"{porcentaje}% ({espaciosUtilizados}/{espaciosTotales} espacios)";
+}
+
+
+    private async Task OpenMacroGenerateBahiasAsync(Almacen OPalmacen)
+    {
+        almacen = OPalmacen;
+        await macroBahias.ShowAsync(almacen);
+    }
+
+
+    private async Task OpenMacroGenerateRackAsync(Bahia OPBahia)
+    {
+        selectedBahia = OPBahia;
+        await macroRacks.ShowAsync(selectedBahia);
+    }
+    
+
+
     private void HandleAdvListStateChanged()
     {
         StateHasChanged();
+    }
+
+    private async Task HandleBahiasGeneratedAsync(List<Bahia> items)
+    {
+        almacen.Bahias ??= new List<Bahia>();
+        almacen.Bahias.AddRange(items);
+        await InvokeAsync(StateHasChanged);
+        
+    }
+    
+
+
+    private MacroBahias macroBahias = default!;
+    private MacroRacks macroRacks = default!;
+
+    private async Task HandleRacksGeneratedAsync(List<Rack> items)
+    {
+        selectedBahia!.Racks ??= new List<Rack>();
+        selectedBahia.Racks.AddRange(items);
+        await InvokeAsync(StateHasChanged);
     }
 }

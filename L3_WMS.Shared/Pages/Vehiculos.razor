@@ -46,43 +46,18 @@
                 </div>
 
                 <div class="aw-field">
-                    <p>Tipo Camión:</p>
-                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.TipoCamion</span>
-                </div>
-
-                <div class="aw-field">
                     <p>Placas:</p>
                     <span class="aw-imageconfig aw-imageconfig-user_main">@context.Placas</span>
                 </div>
 
                 <div class="aw-field">
-                    <p>Marca:</p>
-                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Marca</span>
+                    <p>Contenerizada:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.InfoContenerizada</span>
                 </div>
 
                 <div class="aw-field">
-                    <p>Modelo:</p>
-                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Modelo</span>
-                </div>
-
-                <div class="aw-field">
-                    <p>Año:</p>
-                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Anio</span>
-                </div>
-
-                <div class="aw-field">
-                    <p>Capacidad (Toneladas):</p>
-                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.CapacidadToneladas</span>
-                </div>
-
-                <div class="aw-field">
-                    <p>Color:</p>
-                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Color</span>
-                </div>
-
-                <div class="aw-field">
-                    <p>No. Económico:</p>
-                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.NumeroEconomico</span>
+                    <p>Caja Seca:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.InfoCajaSeca</span>
                 </div>
             </div>
         </AdvWrksViewer>
@@ -109,43 +84,18 @@
                 </div>
 
                 <div class="aw-field">
-                    <p>Tipo Camión:</p>
-                    <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.TipoCamion"></TextInput>
-                </div>
-
-                <div class="aw-field">
                     <p>Placas:</p>
                     <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Placas"></TextInput>
                 </div>
 
                 <div class="aw-field">
-                    <p>Marca:</p>
-                    <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Marca"></TextInput>
+                    <p>Contenerizada:</p>
+                    <InputCheckbox class="form-check-input" @bind-Value="@context.InfoContenerizada" />
                 </div>
 
                 <div class="aw-field">
-                    <p>Modelo:</p>
-                    <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Modelo"></TextInput>
-                </div>
-
-                <div class="aw-field">
-                    <p>Año:</p>
-                    <InputNumber class="form-control aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Anio" />
-                </div>
-
-                <div class="aw-field">
-                    <p>Capacidad (Toneladas):</p>
-                    <InputNumber class="form-control aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.CapacidadToneladas" />
-                </div>
-
-                <div class="aw-field">
-                    <p>Color:</p>
-                    <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Color"></TextInput>
-                </div>
-
-                <div class="aw-field">
-                    <p>No. Económico:</p>
-                    <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.NumeroEconomico"></TextInput>
+                    <p>Caja Seca:</p>
+                    <InputCheckbox class="form-check-input" @bind-Value="@context.InfoCajaSeca" />
                 </div>
             </div>
         </AdvWrksEditer>

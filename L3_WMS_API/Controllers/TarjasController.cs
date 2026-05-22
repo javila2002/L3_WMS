@@ -110,7 +110,6 @@ namespace L3_WMS_API.Controllers
             }
 
             tarja.Nombre = $"{folio.Nomenclatura}-{folio.Consecutivo.ToString().PadLeft(6, '0')}";
-
             folio.Consecutivo++;
 
             if (tarja.Transportista is not null)
@@ -142,27 +141,147 @@ namespace L3_WMS_API.Controllers
             {
                 _context.Entry(tarja.TarjaTipoOperacion).State = EntityState.Unchanged;
             }
+           
+            try
+                {
+                foreach (var embarque in tarja.Embarques)
+                {
+                    foreach (var cargoItem in embarque.CargoItems)
+                    {
+                       cargoItem.Estado = null;
 
-            _context.Tarjas.Add(tarja);
-            await _context.SaveChangesAsync();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                int a = 1;
+            }
+
+            try
+            {
+                foreach (var embarque in tarja.Embarques)
+                {
+                    foreach (var cargoItem in embarque.CargoItems)
+                    {
+                        cargoItem.Identificador!.Embalaje = null;                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                int a = 1;
+            }
+
+
+            try
+            {
+                foreach (var embarque in tarja.Embarques)
+                {
+                    foreach (var cargoItem in embarque.CargoItems)
+                    {
+                        if (cargoItem.Localizacion != null && cargoItem.Localizacion!.Almacen != null)
+                        {
+                            cargoItem.Localizacion!.Almacen = null;
+                            cargoItem.Localizacion!.Bahia = null;
+                            cargoItem.Localizacion!.Rack = null;
+                        
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                int a = 1;
+            }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            try
+            {
+                _context.Tarjas.Add(tarja);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                int a = 1;
+            }
+
+            await UpdateEspaciosFromTarjaAsync(tarja);
+
             await transaction.CommitAsync();
 
             return CreatedAtAction("GetTarja", new { id = tarja.Id }, tarja);
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteTarja(int? id)
+        private async Task UpdateEspaciosFromTarjaAsync(Tarja tarja)
         {
-            var tarja = await _context.Tarjas.FindAsync(id);
-            if (tarja == null)
+            if (tarja.Embarques is null)
             {
-                return NotFound();
+                return;
             }
 
-            _context.Tarjas.Remove(tarja);
-            await _context.SaveChangesAsync();
+            foreach (var embarque in tarja.Embarques)
+            {
+                foreach (var cargoItem in embarque.CargoItems)
+                {
+                    if (!TryGetEspacioUpdateArgs(cargoItem, out var almacenId, out var bahiaId, out var rackId, out var pearId, out var pearName))
+                    {
+                        continue;
+                    }
 
-            return NoContent();
+                    await _context.Database.ExecuteSqlRawAsync(
+                        "EXEC UpdateEspacioEstado @AlmacenId={0}, @BahiaId={1}, @RackId={2}, @Estado={3}, @PearId={4}, @PearName={5}",
+                        almacenId, bahiaId!, rackId!, (int)EspacioEstado.Reservado, pearId, pearName);
+                }
+            }
+        }
+
+        private static bool TryGetEspacioUpdateArgs(
+            CargoItem cargoItem,
+            out int almacenId,
+            out int? bahiaId,
+            out int? rackId,
+            out int pearId,
+            out string pearName)
+        {
+            almacenId = 0;
+            bahiaId = null;
+            rackId = null;
+            pearId = 0;
+            pearName = string.Empty;
+
+            if (cargoItem.Id is null || cargoItem.Localizacion is null)
+            {
+                return false;
+            }
+
+            if (cargoItem.Localizacion.AlmacenId is null)
+            {
+                return false;
+            }
+
+            almacenId = cargoItem.Localizacion.AlmacenId.Value;
+            bahiaId = cargoItem.Localizacion.BahiaId;
+            rackId = cargoItem.Localizacion.RackId;
+            pearId = cargoItem.Id.Value;
+            pearName = cargoItem.Nombre;
+
+            return true;
         }
 
         // GET: api/Tarjas/paged

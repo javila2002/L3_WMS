@@ -1,0 +1,236 @@
+@using System.ComponentModel.DataAnnotations
+@using L3_WMS_Models
+@using L3_WMS.Shared.Services;
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using BlazorBootstrap;
+
+
+@inject IEspaciosService EspaciosService;
+
+<Modal @ref="modal"
+       Centered="true"
+       DialogClass="advwrks-list-modal-dialog"
+       ContentClass="advwrks-list-modal-content"
+       HeaderCssClass="advwrks-list-modal-header"
+       OnShown="HandleModalShownAsync">
+    <HeaderTemplate>
+        <h1 class="m-0 advwrks-list-modal-title">Macro Asignación de Espacio</h1>
+    </HeaderTemplate>
+    <BodyTemplate>
+        <div id="IAdwWrksListNotifiable-modalToolbar">
+            <AdvWrksToolBar>
+                <AdvWorksButtons>
+                    <AdvWorksButton OnClick="OnGenerarAsync"
+                                    CssClass="advwrks-toolbar-extra"
+                                    CssIconClass="aw-imageconfig-ActualizarIcon">
+                        Asignar
+                    </AdvWorksButton>
+                    <AdvWorksButton OnClick="OnCancelarAsync"
+                                    CssClass="advwrks-toolbar-extra"
+                                    CssIconClass="aw-imageconfig-CancelIcon">
+                        Cancelar
+                    </AdvWorksButton>
+                </AdvWorksButtons>
+            </AdvWrksToolBar>
+        </div>
+
+        <AdvWrksTabber @ref="tabber">
+            <ContentEdit>
+                <AdvWrksEditer @ref="editer"
+                               TItem="MacroAsignacionForm"
+                               Data="formModel"
+                               IsOKDialogOverride="true"
+                               OnOverrideService="HandleOverrideServiceAsync">
+                    <div id="section" class="aw-section">
+                        <div class="aw-section-view-title">
+                            <p>Asignación</p>
+                        </div>
+
+                        <div class="aw-field">
+                            <p>Almacén</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-Producto" @onchange="OnAlmacenChanged">
+                                <option value="0">-- Selecciona Almacén --</option>
+                                @if (almacenes is not null)
+                                {
+                                    @foreach (var almacen in almacenes)
+                                    {
+                                        <option value="@almacen.Id" selected="@IsSelectedAlmacen(almacen.Id)">@almacen.Nombre</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </AdvWrksEditer>
+            </ContentEdit>
+        </AdvWrksTabber>
+    </BodyTemplate>
+</Modal>
+
+@code {
+    private Modal modal = default!;
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksEditer<MacroAsignacionForm> editer = default!;
+
+    private List<Espacio> espacios = new();
+    private List<AlmacenAvailable> almacenes = new();
+    private int? selectedAlmacenId;
+
+    private MacroAsignacionForm formModel = new();
+
+    [Parameter]
+    public List<CargoItem> Items { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<List<CargoItem>> OnAssigned { get; set; }
+
+
+
+    public Task ShowAsync()
+    {
+        return modal.ShowAsync();
+    }
+
+    public Task CloseAsync()
+    {
+        return modal.HideAsync();
+    }
+
+    private bool IsSelectedAlmacen(int? id)
+        => selectedAlmacenId.HasValue && selectedAlmacenId.Value == id;
+
+    private void OnAlmacenChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
+        {
+            selectedAlmacenId = null;
+            formModel.AlmacenId = null;
+            return;
+        }
+
+        selectedAlmacenId = id;
+        formModel.AlmacenId = id;
+    }
+
+    private async Task HandleOverrideServiceAsync(TrayFetchArgs args)
+    {
+        AsignarEspacios();
+        args.value = formModel;
+
+        if (OnAssigned.HasDelegate)
+        {
+            await OnAssigned.InvokeAsync(Items);
+        }
+
+        await CloseAsync();
+    }
+
+    private Task OnGenerarAsync()
+    {
+        return editer.DoSave();
+    }
+
+    private async Task OnCancelarAsync()
+    {
+        await CloseAsync();
+    }
+
+    private void AsignarEspacios()
+    {
+        if (!selectedAlmacenId.HasValue || Items.Count == 0)
+        {
+            return;
+        }
+
+        var espaciosDisponibles = espacios
+            .Where(e => e.Estado == EspacioEstado.Disponible && e.Almacen?.Id == selectedAlmacenId)
+            .ToList();
+
+        if (espaciosDisponibles.Count == 0)
+        {
+            return;
+        }
+
+        var limit = Math.Min(Items.Count, espaciosDisponibles.Count);
+
+        for (var index = 0; index < limit; index++)
+        {
+            var cargoItem = Items[index];
+            var espacio = espaciosDisponibles[index];
+
+            cargoItem.Localizacion = new Localizacion
+            {
+                AlmacenId = espacio.Almacen?.Id,
+                Almacen = espacio.Almacen,
+                BahiaId = espacio.Bahia?.Id,
+                Bahia = espacio.Bahia,
+                RackId = espacio.Rack?.Id,
+                Rack = espacio.Rack,
+                Parent = cargoItem,
+                ParentId = cargoItem.Id ?? 0,
+                ParentName = cargoItem.EnitityType ?? string.Empty
+            };
+        }
+    }
+
+    private async Task HandleModalShownAsync()
+    {
+        await LoadAlmacenesAsync();
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+        {
+            tabType = AdvWrksTabber.TabType.edit
+        });
+    }
+
+    private async Task LoadAlmacenesAsync()
+    {
+        espacios = await EspaciosService.GetDisponiblesAsync();
+
+        var almAvailable = from espacio in espacios where espacio.Almacen != null group espacio by espacio?.Almacen!.Id
+        into almacenGroup
+        select new AlmacenAvailable() {
+            Id = almacenGroup.Key ?? 0,
+            Nombre = almacenGroup.FirstOrDefault()?.Almacen?.Nombre ?? string.Empty
+        };
+
+        almacenes = almAvailable.ToList();
+
+      
+
+    }   
+
+
+    // private async Task GetEspaciosByAsync()
+    // {
+    //     espacios = await EspaciosService.GetDisponiblesAsync();
+
+    //     var almAvailable = from espacio in espacios
+    //                        where espacio.Almacen != null
+    //                        group espacio by espacio?.Almacen!.Id
+    //     into almacenGroup
+    //                        select new AlmacenAvailable()
+    //                        {
+    //                            Id = almacenGroup.Key ?? 0,
+    //                            Nombre = almacenGroup.FirstOrDefault()?.Almacen?.Nombre ?? string.Empty
+    //                        };
+
+    //     almacenes = almAvailable.ToList();
+
+
+
+    // }
+
+    private sealed class MacroAsignacionForm
+    {
+        public int? AlmacenId { get; set; }
+    }
+
+
+    private sealed class AlmacenAvailable
+    {
+        public int? Id { get; set; }
+        public string? Nombre  { get; set; }
+        
+    }
+}

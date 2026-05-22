@@ -1,0 +1,195 @@
+@implements IAdwWrksListNotifiable<Bahia>
+
+@using L3_WMS_Models
+@using L3_WMS.Shared.Services;
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using Microsoft.JSInterop
+
+<div id="IAdwWrksListNotifiable-modalToolbar">
+    <AdvWrksToolBar>
+        <AdvWorksButtons>
+            <AdvWorksButton OnClick="SubmitEditerAsync"
+                            CssClass="advwrks-toolbar-extra"
+                            CssIconClass="aw-imageconfig-ActualizarIcon">
+                Guardar
+            </AdvWorksButton>
+            <AdvWorksButton OnClick="NotifyOkAsync"
+                            CssClass="advwrks-toolbar-extra"
+                            CssIconClass="aw-imageconfig-CancelIcon">
+                Cancelar
+            </AdvWorksButton>
+        </AdvWorksButtons>
+    </AdvWrksToolBar>
+</div>
+
+<AdvWrksTabber @ref="tabber_Internal" OnTabChanged="HandleTabChanged">
+
+    <ContentView>
+        <AdvWrksViewer TItem="Bahia" Data="bahia"
+                       @ref="@viewer"
+                       DataChanged="@DataBahiaChanged">
+
+            <div class="aw-section">
+                <div class="aw-section-view-title">
+                    <p>Bahía</p>
+                </div>
+
+                <div class="aw-field">
+                    <p>Nombre:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Nombre</span>
+                </div>
+
+                <div class="aw-field">
+                    <p>Almacén:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Almacen?.Nombre</span>
+                </div>
+
+                <div class="aw-field">
+                    <p>Racks:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@(context.Racks?.Count ?? 0)</span>
+                </div>
+            </div>
+        </AdvWrksViewer>
+
+        <button class="aw-button-operative-sub" @onclick="NotifyOkAsync">Ok</button>
+    </ContentView>
+
+    <ContentEdit>
+        <AdvWrksEditer @ref="editer"
+                       TItem="Bahia"
+                       Data="bahia"
+                       OnSuccessfulSave="SuccessfulSave"
+                       IsOKDialogOverride="true"
+                       OnOverrideService="HandleOverrideServiceAsync">
+
+            <div id="section" class="aw-section">
+                <div class="aw-section-view-title">
+                    <p>Bahía</p>
+                </div>
+
+                <div class="aw-field">
+                    <p>Nombre:</p>
+                    <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Nombre"></TextInput>
+                </div>
+
+                <div class="aw-field">
+                    <p>Almacén (Id):</p>
+                    <NumberInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.AlmacenId"></NumberInput>
+                </div>
+            </div>
+        </AdvWrksEditer>
+    </ContentEdit>
+
+</AdvWrksTabber>
+
+@code {
+    private AdvWrksTabber tabber_Internal = default!;
+    private AdvWrksTabber.TabType currentTab = AdvWrksTabber.TabType.view;
+
+    public Bahia? bahia { get; set; } = new Bahia();
+    private AdvWrksViewer<Bahia>? viewer { get; set; }
+    private AdvWrksEditer<Bahia>? editer { get; set; }
+
+    protected void SuccessfulSave()
+    {
+        if (ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
+        {
+            ContentResponseEventArgs<Bahia> args = new ContentResponseEventArgs<Bahia>()
+            {
+                Response = ModalContentResponse.Inserted,
+                ProcessedIntance = bahia
+            };
+
+            OnIHaveChanged.InvokeAsync(args);
+        }
+
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating)
+        {
+            ContentResponseEventArgs<Bahia> args = new ContentResponseEventArgs<Bahia>()
+            {
+                Response = ModalContentResponse.Edited,
+                ProcessedIntance = bahia
+            };
+
+            OnIHaveChanged.InvokeAsync(args);
+        }
+    }
+
+    protected async Task DataBahiaChanged(Bahia newData)
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleTabChanged(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        currentTab = args.tabType;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private Task SubmitEditerAsync()
+    {
+        return editer is null
+            ? Task.CompletedTask
+            : editer.DoSave();
+    }
+
+    private async Task NotifyOkAsync()
+    {
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating || ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
+        {
+            ContentResponseEventArgs<Bahia> args = new ContentResponseEventArgs<Bahia>()
+            {
+                Response = ModalContentResponse.Canceled,
+                ProcessedIntance = null!
+            };
+
+            await OnIHaveChanged.InvokeAsync(args);
+        }
+    }
+
+    #region Interface Implementations
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; } = AdvWrksListModalStatus.ISReading;
+
+    public EventCallback<ContentResponseEventArgs<Bahia>> OnIHaveChanged { get; set; }
+
+    private Task HandleOverrideServiceAsync(TrayFetchArgs args)
+    {
+        args.value = bahia;
+        return Task.CompletedTask;
+    }
+
+    public async Task SetInstance(Bahia instance, AdvWrksListModalStatus status)
+    {
+        if (status == AdvWrksListModalStatus.ISReading)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISReading;
+        }
+        else if (status == AdvWrksListModalStatus.ISInserting)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISInserting;
+            bahia = instance;
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+        else if (status == AdvWrksListModalStatus.IsUpdating)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.IsUpdating;
+            bahia = instance;
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+
+        StateHasChanged();
+    }
+    #endregion
+}

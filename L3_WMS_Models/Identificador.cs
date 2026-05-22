@@ -14,12 +14,12 @@ namespace L3_WMS_Models
         public override string Nombre { get; set; } = string.Empty;
 
 
-        public int InventoryId { get; set; }
-        public InventarioItem? InventoryItem { get; set; }
+        //public int InventoryId { get; set; }
+        //public InventarioItem? InventoryItem { get; set; }
 
 
         [NotMapped]
-        public override String? EnitityType { get; set; } = "IDENTIFIADOR"!;
+        public override String? EnitityType { get; set; } = "IDENTIFICADOR"!;
 
         [Required(ErrorMessage = "Codigo del embajale requerido")]
         public string Codigo { get; set; } = string.Empty;
@@ -34,7 +34,7 @@ namespace L3_WMS_Models
 
 
         #region "Utilizaremos esta defnicion del padre para el CARGOITEM Parent ,eventualmente cambiaremos el InventoryITem Tmabien"
-
+            
 
 
         public int ParentId { get; set; }

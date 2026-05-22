@@ -1,0 +1,240 @@
+@page "/companias"
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using Microsoft.JSInterop
+
+@implements IAdwWrksListNotifiable<Compania>
+
+@inject ICompaniaService CompaniaService;
+@inject IJSRuntime JSRuntime
+        
+<PageTitle>Logistica 3 - Administracion de Companias</PageTitle>
+
+<div class="d-flex container-fluid container-responsive p-1 flex-column aw-fill-height">
+    <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
+
+    <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected">
+
+        <ContentList>
+            <ADVWrksGrid NameGrid="GrdCompanias"
+                         Entity="new Compania()"
+                         Service="CompaniaService"
+                         Columns="@columnsDefinition"
+                         TItem="Compania"
+                         OnRowSelection="@SelectedCompania">
+            </ADVWrksGrid>
+        </ContentList>
+
+        <ContentView>
+            <AdvWrksViewer TItem="Compania" Data="compania" @ref="viewer" DataChanged="@DataCompaniaChanged">
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Compania</p>
+                    </div>
+                    <div class="aw-field">
+                        <p>Id:</p>
+                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Id</span>
+                    </div>
+                    <div class="aw-field">
+                        <p>Nombre:</p>
+                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Nombre</span>
+                    </div>
+                    <div class="aw-field">
+                        <p>Tipo:</p>
+                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.TipoCompania</span>
+                    </div>
+                </div>
+            </AdvWrksViewer>
+        </ContentView>
+
+        <ContentEdit>
+            <AdvWrksEditer @ref="editer" TItem="Compania" Data="compania" Service="CompaniaService" OnSuccessfulSave="SuccessfulSave">
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Configuracion de Compania</p>
+                    </div>
+                    <div class="aw-field">
+                        <p>Nombre:</p>
+                        <TextInput Placeholder="Nombre de la compania" class="aw-imageconfig aw-imageconfig-Producto" @bind-Value="@context.Nombre"></TextInput>
+                    </div>
+                    <div class="aw-field">
+                        <p>Tipo:</p>
+                        <select class="form-control aw-imageconfig aw-imageconfig-Producto" @bind="@context.TipoCompania">
+                            @foreach (var tipo in Enum.GetValues(typeof(TipoCompania)))
+                            {
+                                <option value="@tipo">@tipo</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </AdvWrksEditer>
+        </ContentEdit>
+    </AdvWrksTabber>
+</div>
+
+@code {
+    private List<Compania>? companias;
+    private Compania compania = new();
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksViewer<Compania> viewer = default!;
+    private AdvWrksEditer<Compania> editer = default!;
+    private bool isEditing = false;
+
+    private List<KeyValuePair<string, string>> columnsDefinition = new()
+    {
+        new KeyValuePair<string,string>("Folio","Id"),
+        new KeyValuePair<string,string>("Nombre","Nombre"),
+        new KeyValuePair<string,string>("Tipo","TipoCompania")
+    };
+
+    private List<ToolbarButton> toolbarButtons =
+    [
+        new ToolbarButton { ButtonId = "add", Text = "Agregar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-AddIcon", IsEnabled = true },
+        new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-DeleteIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-EditIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
+    ];
+
+    protected override void OnInitialized()
+    {
+        SetToolbarState(AdvWrksTabber.TabType.list);
+    }
+
+    private async Task SelectedCompania(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<Compania> args)
+    {
+        SetToolbarState(AdvWrksTabber.TabType.view);
+        await viewer.SetData((Compania)args.Item);
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = args.Item, tabType = AdvWrksTabber.TabType.view });
+    }
+
+    protected void DataCompaniaChanged(Compania loadedCompania)
+    {
+        compania = loadedCompania;
+    }
+
+    protected async Task newCompania()
+    {
+        isEditing = false;
+        compania = new Compania();
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = compania, tabType = AdvWrksTabber.TabType.edit });
+    }
+
+    public Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        if (args.tabType == AdvWrksTabber.TabType.edit && !isEditing)
+        {
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private async Task DoSave()
+    {
+        await editer.DoSave();
+    }
+
+    private async Task SuccessfulSave()
+    {
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = compania, tabType = AdvWrksTabber.TabType.list });
+        SetToolbarState(AdvWrksTabber.TabType.list);
+    }
+
+    private async Task CancelEditAsync()
+    {
+        isEditing = false;
+        SetToolbarState(AdvWrksTabber.TabType.list);
+
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+        {
+            data = compania,
+            tabType = AdvWrksTabber.TabType.list
+        });
+    }
+
+    private async Task OnToolbarButtonClicked(ToolbarButton button)
+    {
+        switch (button.ButtonId)
+        {
+            case "add":
+                await newCompania();
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                break;
+            case "delete":
+                await JSRuntime.InvokeVoidAsync("alert", "Eliminar");
+                break;
+            case "update":
+                await DoSave();
+                break;
+            case "edit":
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = compania, tabType = AdvWrksTabber.TabType.edit });
+                break;
+            case "cancel":
+                await CancelEditAsync();
+                SetToolbarState(AdvWrksTabber.TabType.list);
+                break;
+            default:
+                await JSRuntime.InvokeVoidAsync("alert", $"Accion no reconocida: {button.ButtonId}");
+                break;
+        }
+    }
+
+    private void SetToolbarState(AdvWrksTabber.TabType modetab)
+    {
+        if (modetab == AdvWrksTabber.TabType.edit)
+        {
+            UpdateButton("add", false);
+            UpdateButton("delete", false);
+            UpdateButton("update", true);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", true);
+            return;
+        }
+
+        if (modetab == AdvWrksTabber.TabType.list)
+        {
+            UpdateButton("add", true);
+            UpdateButton("delete", false);
+            UpdateButton("update", false);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", false);
+        }
+
+        if (modetab == AdvWrksTabber.TabType.view)
+        {
+            UpdateButton("add", true);
+            UpdateButton("delete", true);
+            UpdateButton("update", false);
+            UpdateButton("edit", true);
+            UpdateButton("cancel", true);
+        }
+    }
+
+    private void UpdateButton(string buttonId, bool isEnabled)
+    {
+        var button = toolbarButtons.FirstOrDefault(b => b.ButtonId == buttonId);
+        if (button is not null)
+        {
+            button.IsEnabled = isEnabled;
+            StateHasChanged();
+        }
+    }
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; } = AdvWrksListModalStatus.ISReading;
+
+    public EventCallback<ContentResponseEventArgs<Compania>> OnIHaveChanged { get; set; }
+
+    public Task SetInstance(Compania instance, AdvWrksListModalStatus status)
+    {
+        compania = instance;
+        ModalManagerStatus = status;
+        return Task.CompletedTask;
+    }
+}

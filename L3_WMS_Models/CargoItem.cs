@@ -12,17 +12,17 @@ namespace L3_WMS_Models
         [NotMapped]
         public override string? EnitityType { get; set; } = "CARGO_ITEM";
 
-        public Identificador? Identificador { get; set; }
-
-
-        public int? EstadoId { get; set; } = null!;
+        public int? EstadoId { get; set; }
         public ItemEstado? Estado { get; set; }
+        public Localizacion? Localizacion { get; set; }
+        public Identificador? Identificador { get; set; }
 
 
         [JsonIgnore]
         public int EmbarqueId { get; set; }
         [JsonIgnore]
-        public Embarque Embarque { get; set; } = default!;
+        public Embarque? Embarque { get; set; }
+
 
 
     }

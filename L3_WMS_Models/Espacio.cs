@@ -29,25 +29,24 @@ namespace L3_WMS_Models
             
         public EspacioEstado Estado { get; set; } = EspacioEstado.Disponible;
 
-        public int? LocalizacionId { get; set; }
-        public Localizacion? Localizacion { get; set; }
 
+        #region "Definición de quien esta usando el espacio puede ser un Inventory Item o un CargoItem "
+        public int? PearId { get; set; } = null!;
 
-
-
-        #region "Definición del padre puede ser un Inventory Item o un CargoItem "
-        public int ParentId { get; set; }
-
-        private string parentName = string.Empty;
-        public string ParentName
+        private string? pearName = string.Empty;
+        
+        public string? PearName
         {
-            get => Parent?.EnitityType ?? parentName;
-            set => parentName = value;
+            get => Pear?.EnitityType! ?? pearName!;
+            set => pearName = value;
         }
 
         [NotMapped]
-        public Entity? Parent { get; set; }
+        public Entity? Pear { get; set; } = null!;
         #endregion
+
+
+
     }
 
     public enum EspacioEstado

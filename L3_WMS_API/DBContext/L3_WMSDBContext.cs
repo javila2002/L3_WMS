@@ -104,7 +104,7 @@ namespace L3_WMS_API.DBContext
             .WithOne(a => a.Almacen)
             .HasForeignKey(a => a.AlmacenId);
 
-
+      
             modelBuilder.Entity<Almacen>()
                 .HasOne(c => c.Compania)
              ;
@@ -127,17 +127,16 @@ namespace L3_WMS_API.DBContext
 
       modelBuilder.Entity<InventarioItem>()
                 .HasOne<Identificador>(i => i.Identificador)
-                .WithOne(e => e.InventoryItem)
-                .HasForeignKey<Identificador>(e => e.InventoryId)
+                .WithOne(e => (InventarioItem?)e.Parent)
+                .HasForeignKey<Identificador>(e => e.ParentId)
                 .IsRequired();
+
 
 
             modelBuilder.Entity<InventarioItem>()
-                .HasOne<Localizacion>(i => i.Localizacion)
-                .WithOne(e => e.InventoryItem)
-                .HasForeignKey<Localizacion>(e => e.InventoryId)
-                .IsRequired();
-
+                .HasOne(ci => ci.Localizacion)
+                .WithOne(i => (InventarioItem)i.Parent!)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<InventarioItem>()
                 .HasOne<Estancia>(i => i.Estancia)
@@ -194,25 +193,29 @@ namespace L3_WMS_API.DBContext
             modelBuilder.Entity<Tarja>()
                 .HasOne(t => t.Transportista)
                 .WithMany()
+                .HasForeignKey(t => t.TransportistaId)
                 .IsRequired(true)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Tarja>()
                 .HasOne(t => t.Producto)
                 .WithMany()
+                .HasForeignKey(t => t.ProductoId)
                 .IsRequired(true)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Tarja>()
                 .HasOne(t => t.Clasificacion)
                 .WithMany()
+                .HasForeignKey(t => t.ClasificacionId)
                 .IsRequired(true)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Tarja>()
                 .HasOne(t => t.TarjaTipoOperacion)
                 .WithMany()
-               .IsRequired(true)
+                .HasForeignKey(t => t.TarjaTipoOperacionId)
+                .IsRequired(true)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Tarja>()
@@ -240,6 +243,11 @@ namespace L3_WMS_API.DBContext
                 .HasForeignKey(e=>e.ParentId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+
+
+
+
+
             modelBuilder.Entity<Embarque>()
                 .HasMany(c => c.CargoItems)
                 .WithOne(c => c.Embarque)
@@ -251,6 +259,21 @@ namespace L3_WMS_API.DBContext
                 .HasOne(ci=> ci.Identificador)
                 .WithOne(i=>(CargoItem)i.Parent!)
                 .OnDelete(DeleteBehavior.Cascade);
+
+
+            modelBuilder.Entity<CargoItem>()
+                .HasOne(ci => ci.Localizacion)
+                .WithOne(i => (CargoItem)i.Parent!)
+                .OnDelete(DeleteBehavior.Cascade);
+
+
+            modelBuilder.Entity<CargoItem>()
+                .HasOne(ci => ci.Estado)
+                .WithMany()
+                .HasForeignKey(ci => ci.EstadoId)
+                .IsRequired();
+                
+
 
         }
     }

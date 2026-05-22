@@ -50,9 +50,11 @@ namespace L3_WMS.Web.Services
             var response = await _http.GetFromJsonAsync<PagedResult<Vehiculo>>(fullUri);
             return response ?? new PagedResult<Vehiculo>();
         }
-        public async Task<bool> UpdateRecordAsync(Vehiculo   vehiculo)
+        public async Task<bool> UpdateRecordAsync(Vehiculo vehiculo)
         {
-            return true;
+            var fullUri = new Uri(_http.BaseAddress!, $"api/Vehiculos/{vehiculo.Id}");
+            var resp = await _http.PutAsJsonAsync(fullUri, vehiculo);
+            return resp.IsSuccessStatusCode;
         }
         public string Version => "1.0.0";
     }

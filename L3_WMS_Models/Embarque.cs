@@ -1,4 +1,3 @@
-
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
@@ -8,8 +7,7 @@ namespace L3_WMS_Models
     {
         public override int? Id { get; set; } = null!;
 
-
-        public  string IdEmbarque { get; set; } = string.Empty;
+        public string IdEmbarque { get; set; } = string.Empty;
 
         public override string Nombre { get; set; } = string.Empty;
 
@@ -18,7 +16,7 @@ namespace L3_WMS_Models
 
         public List<CargoItem> CargoItems { get; set; } = new();
 
-        #region "El Padre ser o un Cargo o Eveluntalmente un InventaryItem" 
+        #region "El Padre ser o un Tarja" 
         public int ParentId { get; set; }
 
         private string parentName = string.Empty;
@@ -31,13 +29,10 @@ namespace L3_WMS_Models
         [NotMapped]
         public Entity? Parent { get; set; }
 
-        public Identificador? Identificador { get; set; }
-        public Localizacion? Localizacion { get; set; }
+
+        //public Identificador? Identificador { get; set; }
+        //public Localizacion? Localizacion { get; set; }
 
         #endregion
-
-
-
-
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace L3_WMS_Models
@@ -17,8 +18,8 @@ namespace L3_WMS_Models
         [NotMapped]
         public override String? EnitityType { get; set; } = "LOCALIZACION"!;
 
-        public int InventoryId { get; set; }
-        public InventarioItem? InventoryItem { get; set; }
+        //public int InventoryId { get; set; }
+        //public InventarioItem? InventoryItem { get; set; }
 
         public int? AlmacenId { get; set; } = null!;
         public Almacen? Almacen { get; set; }
@@ -27,10 +28,24 @@ namespace L3_WMS_Models
         public int? RackId { get; set; } = null!;
         public Rack? Rack { get; set; }
 
-        [NotMapped]
-        public Espacio? Espacio { get; set; }
+
+        #region "Definición del padre puede ser un Inventory Item o un CargoItem "
+         public int ParentId { get; set; }
+
+         private string parentName = string.Empty;
+         public string ParentName
+         {
+            get => Parent?.EnitityType ?? parentName;
+            set => parentName = value;
+         }
+
+         [NotMapped]
+         [JsonIgnore]
+         public Entity? Parent { get; set; }
+        #endregion
 
 
+       
 
     }
 }

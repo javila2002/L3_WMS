@@ -19,6 +19,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Diagrams", "Diagrams", "{02
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Agent", "Agent", "{04A309E8-53F7-429A-8C16-3FC8309D55AD}"
 	ProjectSection(SolutionItems) = preProject
+		..\ATP_WOF\BE_Entity_Cretion.md = ..\ATP_WOF\BE_Entity_Cretion.md
+		..\ATP_WOF\FE_Model_Creation.md = ..\ATP_WOF\FE_Model_Creation.md
 		inst_Agent_BP_f_Model.md = inst_Agent_BP_f_Model.md
 	EndProjectSection
 EndProject

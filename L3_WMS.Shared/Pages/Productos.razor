@@ -17,15 +17,15 @@
 <div class="d-flex container-fluid container-responsive p-1 flex-column aw-fill-height">
     <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
 
-    <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected" >
+    <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected">
 
         <ContentList>
             <ADVWrksGrid NameGrid="GrdProductos"
-                TItem="Producto"
-                Entity="new Producto()"
-                Service="ProductosService"
-                Columns="@columnsDefinition"
-                OnRowSelection = "@SelectedProducto">
+                         TItem="Producto"
+                         Entity="new Producto()"
+                         Service="ProductosService"
+                         Columns="@columnsDefinition"
+                         OnRowSelection="@SelectedProducto">
             </ADVWrksGrid>
         </ContentList>
 
@@ -35,54 +35,159 @@
                     <div class="aw-section-view-title">
                         <p>Producto Almacenable</p>
                     </div>
+
                     <div class="aw-field">
                         <p>Nombre completo:</p>
                         <span class="aw-imageconfig aw-imageconfig-Producto">@context.Nombre</span>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Nombre Corto:</p>
+                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.NombreCorto</span>
                     </div>
                 </div>
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title ">
-                        <p>Opciones</p>
+                        <p>Facturación</p>
                     </div>
+
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
-                            <p>Nombre Corto:</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.NombreCorto</span>
+                            <p>Tarifa:</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Tarifa</span>
                         </div>
+
                         <div class="aw-holder-col">
-                            <p>Clasificaciones:</p>
-                            <AdvWrksList Data="@context.Clasificaciones" TItem="Clasificacion" Context="clasificacion">
-                                 @clasificacion.Nombre
-                            </AdvWrksList>
+                            <p>Modo Tarifa:</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.ProductoModoTarifa</span>
                         </div>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Días:</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Dias</span>
+                        </div>
+
+                        <div class="aw-holder-col">
+                            <p>Gracia:</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Gracia</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title ">
+                        <p>Clasificaciones</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <AdvWrksListHierarchy TItem="Producto"
+                                              TChildItem="Clasificacion"
+                                              Parent="producto"
+                                              State="ListState.ReadOnly"
+                                              CRender="typeof(Clasificaciones)"
+                                              ModalContent="ClasificacionesModalContent"
+                                              HeaderIconCssClass="aw-imageconfig-embark"
+                                              HeaderTitle="Clasificaciones"
+                                              HeaderButtonText="Definir Clasificación">
+                            <ChildContent Context="ctxClasificacion">
+                                <div id="dv-clasificacion" class="w-100 aw-imageconfig aw-imageconfig-user_main p-0">
+                                    <p class="aw-field" style="text-indent:40px">Clasificación - (@ctxClasificacion.Item.Nombre)</p>
+                                </div>
+                            </ChildContent>
+                        </AdvWrksListHierarchy>
                     </div>
                 </div>
             </AdvWrksViewer>
         </ContentView>
 
         <ContentEdit>
-            <AdvWrksEditer @ref="editer" TItem="Producto" Data="producto"  Service="ProductosService" OnSuccessfulSave="SuccessfulSave">
+            <AdvWrksEditer @ref="editer" TItem="Producto" Data="producto" Service="ProductosService" OnSuccessfulSave="SuccessfulSave">
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
                         <p>Configuración del Producto</p>
                     </div>
+
                     <div class="aw-field">
                         <p>Nombre:</p>
-                        <TextInput Placeholder="i.e.: Componentes Químicos" class="aw-imageconfig aw-imageconfig-Producto" @bind-Value="@context.Nombre"></TextInput>
+                        <TextInput Placeholder="i.e.: Componentes Químicos"
+                                   class="aw-imageconfig aw-imageconfig-Producto"
+                                   @bind-Value="@context.Nombre"></TextInput>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Nombre Corto:</p>
+                        <TextInput Placeholder="PET"
+                                   class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                   @bind-Value="@context.NombreCorto"></TextInput>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Facturación</p>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
-                            <p>Nombre Corto:</p>
-                            <TextInput Placeholder="PET" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.NombreCorto"></TextInput>
+                            <p>Tarifa:</p>
+                            <NumberInput Placeholder="0"
+                                         class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                         @bind-Value="@context.Tarifa"></NumberInput>
                         </div>
+
                         <div class="aw-holder-col">
-                            <p>Clasificaciónes:</p>
-                            <AdvWrksList Data="@context.Clasificaciones" @ref="AdvListClasification" Context="clasificacion" TItem="Clasificacion" OnOpenAddTrayFetcher="GetTrayClasification" OnParentStateChanged="HandleAdvListStateChanged">                                
-                                    @clasificacion.Nombre
-                            </AdvWrksList>
+                            <p>Modo Tarifa:</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-user_area" @bind="@context.ProductoModoTarifa">
+                                @foreach (var modoTarifa in Enum.GetValues<ProductoModoTarifa>())
+                                {
+                                    <option value="@modoTarifa">@modoTarifa</option>
+                                }
+                            </select>
                         </div>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Días del Ciclo:</p>
+                            <NumberInput Placeholder="30"
+                                         class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                         @bind-Value="@context.Dias"></NumberInput>
+                        </div>
+
+                        <div class="aw-holder-col">
+                            <p>Días de Gracia:</p>
+                            <NumberInput Placeholder="30"
+                                         class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                         @bind-Value="@context.Gracia"></NumberInput>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Clasificaciones</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <AdvWrksListHierarchy TItem="Producto"
+                                              TChildItem="Clasificacion"
+                                              @ref="AdvListClasification"
+                                              Parent="producto"
+                                              State="ListState.Updating"
+                                              CRender="typeof(Clasificaciones)"
+                                              ModalContent="ClasificacionesModalContent"
+                                              HeaderIconCssClass="aw-imageconfig-embark"
+                                              HeaderTitle="Clasificaciones"
+                                              HeaderButtonText="Definir Clasificación">
+                            <ChildContent Context="ctxClasificacion">
+                                <div id="dv-clasificacion" class="w-100 aw-imageconfig aw-imageconfig-user_main p-0">
+                                    <p class="aw-field" style="text-indent:40px">Clasificación - (@ctxClasificacion.Item.Nombre)</p>
+                                </div>
+                            </ChildContent>
+                        </AdvWrksListHierarchy>
                     </div>
                 </div>
             </AdvWrksEditer>
@@ -92,17 +197,22 @@
 
 @code {
     private List<Producto>? productos;
-    private L3_WMS_Models.Producto producto = new();
+    private Producto producto = new();
     private AdvWrksTabber tabber = default!;
     private AdvWrksViewer<Producto> viewer = default!;
     private AdvWrksEditer<Producto> editer = default!;
-    private AdvWrksList<Clasificacion>? AdvListClasification = default!;
+    private AdvWrksListHierarchy<Producto, Clasificacion>? AdvListClasification = default!;
     private Boolean isEditing = false;
+
+    private RenderFragment<Clasificacion> ClasificacionesModalContent => clasificaciones => @<Clasificaciones />;
 
     private List<KeyValuePair<String, String>> columnsDefinition = new()
 	{
 		new KeyValuePair<String,string>("Folio","Id"),
 		new KeyValuePair<String,string>("Nombre","Nombre"),
+		new KeyValuePair<String,string>("Nombre Corto","NombreCorto"),
+		new KeyValuePair<String,string>("Tarifa","Tarifa"),
+		new KeyValuePair<String,string>("Modo Tarifa","ProductoModoTarifa"),
 	};
 
     private List<ToolbarButton> toolbarButtons =
@@ -117,17 +227,6 @@
     protected override void OnInitialized()
     {
         SetToolbarState(AdvWrksTabber.TabType.list);
-    }
-
-    private void GetTrayClasification(TrayFetchArgs args)
-    {
-        Clasificacion newClasification = new Clasificacion()
-        {
-            Nombre = args?.nombre!,
-            Id = null
-        };
-
-        args!.value = newClasification;
     }
 
     private async Task SelectedProducto(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<Producto> args)
@@ -151,15 +250,7 @@
 
     public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
     {
-        if (args.tabType == AdvWrksTabber.TabType.edit && !isEditing)
-        {
-            await setEditClafiicationList();
-        }
-    }
-
-    private async Task setEditClafiicationList()
-    {
-        await AdvListClasification!.Edit();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task DoSave()

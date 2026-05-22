@@ -6,6 +6,7 @@ namespace L3_WMS.Shared.Services
     public interface IServiceable<T>
     {
         public Task<List<T>> GetAllRecordsAsync();
+
         public Task<PagedResult<T>> GetAllRecordsAsyncPaged(int pageNumber, int pageSize, GridFilter? filter = null,
             GridSort? sort = null);
         public Task<T?> SaveRecordAsync(T ITem);

@@ -52,6 +52,7 @@ builder.Services.AddScoped<INotificationClient, NotificationClient>();
 builder.Services.AddScoped<IIdentificadoresService, IdentificadoresService>();
 builder.Services.AddScoped<IEmbarquesService, EmbarquesService>();
 builder.Services.AddScoped<ITarjasService, TarjasService>();
+builder.Services.AddScoped<IEspaciosService, EspaciosService>();
 
 //Session variables control
 builder.Services.AddScoped<ISessionManager, SessionManager>();

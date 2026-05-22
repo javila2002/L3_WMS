@@ -158,3 +158,4 @@ window.L3WMS_Grid.attachFilterBlur = function (hiddenInput, propertyName) {
     }, 3000);
 };
 
+    

@@ -18,16 +18,19 @@
                <p class="aw-field" style="text-indent:40px">@HeaderTitle</p>
             </div>
 
-            <div  class=" flex-column d-flex ">
-                <AdvWorksButton OnClick="@OnAddingClick"
-                                IsEnabled="true"
-                                CssClass="@getClass()"
-                                Notify="false"
-                                CssIconClass="aw-imageconfig-AddIcon">
-                                <p class="text_color_azul_profundo advwrks-list-text-button-inform">@HeaderButtonText</p>
-                </AdvWorksButton>
-           </div>
-      
+            @if (!IsReadOnly())
+            {
+                <div class=" flex-column d-flex ">
+                    <AdvWorksButton OnClick="@OnAddingClick"
+                                    IsEnabled="@IsActionEnabled"
+                                    CssClass="@getClass()"
+                                    Notify="false"
+                                    CssIconClass="aw-imageconfig-AddIcon">
+                                    <p class="text_color_azul_profundo advwrks-list-text-button-inform">@HeaderButtonText</p>
+                    </AdvWorksButton>
+               </div>
+            }
+  
     </div>
 
     <div id="onlyreader" class="d-flex flex-row  w-100 @GetClassforEmpty() m-0 p-0" style=" margin-left: 5px!Important;
@@ -153,15 +156,17 @@
     [Parameter]
     public RenderFragment<ChildContext>? @ChildContent { get; set; } = default!;
 
+    [Parameter]
+    public ListState State { get; set; } = ListState.ReadOnly;
+
     public List<TChildItem> Deleteds { get; } = new();
 
 
 
     protected override void OnParametersSet()
     {        
-       
+        SetState(State);
             ChildItems = ResolveChildItemsFromParent();
-       
     }   
 
 
@@ -175,8 +180,14 @@
     public void SetState(ListState state)
     {
         _currentState = state;
-        IsActionEnabled = state is ListState.Inserting or ListState.Inserting;
+        IsActionEnabled = state is not ListState.ReadOnly;
     }
+
+    private bool IsReadOnly()
+    {
+        return _currentState == ListState.ReadOnly;
+    }
+
 
     public void CreateInstance()
     {
