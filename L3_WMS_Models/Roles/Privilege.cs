@@ -12,10 +12,10 @@ namespace L3_WMS_Models
         //Id int
         //Nombre               string
         //Description          string
-        //Acceder               bool
-        //Crear                    bool
-        //Actualzar             bool
-        //Borrar                  bool
+        //Acceder              bool
+        //Crear                bool
+        //Actualzar            bool
+        //Borrar               bool
 
         [Key]
         public override int? Id { get; set; } = null!;
@@ -28,6 +28,7 @@ namespace L3_WMS_Models
         public string ModuleName { get; set; } = string.Empty;
         [MaxLength(100)]
         public string PrivilegeName { get; set; } = string.Empty;
+
         public string Description { get; set; } = string.Empty;
 
         ////Foreing Key - This Key comes from Role Model
