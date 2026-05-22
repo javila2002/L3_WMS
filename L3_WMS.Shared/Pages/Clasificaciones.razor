@@ -1,0 +1,211 @@
+@implements IAdwWrksListNotifiable<Clasificacion>
+
+@using L3_WMS_Models
+@using L3_WMS.Shared.Services;
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using Microsoft.JSInterop
+
+<div id="IAdwWrksListNotifiable-modalToolbar">
+    <AdvWrksToolBar>
+        <AdvWorksButtons>
+            <AdvWorksButton OnClick="SubmitEditerAsync"
+                            CssClass="advwrks-toolbar-extra"
+                            CssIconClass="aw-imageconfig-ActualizarIcon">
+                Guardar
+            </AdvWorksButton>
+            <AdvWorksButton OnClick="NotifyOkAsync"
+                            CssClass="advwrks-toolbar-extra"
+                            CssIconClass="aw-imageconfig-CancelIcon">
+                Cancelar
+            </AdvWorksButton>
+        </AdvWorksButtons>
+    </AdvWrksToolBar>
+</div>
+
+<AdvWrksTabber @ref="tabber_Internal" OnTabChanged="HandleTabChanged">
+
+    <ContentView>
+        <AdvWrksViewer TItem="Clasificacion" Data="clasificacion"
+                       @ref="@viewer"
+                       DataChanged="@DataClasificacionChanged">
+
+            <div class="aw-section">
+                <div class="aw-section-view-title">
+                    <p>Clasificación</p>
+                </div>
+
+                <div class="aw-field">
+                    <p>Nombre:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Nombre</span>
+                </div>
+
+                <div class="aw-field">
+                    <p>Producto:</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Producto?.Nombre</span>
+                </div>
+
+                <div class="aw-field">
+                    <p>Producto (Id):</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.ProductoId</span>
+                </div>
+            </div>
+        </AdvWrksViewer>
+
+        <button class="aw-button-operative-sub" @onclick="NotifyOkAsync">Ok</button>
+    </ContentView>
+
+    <ContentEdit>
+        <AdvWrksEditer @ref="editer"
+                       TItem="Clasificacion"
+                       Data="clasificacion"
+                       OnSuccessfulSave="SuccessfulSave"
+                       IsOKDialogOverride="true"
+                       OnOverrideService="HandleOverrideServiceAsync">
+
+            <div id="section" class="aw-section">
+                <div class="aw-section-view-title">
+                    <p>Clasificación</p>
+                </div>
+
+                <div class="aw-field">
+                    <p>Nombre:</p>
+                    <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Nombre"></TextInput>
+                </div>
+
+                <div class="aw-field">
+                    <p>Producto (Id):</p>
+                    <NumberInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.ProductoId"></NumberInput>
+                </div>
+            </div>
+        </AdvWrksEditer>
+    </ContentEdit>
+
+</AdvWrksTabber>
+
+@code {
+    private AdvWrksTabber tabber_Internal = default!;
+    private AdvWrksTabber.TabType currentTab = AdvWrksTabber.TabType.view;
+
+    public Clasificacion? clasificacion { get; set; } = new Clasificacion();
+    private AdvWrksViewer<Clasificacion>? viewer { get; set; }
+    private AdvWrksEditer<Clasificacion>? editer { get; set; }
+
+    protected void SuccessfulSave()
+    {
+        if (ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
+        {
+            ContentResponseEventArgs<Clasificacion> args = new ContentResponseEventArgs<Clasificacion>()
+            {
+                Response = ModalContentResponse.Inserted,
+                ProcessedIntance = clasificacion
+            };
+
+            OnIHaveChanged.InvokeAsync(args);
+        }
+
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating)
+        {
+            ContentResponseEventArgs<Clasificacion> args = new ContentResponseEventArgs<Clasificacion>()
+            {
+                Response = ModalContentResponse.Edited,
+                ProcessedIntance = clasificacion
+            };
+
+            OnIHaveChanged.InvokeAsync(args);
+        }
+    }
+
+    protected async Task DataClasificacionChanged(Clasificacion newData)
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleTabChanged(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        currentTab = args.tabType;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private Task SubmitEditerAsync()
+    {
+        return editer is null
+            ? Task.CompletedTask
+            : editer.DoSave();
+    }
+
+    private async Task NotifyOkAsync()
+    {
+        if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating || ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
+        {
+            ContentResponseEventArgs<Clasificacion> args = new ContentResponseEventArgs<Clasificacion>()
+            {
+                Response = ModalContentResponse.Canceled,
+                ProcessedIntance = null!
+            };
+
+            await OnIHaveChanged.InvokeAsync(args);
+        }
+    }
+
+    #region Interface Implementations
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; } = AdvWrksListModalStatus.ISReading;
+
+    public EventCallback<ContentResponseEventArgs<Clasificacion>> OnIHaveChanged { get; set; }
+
+    private Task HandleOverrideServiceAsync(TrayFetchArgs args)
+    {
+        if (clasificacion is not null && clasificacion.ProductoId is null && clasificacion.Producto?.Id is not null)
+        {
+            clasificacion.ProductoId = clasificacion.Producto.Id;
+        }
+
+        args.value = clasificacion;
+        return Task.CompletedTask;
+    }
+
+    public async Task SetInstance(Clasificacion instance, AdvWrksListModalStatus status)
+    {
+        if (status == AdvWrksListModalStatus.ISReading)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISReading;
+            clasificacion = instance;
+        }
+        else if (status == AdvWrksListModalStatus.ISInserting)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.ISInserting;
+            clasificacion = instance;
+
+            if (clasificacion.ProductoId is null && clasificacion.Producto?.Id is not null)
+            {
+                clasificacion.ProductoId = clasificacion.Producto.Id;
+            }
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+        else if (status == AdvWrksListModalStatus.IsUpdating)
+        {
+            ModalManagerStatus = AdvWrksListModalStatus.IsUpdating;
+            clasificacion = instance;
+
+            if (clasificacion.ProductoId is null && clasificacion.Producto?.Id is not null)
+            {
+                clasificacion.ProductoId = clasificacion.Producto.Id;
+            }
+
+            await tabber_Internal.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.edit
+            });
+        }
+
+        StateHasChanged();
+    }
+    #endregion
+}

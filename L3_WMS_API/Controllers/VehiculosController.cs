@@ -101,6 +101,11 @@ namespace L3_WMS_API.Controllers
                 return BadRequest();
             }
 
+            if (vehiculo.Transportista is not null)
+            {
+                _context.Entry(vehiculo.Transportista).State = EntityState.Unchanged;
+            }
+
             _context.Entry(vehiculo).State = EntityState.Modified;
 
             try
@@ -123,6 +128,11 @@ namespace L3_WMS_API.Controllers
         [HttpPost]
         public async Task<ActionResult<Vehiculo>> PostVehiculo(Vehiculo vehiculo)
         {
+            if (vehiculo.Transportista is not null)
+            {
+                _context.Entry(vehiculo.Transportista).State = EntityState.Unchanged;
+            }
+
             _context.Vehiculos.Add(vehiculo);
             await _context.SaveChangesAsync();
 

@@ -1,50 +1,559 @@
 @L3_WMS_API_HostAddress = https://localhost:7259
 
-POST {{L3_WMS_API_HostAddress}}/api/inventarioitems
+POST {{L3_WMS_API_HostAddress}}/api/tarjas
 Content-Type: application/json
-{"id":null,"nombre":"","enitityType":"INVENTARIOITEM","productoId":null,"producto":{"id":2,"enitityType":"PRODUCTO","nombre":"Tereftalato","nombreCorto":"PET","clasificaciones":[{"id":2,"nombre":"TURBO","enitityType":"CLASIFICACION"}],"propiedades":null,"valores":null},"clasificacionId":null,"clasificacion":{"id":2,"nombre":"TURBO","enitityType":"CLASIFICACION"},"estancia":{"id":null,"nombre":"","enitityType":"ESTANCIA","inventoryId":0,"inventoryItem":null,"fechaEgreso":"0001-01-01T00:00:00","fechaIngreso":"2026-04-02T01:41:09.0392436-06:00","cantidad":1,"peso":1,"tiempo":0,"itemEstadoId":null,"estado":{"id":1,"nombre":"Activo","enitityType":"ESTADO"},"comentario":"231"},"identificador":{"id":null,"nombre":"","inventoryId":0,"inventoryItem":null,"enitityType":"IDENTIFIADOR","codigo":"321","embalajeId":1,"embalaje":{"id":1,"nombre":"Super Saco","nombreCorto":"FBIC","pesoMaximo":5000,"alto":21,"largo":55,"ancho":21,"enitityType":"EMBALAJE"},"embarque":"321","lote":"321"},"localizacion":{"id":null,"nombre":"","enitityType":"LOCALIZACION","inventoryId":0,"inventoryItem":null,"almacenId":null,"almacen":{"id":23,"nombre":"Almacen Tampico","enitityType":"ALMACEN","ubicacion":"Ave las Torres 407 Col del Boque Tampico Tam 89318","capacidad":4200,"companiaId":1,"compania":{"id":1,"nombre":"L3","enitityType":"COMPA\u00D1IA"},"bahias":[{"id":12,"nombre":"Bahia Norte","enitityType":"BAHIA","racks":[]},{"id":13,"nombre":"Bahia Sur","enitityType":"BAHIA","racks":[]}]},"bahiaId":null,"bahia":{"id":12,"nombre":"Bahia Norte","enitityType":"BAHIA","racks":[]},"rackId":null,"rack":{"id":null,"enitityType":"RACK","nombre":""}},"companiaId":null,"compania":{"id":1,"nombre":"L3","enitityType":"COMPA\u00D1IA"}}            
-###
-
-POST {{L3_WMS_API_HostAddress}}/api/transportistas
-Content-Type: application/json
-  {
+{
 	"id": null,
-	"nombre": "",
-	"enitityType": "TRANSPORTISTA",
-	"nombreComercial": "dasdasd",
-	"rfc": "asdasd",
-	"contacto": "asdasd",
-	"telefono": "asdasd",
-	"correo": "asdasd",
-	"direccion": "asdasd",
-	"activo": true,
-	"operadores": [
+	"nombre": "ENT-000005",
+	"enitityType": "TARJA",
+	"creada": "2026-05-11T16:22:06.042888-06:00",
+	"tarjaTipoOperacion": {
+		"id": 5,
+		"nombre": "Entrada",
+		"enitityType": "TARJA_TIPO_OPERACION",
+		"tipoOperacion": 0
+	},
+    "transportista": {
+		"id": 3,
+		"nombre": "",
+		"enitityType": "TRANSPORTISTA",
+		"nombreComercial": "TRasnportes Larraga S.A de C.V. ",
+		"rfc": "LRGA25561131",
+		"contacto": "Lic Griselda Cilo",
+		"telefono": "+524498907137",
+		"correo": "josue_avila200@hotmail.com",
+		"direccion": "Villa Hermosa 305 Col Del Tampico",
+		"activo": true,
+		"operadores": [
+			{
+				"id": 3,
+				"enitityType": "OPERADOR_TRANSPORTISTA",
+				"nombreCompleto": "Lic Steffania Gonzalez",
+				"nombre": "DAvid Jimenez",
+				"telefono": "+524498907137"
+			}
+		],
+		"vehiculos": [
+			{
+				"id": 3,
+				"nombre": "Tractocamion de Carga",
+				"enitityType": "VEHICULO_TRANSPORTISTA",
+				"tipoCamion": "Plana",
+				"placas": "AFC2312",
+				"marca": "Kenworth",
+				"modelo": "Doble",
+				"anio": 2026,
+				"capacidadToneladas": 1500.0,
+				"color": "Blacno",
+				"numeroEconomico": "521321321"
+			}
+		]
+	},
+	"operador": {
+		"id": 3,
+		"enitityType": "OPERADOR_TRANSPORTISTA",
+		"nombreCompleto": "Lic Steffania Gonzalez",
+		"nombre": "DAvid Jimenez",
+		"telefono": "+524498907137"
+	},
+	"vehiculo": {
+		"id": 3,
+		"nombre": "Tractocamion de Carga",
+		"enitityType": "VEHICULO_TRANSPORTISTA",
+		"tipoCamion": "Plana",
+		"placas": "AFC2312",
+		"marca": "Kenworth",
+		"modelo": "Doble",
+		"anio": 2026,
+		"capacidadToneladas": 1500.0,
+		"color": "Blacno",
+		"numeroEconomico": "521321321"
+	},
+	"fechaHoraInicio": "2026-05-11T16:22:06.0428915-06:00",
+	"fechaHoraTermino": "0001-01-01T00:00:00",
+	"producto": {
+		"id": 19,
+		"enitityType": "PRODUCTO",
+		"nombre": "Producto_Quimico_6",
+		"nombreCorto": "Quimico_6",
+		"clasificaciones": [
+			{
+				"id": 32,
+				"nombre": "Clasificacion_1_19",
+				"enitityType": "CLASIFICACION"
+			},
+			{
+				"id": 33,
+				"nombre": "Clasificacion_2_19",
+				"enitityType": "CLASIFICACION"
+			},
+			{
+				"id": 34,
+				"nombre": "Clasificacion_3_19",
+				"enitityType": "CLASIFICACION"
+			},
+			{
+				"id": 35,
+				"nombre": "Clasificacion_4_19",
+				"enitityType": "CLASIFICACION"
+			}
+		],
+		"propiedades": null,
+		"valores": null
+	},
+	"clasificacion": {
+		"id": 32,
+		"nombre": "Clasificacion_1_19",
+		"enitityType": "CLASIFICACION"
+	},
+	"embarques": [
 		{
 			"id": null,
-			"enitityType": "OPERADOR_TRANSPORTISTA",
-			"nombreCompleto": "dsadas",
-			"nombre": "adsasd",
-			"telefono": "+524498907137",
-			"transportistaId": 0,
-			"transportista":null
+			"idEmbarque": "Opciones de Emabquere",
+			"nombre": "EMB-12345",
+			"enitityType": "EMBARQUE",
+			"cargoItems": [
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",					
+					"EstadoId":1,
+					"estado":	{
+							"id": 1,
+							"nombre": "Activo",
+							"enitityType": "ESTADO"
+						},					
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "2",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"EstadoId":1,
+					"estado":	{
+							"id": 1,
+							"nombre": "Activo",
+							"enitityType": "ESTADO"
+						},
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "3",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				}
+			],
+			"parentId": 0,
+			"parentName": "",
+			"parent": null
 		}
 	],
-	"vehiculos": [
+	"sello": "SL-89321",
+	"observaciones": "This is an example",
+	"documentos": [],
+	"status": 0,
+	"stages": [
+		{
+			"id": 1,
+			"descripcion": "Capturada",
+			"status": 1,
+			"stageType": 0
+		},
+		{
+			"id": 2,
+			"descripcion": "Validación",
+			"status": 2,
+			"stageType": 1
+		},
+		{
+			"id": 3,
+			"descripcion": "Aplicada",
+			"status": 3,
+			"stageType": 1
+		},
+		{
+			"id": 4,
+			"descripcion": "Detenido",
+			"status": 4,
+			"stageType": 1
+		},
+		{
+			"id": 5,
+			"descripcion": "Verificada",
+			"status": 5,
+			"stageType": 1
+		},
+		{
+			"id": 6,
+			"descripcion": "Revaluada",
+			"status": 6,
+			"stageType": 1
+		},
+		{
+			"id": 7,
+			"descripcion": "Cancelada",
+			"status": 7,
+			"stageType": 3
+		}
+	],
+	"stageAudits": []
+}
+###
+
+
+POST {{L3_WMS_API_HostAddress}}/api/tarjas
+Content-Type: application/json
+{
+	"id": null,
+	"nombre": "DEV-000013",
+	"enitityType": "TARJA",
+	"creada": "2026-05-14T22:09:04.9598379-06:00",
+	"tarjaTipoOperacionId": 0,
+	"tarjaTipoOperacion": {
+		"id": 4,
+		"nombre": "Recepcion",
+		"enitityType": "TARJA_TIPO_OPERACION",
+		"tipoOperacion": 0
+	},
+	"transportistaId": 0,
+	"transportista": {
+		"id": 3,
+		"nombre": "",
+		"enitityType": "TRANSPORTISTA",
+		"nombreComercial": "TRasnportes Larraga S.A de C.V. ",
+		"rfc": "LRGA25561131",
+		"contacto": "Lic Griselda Cilo",
+		"telefono": "+524498907137",
+		"correo": "josue_avila200@hotmail.com",
+		"direccion": "Villa Hermosa 305 Col Del Tampico",
+		"activo": true,
+		"operadores": [
+			{
+				"id": 3,
+				"enitityType": "OPERADOR_TRANSPORTISTA",
+				"nombreCompleto": "Lic Steffania Gonzalez",
+				"nombre": "DAvid Jimenez",
+				"telefono": "+524498907137"
+			}
+		],
+		"vehiculos": [
+			{
+				"id": 3,
+				"nombre": "Tractocamion de Carga",
+				"enitityType": "VEHICULO_TRANSPORTISTA",
+				"tipoCamion": "Plana",
+				"placas": "AFC2312",
+				"marca": "Kenworth",
+				"modelo": "Doble",
+				"anio": 2026,
+				"capacidadToneladas": 1500.0,
+				"color": "Blacno",
+				"numeroEconomico": "521321321"
+			}
+		]
+	},
+	"operadorId": 0,
+	"operador": {
+		"id": 3,
+		"enitityType": "OPERADOR_TRANSPORTISTA",
+		"nombreCompleto": "Lic Steffania Gonzalez",
+		"nombre": "DAvid Jimenez",
+		"telefono": "+524498907137"
+	},
+	"vehiculoId": 0,
+	"vehiculo": {
+		"id": 3,
+		"nombre": "Tractocamion de Carga",
+		"enitityType": "VEHICULO_TRANSPORTISTA",
+		"tipoCamion": "Plana",
+		"placas": "AFC2312",
+		"marca": "Kenworth",
+		"modelo": "Doble",
+		"anio": 2026,
+		"capacidadToneladas": 1500.0,
+		"color": "Blacno",
+		"numeroEconomico": "521321321"
+	},
+	"fechaHoraInicio": "2026-05-14T22:09:04.9598391-06:00",
+	"fechaHoraTermino": "0001-01-01T00:00:00",
+	"productoId": 0,
+	"producto": {
+		"id": 19,
+		"enitityType": "PRODUCTO",
+		"nombre": "Producto_Quimico_6",
+		"nombreCorto": "Quimico_6",
+		"clasificaciones": [
+			{
+				"id": 32,
+				"nombre": "Clasificacion_1_19",
+				"enitityType": "CLASIFICACION"
+			},
+			{
+				"id": 33,
+				"nombre": "Clasificacion_2_19",
+				"enitityType": "CLASIFICACION"
+			},
+			{
+				"id": 34,
+				"nombre": "Clasificacion_3_19",
+				"enitityType": "CLASIFICACION"
+			},
+			{
+				"id": 35,
+				"nombre": "Clasificacion_4_19",
+				"enitityType": "CLASIFICACION"
+			}
+		],
+		"propiedades": null,
+		"valores": null
+	},
+	"clasificacionId": 0,
+	"clasificacion": {
+		"id": 32,
+		"nombre": "Clasificacion_1_19",
+		"enitityType": "CLASIFICACION"
+	},
+	"embarques": [
 		{
 			"id": null,
-			"nombre": "asdasd",
-			"enitityType": "VEHICULO_TRANSPORTISTA",
-			"tipoCamion": "asdasd",
-			"placas": "asdasd",
-			"marca": "asdasd",
-			"modelo": "asdasd",
-			"anio": 2312,
-			"capacidadToneladas": 1212,
-			"color": "sdasd",
-			"numeroEconomico": "asdasd",
-			"transportistaId": 0,
-			"transportista":null
+			"idEmbarque": "THis is an  amexoe",
+			"nombre": "123-sdasd",
+			"enitityType": "EMBARQUE",
+			"cargoItems": [
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-012",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"estado": {
+						"id": 1,
+						"nombre": "Activo",
+						"enitityType": "ESTADO"
+					},
+					"localizacion": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "LOCALIZACION",
+						"almacenId": 28,
+						"almacen": {
+							"id": 28,
+							"nombre": "Almacen CEBU",
+							"enitityType": "ALMACEN",
+							"ubicacion": "Boulevard de los Rios  Kilometro 3 Altamíira Tamaulipas ",
+							"capacidad": 4000,
+							"companiaId": 11,
+							"compania": null,
+							"bahias": []
+						},
+						"bahiaId": 22,
+						"bahia": {
+							"id": 22,
+							"nombre": "Bahia 5",
+							"enitityType": "BAHIA",
+							"racks": []
+						},
+						"rackId": 5,
+						"rack": {
+							"id": 5,
+							"enitityType": "RACK",
+							"nombre": "Nivel Superior"
+						},
+						"parentId": 0,
+						"parentName": "CARGO_ITEM",
+						"parent": {
+							"id": null,
+							"nombre": "SC-002 - SC-012",
+							"enitityType": "CARGO_ITEM"
+						}
+					},
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "2",
+						"embalajeId": 1,
+						"embalaje": {
+							"id": 1,
+							"nombre": "Super Saco",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 5000,
+							"alto": 21,
+							"largo": 55,
+							"ancho": 21,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "lte-552",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-012",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"estado": {
+						"id": 1,
+						"nombre": "Activo",
+						"enitityType": "ESTADO"
+					},
+					"localizacion": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "LOCALIZACION",
+						"almacenId": 28,
+						"almacen": {
+							"id": 28,
+							"nombre": "Almacen CEBU",
+							"enitityType": "ALMACEN",
+							"ubicacion": "Boulevard de los Rios  Kilometro 3 Altamíira Tamaulipas ",
+							"capacidad": 4000,
+							"companiaId": 11,
+							"compania": null,
+							"bahias": []
+						},
+						"bahiaId": 22,
+						"bahia": {
+							"id": 22,
+							"nombre": "Bahia 5",
+							"enitityType": "BAHIA",
+							"racks": []
+						},
+						"rackId": 6,
+						"rack": {
+							"id": 6,
+							"enitityType": "RACK",
+							"nombre": "Nivel Inferior"
+						},
+						"parentId": 0,
+						"parentName": "CARGO_ITEM",
+						"parent": {
+							"id": null,
+							"nombre": "SC-002 - SC-012",
+							"enitityType": "CARGO_ITEM"
+						}
+					},
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "3",
+						"embalajeId": 1,
+						"embalaje": {
+							"id": 1,
+							"nombre": "Super Saco",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 5000,
+							"alto": 21,
+							"largo": 55,
+							"ancho": 21,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "lte-552",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				}
+				
+			],
+			"parentId": 0,
+			"parentName": "",
+			"parent": null
 		}
-	]
+	],
+	"sello": "dle-5456",
+	"observaciones": "this is an empe",
+	"documentos": [],
+	"status": 0,
+	"stages": [
+		{
+			"id": 1,
+			"descripcion": "Capturada",
+			"status": 1,
+			"stageType": 0
+		},
+		{
+			"id": 2,
+			"descripcion": "Validación",
+			"status": 2,
+			"stageType": 1
+		},
+		{
+			"id": 3,
+			"descripcion": "Aplicada",
+			"status": 3,
+			"stageType": 1
+		},
+		{
+			"id": 4,
+			"descripcion": "Detenido",
+			"status": 4,
+			"stageType": 1
+		},
+		{
+			"id": 5,
+			"descripcion": "Verificada",
+			"status": 5,
+			"stageType": 1
+		},
+		{
+			"id": 6,
+			"descripcion": "Revaluada",
+			"status": 6,
+			"stageType": 1
+		},
+		{
+			"id": 7,
+			"descripcion": "Cancelada",
+			"status": 7,
+			"stageType": 3
+		}
+	],
+	"stageAudits": []
+
 }
+
 ###

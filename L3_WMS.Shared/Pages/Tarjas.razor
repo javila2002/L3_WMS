@@ -254,7 +254,6 @@
 
 
 
-
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
                         <p>Producto y Estado</p>
@@ -304,7 +303,7 @@
                                                   TChildItem="Embarque"
                                                   @ref="AdvListEmbarques"
                                                   Parent="tarja"
-                                                  CRender="typeof(Embarques)"
+                                                   CRender="typeof(Embarques)"
                                                   ModalContent="EmbarqueModalContent"
                                                   HeaderIconCssClass="aw-imageconfig-embark"
                                                   HeaderTitle="Embarques"
@@ -313,12 +312,27 @@
                                      <div id="dv-embark" class="w-100 aw-imageconfig-embark aw-imageconfig p-0  ">
                                     <p class="aw-field" style="text-indent:40px">Embarque - (@ctxEmbarque.Item.Nombre)</p>
 
-                                    <div class="container-fluid row flex-row-reverse">
-                                        <div class="flex-column d-flex  aw-imageconfig aw-imageconfig-magic_icon_macro" style="min-width:fit-content;width:fit-content">
-                                            <p class="toolbar_color_drkorange_text" style="text-decoration:underline;cursor:pointer;padding-left:1.05em"
-                                               @onclick="() => OpenMacroVolumenesAsync(ctxEmbarque.Item)">
-                                                Volumen Automatico
-                                            </p>
+                                    <div class="container-fluid row flex-row-reverse " style="padding:0px">
+                                        <div class="flex-column d-flex  flex-row-reverse " style="min-width:fit-content;width:fit-content;padding:0px">
+
+
+                                            <button type="button"
+                                                    @onclick="() => OpenMacroAsignacionEspacioAsync(ctxEmbarque.Item)"
+                                                    style="background-color:transparent;border:none;width:fit-content"
+                                                    disabled="@(ctxEmbarque.Item?.CargoItems is null || ctxEmbarque.Item.CargoItems.Count == 0)">
+                                                <p class="aw-imageconfig aw-imageconfig-magic_icon_macro toolbar_color_drkorange_text"
+                                                   style="text-decoration:underline;cursor:pointer;padding-left:1.05em;background-position-x:0px;opacity:@((ctxEmbarque.Item?.CargoItems is null || ctxEmbarque.Item.CargoItems.Count == 0) ? "0.6" : "1")">
+                                                    Asignar Almacén
+                                                </p>
+                                            </button>
+                                            
+                                            <button type="button" @onclick="() => OpenMacroVolumenesAsync(ctxEmbarque.Item)" style="background-color:transparent;border:none;width:fit-content">
+                                                <p class="  aw-imageconfig aw-imageconfig-magic_icon_macro toolbar_color_drkorange_text" style="text-decoration:underline;cursor:pointer;padding-left:1.05em;background-position-x:0px">
+                                                    Asignar Volumen Automatico
+                                                            </p>
+                                            </button>
+
+                                           
                                         </div>
                                     </div>
 
@@ -336,58 +350,98 @@
                                                               <div id="dv-cargoItem" class="w-100 p-0 border-top container-fluid d-flex row">
                                                                   <div class="d-flex flex-row align-items-center w-100 gap-2">
                                                                      
-                                                                      <div class="d-flex align-items-center aw-imageconfig aw-imageconfig-cargoitem " style="flex:1 1 0; min-width:0;">
+                                                                      <div id="dv_Identificator" class="d-flex align-items-center aw-imageconfig aw-imageconfig-cargoitem " style=" min-width:0;">
 
-                                                                          <div style="min-width:80px; margin-left:2em!important;width:fit-content " class="ms-2 ">
-                                                                               <p class="aw-field " style="overflow:hidden; white-space:nowrap;padding-left:5px!important;width:100px!important">
-                                                                                 <label style="color:#FD734B !important">
-                                                                                                                                @(((ctxCargoItem.Item.Identificador?.Embalaje?.Nombre?.Length ?? 0) > 10
-                                                                                                                                ? $"{ctxCargoItem.Item.Identificador!.Embalaje!.Nombre.Substring(0, 10)}:..."
-                                                                                                                                : (ctxCargoItem.Item.Identificador?.Embalaje?.Nombre ?? "Sin embalaje")))
-                                                                                                                                </label>
-                                                                              </p>
-                                                                          </div>
+                                                                            <div style="padding:2px; margin-left:2em!important;width:fit-content " class="ms-2 ">
+                                                                                                   <p class="aw-field " style="overflow:hidden; white-space:nowrap;padding-left:5px!important;width:100px!important">
+                                                                                                     <label style="color:#FD734B !important">
+                                                                                                                                                    @(((ctxCargoItem.Item.Identificador?.Embalaje?.Nombre?.Length ?? 0) > 10
+                                                                                                                                                    ? $"{ctxCargoItem.Item.Identificador!.Embalaje!.Nombre.Substring(0, 10)}:..."
+                                                                                                                                                    : (ctxCargoItem.Item.Identificador?.Embalaje?.Nombre ?? "Sin embalaje")))
+                                                                                                                                                    </label>
+                                                                                                  </p>
+                                                                                              </div>
 
-                                                                          <div style="min-width:80px;margin-left: 0.2em!important;width:fit-content" class="ms-2 ">
-                                                                              @{
-                                                                                  string identificacion = $"{ctxCargoItem.Item.Identificador?.Embalaje?.NombreCorto ?? string.Empty} - {ctxCargoItem.Item.Identificador?.Codigo ?? ""}";
-                                                                              }
-                                                            <p class="aw-field " style="overflow:hidden;padding:0px!important;text-indent:0px;width:100px!important">
-                                                                @(((identificacion?.Length ?? 0) > 15
-                                                                    ? $"{identificacion?.Substring(0, 15)}..."
-                                                                    : (identificacion ?? "")))
-                                                            </p>
+                                                                            <div style="padding:2px;margin-left: 0.2em!important;width:fit-content" class="ms-2 ">
+                                                                                                  @{
+                                                                                                      string identificacion = $"{ctxCargoItem.Item.Identificador?.Embalaje?.NombreCorto ?? string.Empty} - {ctxCargoItem.Item.Identificador?.Codigo ?? ""}";
+                                                                                                  }
+                                                                                <p class="aw-field " style="overflow:hidden;padding:0px!important;text-indent:0px;width:100px!important">
+                                                                                    @(((identificacion?.Length ?? 0) > 15
+                                                                                        ? $"{identificacion?.Substring(0, 15)}..."
+                                                                                        : (identificacion ?? "")))
+                                                                                </p>
 
-                                                                          </div>
-  
-                                                                          <div style="min-width:80px; margin-left:.2em!important;width:fit-content " class="ms-2 ">
-                                                            <p class="aw-field " style="overflow:hidden;padding-left:5px!important;text-indent:0px;;width:100px!important">
-                                                                                <label style="color:#FD734B !important">Lote:&nbsp;&nbsp;</label> @(((ctxCargoItem.Item.Identificador?.Lote.Length ?? 0) > 10
-                                                                                                                                                ? $"{ctxCargoItem.Item.Identificador?.Lote.Substring(0, 10)}..."
-                                                                                                                                                : (ctxCargoItem.Item.Identificador?.Lote ?? "Sin embalaje")))
-                                                                            </p>
-                                                                        </div>
+                                                                                              </div>
 
-                                                                           <div style="min-width:80px; margin-left:.2em!important;width:fit-content " class="ms-2 ">
-                                                            <p class="aw-field " style="overflow:hidden;padding-left:5px!important;text-indent:0px;;width:100px!important">
-                                                                                <label style="color:#FD734B !important">Peso:&nbsp;&nbsp;</label> @ctxCargoItem.Item.Identificador?.Embalaje?.PesoMaximo
-                                                                            </p>
-                                                                        </div>
+                                                                            <div style="padding:2px; margin-left:.2em!important;width:fit-content " class="ms-2 ">
+                                                                                <p class="aw-field " style="overflow:hidden;padding-left:5px!important;text-indent:0px;;width:100px!important">
+                                                                                                    <label style="color:#FD734B !important">Lote:&nbsp;&nbsp;</label> @(((ctxCargoItem.Item.Identificador?.Lote.Length ?? 0) > 10
+                                                                                                                                                                    ? $"{ctxCargoItem.Item.Identificador?.Lote.Substring(0, 10)}..."
+                                                                                                                                                                    : (ctxCargoItem.Item.Identificador?.Lote ?? "Sin embalaje")))
+                                                                                                </p>
+                                                                                            </div>
+
+                                                                            <div style="padding:2px; margin-left:.2em!important;width:fit-content " class="ms-2 ">
+                                                                                <p class="aw-field " style="overflow:hidden;padding-left:5px!important;text-indent:0px;;width:100px!important">
+                                                                                                    <label style="color:#FD734B !important">Peso:&nbsp;&nbsp;</label> @ctxCargoItem.Item.Identificador?.Embalaje?.PesoMaximo
+                                                                                                </p>
+                                                                                            </div>
 
 
-                                                                    <div style="min-width:80px; margin-left:.2em!important;width:fit-content " class="ms-2 ">
-                                                                        <p class="aw-field " style="overflow:hidden;padding-left:5px!important;text-indent:0px;width:160px!important">
-                                                                            <label style="color:#FD734B !important">Estado Producto:&nbsp;&nbsp;</label> @(ctxCargoItem?.Item?.Estado?.Nombre ?? "Sin estado")
-                                                                        </p>
-                                                                    </div>
+                                                                            <div style="padding:2px; margin-left:.2em!important;width:fit-content " class="ms-2 ">
+                                                                                            <p class="aw-field " style="overflow:hidden;padding-left:5px!important;text-indent:0px;width:160px!important">
+                                                                                                <label style="color:#FD734B !important">Estado Producto:&nbsp;&nbsp;</label> @(ctxCargoItem?.Item?.Estado?.Nombre ?? "Sin estado")
+                                                                                            </p>
+                                                                                        </div>
 
 
 
 
                                                                       </div>
 
+                                                                       <div id="dv_Location" class="d-flex align-items-center aw-imageconfig aw-imageconfig-warehouse " style=" min-width:0;margin-left:20px;padding-left:5px; border-left:2px solid #beb0fB">
+
+                                                                        <div style="padding:2px; margin-left:2em!important;width:fit-content " class="ms-2 ">
+                                                                            <p class="aw-field " style="overflow:hidden; white-space:nowrap;padding-left:5px!important;width:100px!important">
+                                                                                <label style="color:#FD734B !important">
+                                                                                    @(((ctxCargoItem!.Item.Localizacion?.Almacen?.Nombre?.Length ?? 0) > 10
+                                                                                    ? $"{ctxCargoItem!.Item.Localizacion?.Almacen?.Nombre.Substring(0, 10)}:..."
+                                                                                    : (ctxCargoItem!.Item.Localizacion?.Almacen?.Nombre ?? "")))
+                                                                                </label>
+                                                                            </p>
+                                                                        </div>
+
+
+                                                                        <div style="padding:2px;margin-left: 0.2em!important;width:fit-content" class="ms-2 ">
+                                                                           
+                                                                            <p class="aw-field " style="overflow:hidden;padding:0px!important;text-indent:0px;width:100px!important">
+                                                                                  @(((ctxCargoItem!.Item.Localizacion?.Bahia?.Nombre.Length ?? 0) > 15
+                                                                                                                                ? $"{ctxCargoItem!.Item.Localizacion?.Bahia?.Nombre.Substring(15)}..."
+                                                                                                                                : (ctxCargoItem!.Item.Localizacion?.Bahia?.Nombre ?? "")))
+                                                                            </p>
+
+                                                                        </div>
+
+
+
+                                                                        <div style="padding:2px;margin-left: 0.2em!important;width:fit-content" class="ms-2 ">
+
+                                                                            <p class="aw-field " style="overflow:hidden;padding:0px!important;text-indent:0px;width:100px!important">
+                                                                                @(((ctxCargoItem!.Item.Localizacion?.Rack?.Nombre.Length ?? 0) > 15
+                                                                                                                                ? $"{ctxCargoItem!.Item.Localizacion?.Rack?.Nombre.Substring(15)}..."
+                                                                                                                                : (ctxCargoItem!.Item.Localizacion?.Rack?.Nombre ?? "")))
+                                                                            </p>
+
+                                                                        </div>
+
+
+
+
+                                                    </div>
+
                                                                 
-                                                            </div>
+                                                                  </div>
                                    
                                                               
                                                               </div>
@@ -430,6 +484,7 @@
     </AdvWrksTabber>
 
     <MacroVolumenes @ref="macroVolumenes" OnGenerated="OnMacroVolumenesGeneratedAsync" />
+    <MacroAsignacionEspacio @ref="macroAsignacionEspacio" OnAssigned="OnMacroAsignacionEspacioAssignedAsync" />
 </div>
 
 @code {
@@ -479,8 +534,8 @@
 
         var embarque = new Embarque
         {
-            Nombre = args.nombre,
             IdEmbarque = args.nombre,
+            Nombre = args.nombre,
             ParentId = tarja.Id ?? 0,
             ParentName = tarja.EnitityType ?? string.Empty,
             Parent = tarja
@@ -630,7 +685,7 @@
     private async Task fillOperadores()
     {
         var transportistaSeleccionado = transportistas?.FirstOrDefault(t => t.Id == selectedTransportistaId);
-        operadores = transportistaSeleccionado?.Operadores?.ToList() ?? new List<Operador>();
+        operadores =   transportistaSeleccionado?.Operadores?.ToList() ?? new List<Operador>();
     }
 
     private async Task fillVehiculos()
@@ -644,8 +699,9 @@
         tiposOperacion = await TarjaTipoOperacionService.GetAllRecordsAsync();
     }
 
-    private bool IsSelectedTarjaTipoOperacion(int? id)
-        => selectedTarjaTipoOperacionId.HasValue && selectedTarjaTipoOperacionId.Value == id;
+    private bool IsSelectedTarjaTipoOperacion(int? id){        
+        return (selectedTarjaTipoOperacionId.HasValue && selectedTarjaTipoOperacionId.Value == id);
+    }
 
     private async Task OnTipoOperacionChangedAsync(ChangeEventArgs args)
     {
@@ -657,21 +713,30 @@
             folioMasked = string.Empty;
             folioNomenclatura = string.Empty;
             tarja.Nombre = string.Empty;
-            return;
+            //return;
         }
+        else
+        {
 
-        selectedTarjaTipoOperacionId = id;
-        var tipoSeleccionado = tiposOperacion?.FirstOrDefault(t => t.Id == id);
-        tarja.TarjaTipoOperacion = tipoSeleccionado ?? new TarjaTipoOperacion { Id = id };
+            selectedTarjaTipoOperacionId = id;
+            var tipoSeleccionado = tiposOperacion?.FirstOrDefault(t => t.Id == id);
+            tarja.TarjaTipoOperacion = tipoSeleccionado ?? new TarjaTipoOperacion { Id = id };
 
-        var nextConsecutivo = await GetNextFolioConsecutivoAsync();
-        folioConsecutivo = nextConsecutivo;
-        folioMasked = FormatFolioMasked(folioNomenclatura, nextConsecutivo);
-        tarja.Nombre = folioMasked;
+            var nextConsecutivo = await GetNextFolioConsecutivoAsync();
+            folioConsecutivo = nextConsecutivo;
+            folioMasked = FormatFolioMasked(folioNomenclatura, nextConsecutivo);
+            tarja.Nombre = folioMasked;
 
-        await InvokeAsync(StateHasChanged);
+            await InvokeAsync(StateHasChanged);
+        }
     }
 
+   
+    
+    
+
+
+    
     private async Task<int> GetNextFolioConsecutivoAsync()
     {
         var folios = await FoliosService.GetAllRecordsAsync();
@@ -828,6 +893,25 @@
     private RenderFragment<CargoItem> CargoItemModalContent => cargoItem => @<CargoItems />;
 
     private MacroVolumenes macroVolumenes = default!;
+    private MacroAsignacionEspacio macroAsignacionEspacio = default!;
+
+    private async Task OpenMacroAsignacionEspacioAsync(Embarque embarque)
+    {
+        selectedEmbarque = embarque;
+        macroAsignacionEspacio.Items = embarque.CargoItems ?? new List<CargoItem>();
+        await macroAsignacionEspacio.ShowAsync();
+    }
+
+    private Task OnMacroAsignacionEspacioAssignedAsync(List<CargoItem> items)
+    {
+        if (selectedEmbarque is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        selectedEmbarque.CargoItems = items;
+        return InvokeAsync(StateHasChanged);
+    }
 
     private async Task OpenMacroVolumenesAsync(Embarque embarque)
     {
@@ -881,6 +965,40 @@
         tarja.Vehiculo = null;
     }
 
+    private bool IsSelectedTransportista(int? id) => selectedTransportistaId.HasValue && selectedTransportistaId.Value == id;
+
+    private void OnOperadorChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
+        {
+            selectedOperadorId = null;
+            tarja.Operador = null;
+            return;
+        }
+
+        selectedOperadorId = id;
+        var operadorSeleccionado = operadores?.FirstOrDefault(o => o.Id == id);
+        tarja.Operador = operadorSeleccionado ?? new Operador { Id = id };
+    }
+
+    private bool IsSelectedOperador(int? id) => selectedOperadorId.HasValue && selectedOperadorId.Value == id;
+
+    private void OnVehiculoChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
+        {
+            selectedVehiculoId = null;
+            tarja.Vehiculo = null;
+            return;
+        }
+
+        selectedVehiculoId = id;
+        var vehiculoSeleccionado = vehiculos?.FirstOrDefault(v => v.Id == id);
+        tarja.Vehiculo = vehiculoSeleccionado ?? new Vehiculo { Id = id };
+    }
+
+    private bool IsSelectedVehiculo(int? id) => selectedVehiculoId.HasValue && selectedVehiculoId.Value == id;
+
     private void OnProductoChanged(ChangeEventArgs args)
     {
         if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
@@ -911,6 +1029,8 @@
         }
     }
 
+    private bool IsSelectedProducto(int? id) => selectedProductoId.HasValue && selectedProductoId.Value == id;
+
     private void OnClasificacionChanged(ChangeEventArgs args)
     {
         if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
@@ -925,49 +1045,5 @@
         tarja.Clasificacion = clasificacionSeleccionada ?? new Clasificacion { Id = id };
     }
 
-    private void OnEstadoChanged(ChangeEventArgs args)
-    {
-        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
-        {
-            selectedEstadoId = null;
-            return;
-        }
-
-        selectedEstadoId = id;
-    }
-
-    private void OnOperadorChanged(ChangeEventArgs args)
-    {
-        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
-        {
-            selectedOperadorId = null;
-            tarja.Operador = null;
-            return;
-        }
-
-        selectedOperadorId = id;
-        var operadorSeleccionado = operadores?.FirstOrDefault(o => o.Id == id);
-        tarja.Operador = operadorSeleccionado ?? new Operador { Id = id };
-    }
-
-    private void OnVehiculoChanged(ChangeEventArgs args)
-    {
-        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
-        {
-            selectedVehiculoId = null;
-            tarja.Vehiculo = null;
-            return;
-        }
-
-        selectedVehiculoId = id;
-        var vehiculoSeleccionado = vehiculos?.FirstOrDefault(v => v.Id == id);
-        tarja.Vehiculo = vehiculoSeleccionado ?? new Vehiculo { Id = id };
-    }
-
-    private bool IsSelectedTransportista(int? id) => selectedTransportistaId.HasValue && selectedTransportistaId.Value == id;
-    private bool IsSelectedOperador(int? id) => selectedOperadorId.HasValue && selectedOperadorId.Value == id;
-    private bool IsSelectedVehiculo(int? id) => selectedVehiculoId.HasValue && selectedVehiculoId.Value == id;
-    private bool IsSelectedProducto(int? id) => selectedProductoId.HasValue && selectedProductoId.Value == id;
     private bool IsSelectedClasificacion(int? id) => selectedClasificacionId.HasValue && selectedClasificacionId.Value == id;
-    private bool IsSelectedEstado(int? id) => selectedEstadoId.HasValue && selectedEstadoId.Value == id;
-    }
+}

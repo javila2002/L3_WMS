@@ -1,0 +1,724 @@
+@L3_WMS_API_HostAddress = https://localhost:7259
+
+
+
+POST {{L3_WMS_API_HostAddress}}/api/tarjas
+Content-Type: application/json
+{
+	"id": null,
+	"nombre": "ENT-000005",
+	"enitityType": "TARJA",
+	"creada": "2026-05-11T16:22:06.042888-06:00",
+	"tarjaTipoOperacion": {
+		"id": 5,
+		"nombre": "Entrada",
+		"enitityType": "TARJA_TIPO_OPERACION",
+		"tipoOperacion": 0
+	},
+    "transportista": {
+		"id": 3,
+		"nombre": "",
+		"enitityType": "TRANSPORTISTA",
+		"nombreComercial": "TRasnportes Larraga S.A de C.V. ",
+		"rfc": "LRGA25561131",
+		"contacto": "Lic Griselda Cilo",
+		"telefono": "+524498907137",
+		"correo": "josue_avila200@hotmail.com",
+		"direccion": "Villa Hermosa 305 Col Del Tampico",
+		"activo": true,
+		"operadores": [
+			{
+				"id": 3,
+				"enitityType": "OPERADOR_TRANSPORTISTA",
+				"nombreCompleto": "Lic Steffania Gonzalez",
+				"nombre": "DAvid Jimenez",
+				"telefono": "+524498907137"
+			}
+		],
+		"vehiculos": [
+			{
+				"id": 3,
+				"nombre": "Tractocamion de Carga",
+				"enitityType": "VEHICULO_TRANSPORTISTA",
+				"tipoCamion": "Plana",
+				"placas": "AFC2312",
+				"marca": "Kenworth",
+				"modelo": "Doble",
+				"anio": 2026,
+				"capacidadToneladas": 1500.0,
+				"color": "Blacno",
+				"numeroEconomico": "521321321"
+			}
+		]
+	},
+	"operador": {
+		"id": 3,
+		"enitityType": "OPERADOR_TRANSPORTISTA",
+		"nombreCompleto": "Lic Steffania Gonzalez",
+		"nombre": "DAvid Jimenez",
+		"telefono": "+524498907137"
+	},
+	"vehiculo": {
+		"id": 3,
+		"nombre": "Tractocamion de Carga",
+		"enitityType": "VEHICULO_TRANSPORTISTA",
+		"tipoCamion": "Plana",
+		"placas": "AFC2312",
+		"marca": "Kenworth",
+		"modelo": "Doble",
+		"anio": 2026,
+		"capacidadToneladas": 1500.0,
+		"color": "Blacno",
+		"numeroEconomico": "521321321"
+	},
+	"fechaHoraInicio": "2026-05-11T16:22:06.0428915-06:00",
+	"fechaHoraTermino": "0001-01-01T00:00:00",
+	"producto": {
+		"id": 19,
+		"enitityType": "PRODUCTO",
+		"nombre": "Producto_Quimico_6",
+		"nombreCorto": "Quimico_6",
+		"clasificaciones": [
+			{
+				"id": 32,
+				"nombre": "Clasificacion_1_19",
+				"enitityType": "CLASIFICACION"
+			},
+			{
+				"id": 33,
+				"nombre": "Clasificacion_2_19",
+				"enitityType": "CLASIFICACION"
+			},
+			{
+				"id": 34,
+				"nombre": "Clasificacion_3_19",
+				"enitityType": "CLASIFICACION"
+			},
+			{
+				"id": 35,
+				"nombre": "Clasificacion_4_19",
+				"enitityType": "CLASIFICACION"
+			}
+		],
+		"propiedades": null,
+		"valores": null
+	},
+	"clasificacion": {
+		"id": 32,
+		"nombre": "Clasificacion_1_19",
+		"enitityType": "CLASIFICACION"
+	},
+	"embarques": [
+		{
+			"id": null,
+			"idEmbarque": "Opciones de Emabquere",
+			"nombre": "EMB-12345",
+			"enitityType": "EMBARQUE",
+			"cargoItems": [
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "2",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "3",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "4",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "5",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "6",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "7",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "8",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "9",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "10",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "11",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "12",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "13",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "14",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "15",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "16",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "17",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "18",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "19",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				},
+				{
+					"id": null,
+					"nombre": "SC-002 - SC-020",
+					"enitityType": "CARGO_ITEM",
+					"estadoId": 1,
+					"localizacion": null,
+					"identificador": {
+						"id": null,
+						"nombre": "",
+						"enitityType": "IDENTIFICADOR",
+						"codigo": "20",
+						"embalajeId": 3,
+						"embalaje": {
+							"id": 3,
+							"nombre": "SUPER-SACO",
+							"nombreCorto": "FBIC",
+							"pesoMaximo": 1050,
+							"alto": 120,
+							"largo": 107,
+							"ancho": 107,
+							"enitityType": "EMBALAJE"
+						},
+						"embarque": "",
+						"lote": "LT-456",
+						"parentId": 0,
+						"parentName": "",
+						"parent": null
+					}
+				}
+			],
+			"parentId": 0,
+			"parentName": "",
+			"parent": null
+		}
+	],
+	"sello": "SL-89321",
+	"observaciones": "This is an example",
+	"documentos": [],
+	"status": 0,
+	"stages": [
+		{
+			"id": 1,
+			"descripcion": "Capturada",
+			"status": 1,
+			"stageType": 0
+		},
+		{
+			"id": 2,
+			"descripcion": "Validación",
+			"status": 2,
+			"stageType": 1
+		},
+		{
+			"id": 3,
+			"descripcion": "Aplicada",
+			"status": 3,
+			"stageType": 1
+		},
+		{
+			"id": 4,
+			"descripcion": "Detenido",
+			"status": 4,
+			"stageType": 1
+		},
+		{
+			"id": 5,
+			"descripcion": "Verificada",
+			"status": 5,
+			"stageType": 1
+		},
+		{
+			"id": 6,
+			"descripcion": "Revaluada",
+			"status": 6,
+			"stageType": 1
+		},
+		{
+			"id": 7,
+			"descripcion": "Cancelada",
+			"status": 7,
+			"stageType": 3
+		}
+	],
+	"stageAudits": []
+}

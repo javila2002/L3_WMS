@@ -51,13 +51,6 @@
                             <p>Identificación</p>
                         </div>
 
-                        <div class="aw-field">
-                            <p>Template</p>
-                            <TextInput Placeholder="Template"
-                                       class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
-                                       @bind-Value="TemplateValue"
-                                       Disabled="true"></TextInput>
-                        </div>
 
                         <div class="aw-field">
                             <p>Embalaje</p>
@@ -71,6 +64,15 @@
                                     }
                                 }
                             </select>
+                        </div>
+
+
+                        <div class="aw-field">
+                            <p>Template</p>
+                            <TextInput Placeholder="Template"
+                                       class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                       @bind-Value="TemplateValue"
+                                       Disabled="true"></TextInput>
                         </div>
 
                         <div class="aw-field">
@@ -275,8 +277,8 @@
             items.Add(new CargoItem
             {
                 Nombre = formModel.Template,
-                EstadoId = formModel.EstadoId,
                 Estado = formModel.Estado,
+                EstadoId = formModel.EstadoId,
                 Identificador = new Identificador
                 {
                     Codigo = current.ToString(),

@@ -1,0 +1,265 @@
+@using System.ComponentModel.DataAnnotations
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using BlazorBootstrap;
+
+<Modal @ref="modal"
+       Centered="true"
+       DialogClass="advwrks-list-modal-dialog"
+       ContentClass="advwrks-list-modal-content"
+       HeaderCssClass="advwrks-list-modal-header"
+       OnShown="HandleModalShownAsync">
+    <HeaderTemplate>
+        <h1 class="m-0 advwrks-list-modal-title">Macro Bahías</h1>
+    </HeaderTemplate>
+    <BodyTemplate>
+
+        <div id="IAdwWrksListNotifiable-modalToolbar">
+            <AdvWrksToolBar>
+                <AdvWorksButtons>
+                    <AdvWorksButton OnClick="OnGenerarAsync"
+                                    CssClass="advwrks-toolbar-extra"
+                                    CssIconClass="aw-imageconfig-ActualizarIcon">
+                        Generar
+                    </AdvWorksButton>
+                    <AdvWorksButton OnClick="OnCancelarAsync"
+                                    CssClass="advwrks-toolbar-extra"
+                                    CssIconClass="aw-imageconfig-CancelIcon">
+                        Cancelar
+                    </AdvWorksButton>
+                </AdvWorksButtons>
+            </AdvWrksToolBar>
+        </div>
+
+        <AdvWrksTabber @ref="tabber">
+            <ContentEdit>
+                <AdvWrksEditer @ref="editer"
+                               TItem="MacroBahiasForm"
+                               Data="formModel"
+                               IsOKDialogOverride="true"
+                               OnOverrideService="HandleOverrideServiceAsync">
+                    <div id="section" class="aw-section">
+                        <div class="aw-section-view-title">
+                            <p>Asignación de Bahías</p>
+                        </div>
+
+                        <div class="aw-field">
+                            <p>Almacén</p>
+                            <TextInput Placeholder="Almacén"
+                                       class="aw-imageconfig aw-imageconfig-Producto"
+                                       @bind-Value="AlmacenNombreValue"
+                                       Disabled="true"></TextInput>
+                        </div>
+
+                        <div class="aw-field">
+                            <p>Patrón</p>
+                            <TextInput Disabled="true" Placeholder="BAH-###"
+                                       class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                       @bind-Value="formModel.Pattern"></TextInput>
+                        </div>
+
+                        <div class="aw-field">
+                            <p>Rango</p>
+                            <TextInput Placeholder="Preview"
+                                       class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                       @bind-Value="TemplateValue"
+                                       Disabled="true"></TextInput>
+                        </div>
+
+                        <div class="aw-holder-row">
+                            <div class="aw-holder-col">
+                                <p>Bahía Desde</p>
+                                <InputNumber class="form-control aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                             @bind-Value="formModel.Desde" />
+                            </div>
+                            <div class="aw-holder-col">
+                                <p>Bahía Hasta</p>
+                                <InputNumber class="form-control aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                             @bind-Value="formModel.Hasta" />
+                            </div>
+                        </div>
+                    </div>
+                </AdvWrksEditer>
+            </ContentEdit>
+        </AdvWrksTabber>
+    </BodyTemplate>
+</Modal>
+
+@code {
+    private Modal modal = default!;
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksEditer<MacroBahiasForm> editer = default!;
+    private Almacen? almacenActual;
+    private MacroBahiasForm formModel = CreateFormModel();
+
+    [Parameter]
+    public EventCallback<List<Bahia>> OnGenerated { get; set; }
+
+    public Task ShowAsync(Almacen almacen)
+    {
+        almacenActual = almacen;
+        formModel = CreateFormModel();
+        formModel.AlmacenId = 0;
+        formModel.AlmacenNombre = almacen.Nombre;
+
+        return modal.ShowAsync();
+    }
+
+    public Task CloseAsync()
+    {
+        return modal.HideAsync();
+    }
+
+    private static MacroBahiasForm CreateFormModel(string? pattern = null)
+    {
+        return new MacroBahiasForm
+        {
+            Pattern = pattern ?? "BAH-###"
+        };
+    }
+
+    private async Task HandleOverrideServiceAsync(TrayFetchArgs args)
+    {
+        var items = GenerateBahias();
+        args.value = formModel;
+
+        if (OnGenerated.HasDelegate)
+        {
+            await OnGenerated.InvokeAsync(items);
+        }
+
+        ResetForm();
+        await CloseAsync();
+    }
+
+    private Task OnGenerarAsync()
+    {
+        return editer.DoSave();
+    }
+
+    private async Task OnCancelarAsync()
+    {
+        ResetForm();
+        await CloseAsync();
+    }
+
+    private List<Bahia> GenerateBahias()
+    {
+        var items = new List<Bahia>();
+
+        // if (almacenActual?.Id is null)
+        // {
+        //     return items;
+        // }
+
+        var desde = formModel.Desde ?? 0;
+        var hasta = formModel.Hasta ?? 0;
+
+        for (var current = desde; current <= hasta; current++)
+        {
+            items.Add(new Bahia
+            {
+                Nombre = FormatPattern(formModel.Pattern, current),
+                // AlmacenId = almacenActual.Id.Value,
+                Almacen = almacenActual,
+                Racks = new List<Rack>()
+            });
+        }
+
+        return items;
+    }
+
+    private void ResetForm()
+    {
+        almacenActual = null;
+        formModel = CreateFormModel();
+    }
+
+    private async Task HandleModalShownAsync()
+    {
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+        {
+            tabType = AdvWrksTabber.TabType.edit
+        });
+    }
+
+    private static string FormatPattern(string pattern, int value)
+    {
+        var digits = value.ToString().PadLeft(3, '0');
+        return pattern.Replace("###", digits);
+    }
+
+    private string TemplateValue
+    {
+        get => formModel.Template;
+        set { }
+    }
+
+    private string AlmacenNombreValue
+    {
+        get => formModel.AlmacenNombre;
+        set { }
+    }
+
+    private sealed class MacroBahiasForm : IValidatableObject
+    {
+        public int? AlmacenId { get; set; }
+
+        public string AlmacenNombre { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "El patrón es requerido.")]
+        public string Pattern { get; set; } = "BAH-###";
+
+        [Required(ErrorMessage = "Bahía Desde es requerido.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Bahía Desde debe ser mayor a 0.")]
+        public int? Desde { get; set; } = 1;
+
+        [Required(ErrorMessage = "Bahía Hasta es requerido.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Bahía Hasta debe ser mayor a 0.")]
+        public int? Hasta { get; set; } = 1;
+
+        public string Template
+        {
+            get
+            {
+                if (!Desde.HasValue || !Hasta.HasValue || string.IsNullOrWhiteSpace(Pattern))
+                {
+                    return string.Empty;
+                }
+
+                var desde = FormatPattern(Pattern, Desde.Value);
+                var hasta = FormatPattern(Pattern, Hasta.Value);
+
+                return Desde == Hasta
+                    ? desde
+                    : $"{desde} - {hasta}";
+            }
+        }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            // if (!AlmacenId.HasValue || AlmacenId.Value <= 0)
+            // {
+            //     yield return new ValidationResult(
+            //         "Debe seleccionar un almacén válido.",
+            //         new[] { nameof(AlmacenId) });
+            // }
+
+            if (string.IsNullOrWhiteSpace(Pattern) || !Pattern.Contains("###"))
+            {
+                yield return new ValidationResult(
+                    "El patrón debe contener ###.",
+                    new[] { nameof(Pattern) });
+            }
+
+            if (Desde.HasValue && Hasta.HasValue && Hasta < Desde)
+            {
+                yield return new ValidationResult(
+                    "Bahía Hasta debe ser mayor o igual que Bahía Desde.",
+                    new[] { nameof(Hasta) });
+            }
+        }
+    }
+}

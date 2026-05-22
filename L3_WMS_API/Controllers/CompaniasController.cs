@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using L3_WMS_API.DBContext;
 using L3_WMS_Models;
 using L3_WMS_Models.Helper;
-using L3_WMS_API.Helpers;
+using L3_WMS_API.Helpers;   
 
 namespace L3_WMS_API.Controllers
 {

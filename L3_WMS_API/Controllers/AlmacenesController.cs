@@ -53,25 +53,34 @@ namespace L3_WMS_API.Controllers
                 return BadRequest();
             }
 
-            _context.Entry(almacen).State = EntityState.Modified;
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
             try
             {
+                _context.Entry(almacen).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
+
+                await SyncWarehouseRooms();
+
+                await transaction.CommitAsync();
+                return NoContent();
             }
             catch (DbUpdateConcurrencyException)
             {
+                await transaction.RollbackAsync();
+
                 if (!AlmacenExists(id))
                 {
                     return NotFound();
                 }
-                else
-                {
-                    throw;
-                }
-            }
 
-            return NoContent();
+                throw;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         // POST: api/Almacenes
@@ -79,10 +88,30 @@ namespace L3_WMS_API.Controllers
         [HttpPost]
         public async Task<ActionResult<Almacen>> PostAlmacen(Almacen almacen)
         {
-            _context.Almacenes.Add(almacen);
-            await _context.SaveChangesAsync();
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            return CreatedAtAction("GetAlmacen", new { id = almacen.Id }, almacen);
+            try
+            {
+
+                if (almacen.Compania is not null)
+                {
+                    almacen.Compania = null;
+                }
+                _context.Almacenes.Add(almacen);
+
+                await _context.SaveChangesAsync();
+
+                await SyncWarehouseRooms();
+
+                await transaction.CommitAsync();
+
+                return CreatedAtAction("GetAlmacen", new { id = almacen.Id }, almacen);
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         // DELETE: api/Almacenes/5
@@ -160,6 +189,19 @@ namespace L3_WMS_API.Controllers
         private bool AlmacenExists(int? id)
         {
             return _context.Almacenes.Any(e => e.Id == id);
+        }
+
+        private Task SyncWarehouseRooms()
+        {
+            try
+            {
+                return _context.Database.ExecuteSqlRawAsync("EXEC SyncWareHouseRooms");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error executing stored procedure: {ex.Message}");
+                throw;
+            }
         }
     }
 }

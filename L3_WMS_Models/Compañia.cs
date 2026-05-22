@@ -12,7 +12,18 @@ namespace L3_WMS_Models
         [NotMapped]
         public override String? EnitityType { get; set; } = "COMPAÑIA"!;
 
+        public TipoCompania TipoCompania { get; set; } = TipoCompania.Cliente;
 
-    
+        
+
+    }
+
+    public enum TipoCompania
+    {
+        Cliente = 1,
+        Proveedor = 2,
+        Transportista = 3,
+        Filiales = 4,
+        Otro = 5
     }
 }

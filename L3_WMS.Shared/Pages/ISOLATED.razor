@@ -10,6 +10,14 @@
 @using BlazorBootstrap;
 @using Microsoft.JSInterop
 
+@inject ITarjasService TarjasService
+@inject ITarjaTipoOperacionService TarjaTipoOperacionService
+@inject ITransportistasService TransportistasService
+@inject IOperadoresService OperadoresService
+@inject IVehiculosService VehiculosService
+@inject IProductosService ProductosService
+
+<button class="btn btn-primary mb-3" @onclick="CreateSampleTarjaAsync">Crear Tarja de Prueba</button>
 
 <AdvWrksListHierarchy
             TItem="Condominio"
@@ -17,8 +25,7 @@
             @ref="listHierarchy"
             Parent="Condominio.CondominioLosAlamos"
             CRender="typeof(Departamentos)"
-            ModalContent="DepartamentosModalContent"    
-            
+            ModalContent="DepartamentosModalContent"
         >
         <ChildContent Context="ctx">
            <p>@ctx.Item.Descripcion</p>
@@ -39,11 +46,8 @@
                         </AdvWrksListHierarchy>
 
           </div>
-
-          
         </ChildContent>
 </AdvWrksListHierarchy>
-
 
 @code{
     private AdvWrksListHierarchy<Condominio, Departamento>? listHierarchy;
@@ -52,15 +56,96 @@
 
     private RenderFragment<Departamento> DepartamentosModalContent => Departamentos => @<Departamentos />;
 
-
-
     private RenderFragment<Residente> ResidentessModalContent => Departamentos => @<Residentes />;
 
     protected override void OnAfterRender(bool firstRender)
     {
         base.OnAfterRender(firstRender);
         listHierarchy!.SetState(ListState.Inserting);
-
     }
 
+    private async Task CreateSampleTarjaAsync()
+    {
+        var now = DateTime.Now;
+
+        var tarjaTipoOperacion = (await TarjaTipoOperacionService.GetAllRecordsAsync())
+            .FirstOrDefault(t => t.Id == 4);
+
+        var transportista = (await TransportistasService.GetAllRecordsAsync())
+            .FirstOrDefault(t => t.Id == 1);
+
+        var operador = (await OperadoresService.GetAllRecordsAsync())
+            .FirstOrDefault(o => o.Id == 1);
+
+        var vehiculo = (await VehiculosService.GetAllRecordsAsync())
+            .FirstOrDefault(v => v.Id == 1);
+
+        var producto = (await ProductosService.GetAllRecordsAsync())
+            .FirstOrDefault(p => p.Id == 1);
+
+        var clasificacion = producto?.Clasificaciones?
+            .FirstOrDefault(c => c.Id == 1);
+
+        var tarja = new Tarja
+        {
+            Creada = now,
+            TarjaTipoOperacion = tarjaTipoOperacion!,
+            Transportista = transportista,
+            Operador = operador,
+            Vehiculo = vehiculo,
+            Producto = producto,
+            Clasificacion = clasificacion,
+            FechaHoraInicio = now,
+            FechaHoraTermino = now.AddHours(1),
+            Sello = "SELLO-PRUEBA",
+            Observaciones = "Tarja generada desde ISOLATED",
+            Embarques =
+            [
+                new Embarque
+                {
+                    IdEmbarque = "000-12",
+                    Nombre = "Embarque Programado para el mes de Mayo",
+                    CargoItems =
+                    [
+                        CreateCargoItem("CARGO-001", "ID-001",1, 23, 12,  null),
+                        CreateCargoItem("CARGO-002", "ID-002",1, 23, 13,  null),
+                        CreateCargoItem("CARGO-003", "ID-003",1, 24, 14,  null)
+                    ]
+                }
+            ]
+        };
+
+        await TarjasService.SaveRecordAsync(tarja);
+    }
+
+    private static CargoItem CreateCargoItem(
+        string nombre,
+        string codigo,
+        int embalajeId,
+        int almacenId,
+        int? bahiaId,
+        int? rackId)
+    {
+        return new CargoItem
+        {
+            Nombre = nombre,      
+            Identificador = new Identificador
+            {
+                Codigo = codigo,
+                EmbalajeId = embalajeId,
+                Embarque = "EMB-001",
+                Lote = "L-001",
+                ParentId = 0,
+                ParentName = "CARGO_ITEM"
+            },
+            Localizacion = new Localizacion
+            {
+                AlmacenId = almacenId,
+                BahiaId = bahiaId,
+                RackId = rackId,
+                ParentId = 0,
+                ParentName = "CARGO_ITEM"
+            }
+        };
+    }
 }
