@@ -47,7 +47,7 @@ namespace L3_WMS_Models
     {
         OnPremises,
         OnCloud,
-        Deleted
+        Pending
     }
 
     //public class UploadedFileView : UploadedFile
