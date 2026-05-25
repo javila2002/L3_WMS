@@ -1,5 +1,6 @@
 ﻿using L3_WMS_Models;
 using L3_WMS_Models.Helper;
+using Microsoft.JSInterop;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,6 @@ namespace L3_WMS.Shared.Services
         public Task<OperationResultValue<UploadedFile>> UploadFile(MemoryStream file, string fileName, int tarjaId);
         public Task<OperationResult> ConfirmFileSave(int fileId);
         public Task<OperationResult> DeleteFileFromServer(int fileId);
-        public Task<string> DownloadFile(int fileId);
+        public Task<DotNetStreamReference> DownloadFile(int fileId);
     }
 }

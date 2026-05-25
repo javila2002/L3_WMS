@@ -1188,7 +1188,8 @@
             file.SavedOnDB = true;
             if (file.FileStatus == UploadedFileStatus.OnCloud)
             {
-                file.FileLink = await fileManagementService.DownloadFile(file.Id ?? -1);
+                //file.FileLink = await fileManagementService.DownloadFile(file.Id ?? -1);
+                var fileForDownload = await fileManagementService.DownloadFile(file.Id ?? -1);
             }
             else
             {

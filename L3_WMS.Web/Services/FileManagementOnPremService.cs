@@ -1,6 +1,7 @@
 ﻿using L3_WMS.Shared.Services;
 using L3_WMS_Models;
 using L3_WMS_Models.Helper;
+using Microsoft.JSInterop;
 
 namespace L3_WMS.Web.Services
 {
@@ -136,18 +137,31 @@ namespace L3_WMS.Web.Services
             }
         }
 
-        public async Task<string> DownloadFile(int fileId)
+        public async Task<DotNetStreamReference?> DownloadFile(int fileId)
         {
             Uri fullUri = new(_http.BaseAddress!, $"api/FileManagementOnPrem/{fileId}/Download");
             var response = await _http.GetAsync(fullUri);
             if (response.IsSuccessStatusCode)
             {
-                return await response.Content.ReadAsStringAsync();
+                var fileStream = await response.Content.ReadAsStreamAsync();
+                var streamRef = new DotNetStreamReference(fileStream);
+                return streamRef;
             }
-            else
-            {
-                return string.Empty;
-            }
+            return null;
+            //on calling method, use:
+            // await JS.InvokeVoidAsync("downloadFileFromStream", "filename.ext", streamRef);
+            // to save file
+
+
+            //var response = await _http.GetAsync(fullUri);
+            //if (response.IsSuccessStatusCode)
+            //{
+            //    return await response.Content.ReadAsStringAsync();
+            //}
+            //else
+            //{
+            //    return string.Empty;
+            //}
         }
         public Task<bool> UpdateRecordAsync(UploadedFile ITem)
         {
