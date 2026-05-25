@@ -22,7 +22,7 @@
 @inject IFoliosService FoliosService;
 @inject IEmbarquesService EmbarquesService;
 @inject ITarjaTipoOperacionService TarjaTipoOperacionService;
-@inject IFileManagementService fileManagementService
+@inject IFileManagementOnPremService fileManagementService
 
 @inject IJSRuntime JSRuntime
 
@@ -693,7 +693,7 @@
             await fillEstados();
             await fillTiposOperacion();
             await setEditEmbarquesList();
-            await ConfigureDocuments();
+            await LoadDocumentsData();
         }
     }
 
@@ -1121,7 +1121,6 @@
         // Each time the parent is notified that the listcomplex changed,
         // we need to check if there are files to process
         await ProcessPendingFiles();
-        StateHasChanged();
     }
 
     private async Task ProcessPendingFiles()
@@ -1167,7 +1166,7 @@
             return result;
         }
 
-        OperationResultValue<UploadedFile> uploadResult = await fileManagementService.UploadFileToOnPrem(fileView.File, fileView.Nombre, tarja.Id ?? -1);
+        OperationResultValue<UploadedFile> uploadResult = await fileManagementService.UploadFile(fileView.File, fileView.Nombre, tarja.Id ?? -1);
         if (uploadResult.IsSuccess && uploadResult.Value != null)
         {
             fileView.CopyBasePropertiesFrom(uploadResult.Value);
@@ -1189,7 +1188,7 @@
             file.SavedOnDB = true;
             if (file.FileStatus == UploadedFileStatus.OnCloud)
             {
-                file.FileLink = await fileManagementService.GenerateSASURL(file.Id ?? -1);
+                file.FileLink = await fileManagementService.DownloadFile(file.Id ?? -1);
             }
             else
             {
@@ -1211,7 +1210,7 @@
         {
             if (file.FileStatus == UploadedFileStatus.OnPremises)
             {
-                result = await fileManagementService.MoveFileFromOnPremToCloud(file.Id ?? -1);
+                result = await fileManagementService.ConfirmFileSave(file.Id ?? -1);
                 //result can be used to manage problems later.
             }
         }
@@ -1251,12 +1250,11 @@
         StateHasChanged();
     }
 
-    private async Task ConfigureDocuments()
+    private async Task LoadDocumentsData()
     {
-        _allFilesReference = tarja.Documentos;
+        _allFilesReference = await fileManagementService.GetAllFilesByTarja(tarja.Id ?? -1);
         //Documents need to create data that is not stored on DATABASE
         await ProcessCurrentFilesViewData();
         listHierarchyRef.SetState(ListState.Inserting);
     }
-
 }

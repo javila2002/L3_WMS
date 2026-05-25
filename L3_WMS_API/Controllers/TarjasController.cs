@@ -309,7 +309,8 @@ namespace L3_WMS_API.Controllers
                 //.Include(t => t.Volumenes)
                 .Include(t => t.Transportista)
                 .Include(t => t.Vehiculo)
-                .Include(t => t.TarjaTipoOperacion);
+                .Include(t => t.TarjaTipoOperacion)
+                .Include(t => t.Documentos);
 
             if (filter is not null && !string.IsNullOrWhiteSpace(filter.Field) && !string.IsNullOrWhiteSpace(filter.Operator))
             {

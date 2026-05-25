@@ -6,6 +6,8 @@ using L3_WMS_Models.Helper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.StaticFiles;
+using System.IO;
 
 namespace L3_WMS_API.Controllers
 {
@@ -28,7 +30,31 @@ namespace L3_WMS_API.Controllers
         [HttpGet("{fileId}/Download")]
         public async Task<ActionResult> DownloadFile(int fileId)
         {
-            throw new NotImplementedException();
+            var provider = new FileExtensionContentTypeProvider();
+            string? contentType = "";
+
+            var fileInfo = await _context.UploadedFiles.FindAsync(fileId);
+            if (fileInfo == null)
+            {
+                return BadRequest($"Archivo con id {fileId} no existe.");
+            }
+
+            string filePath = Path.Combine(_onPremServerSettings.FileStoragePath, fileInfo.TarjaId.ToString(), fileInfo.Nombre);
+            if (System.IO.File.Exists(filePath))
+            {
+                var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
+                if (provider.TryGetContentType(fileInfo.Nombre, out contentType))
+                {
+                    return File(stream, contentType, fileInfo.Nombre);
+                }
+                else 
+                {
+                    return BadRequest($"No se pudo obtener el tipo de contenido del archivo {fileInfo.Nombre}");
+                }
+            }
+
+            return BadRequest("El archivo no se encuentra en la ubicación.");
+
         }
 
         [HttpGet("{fileId}/ConfirmSave")]
