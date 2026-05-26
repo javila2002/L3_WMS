@@ -29,7 +29,7 @@
             <p id="msg_title_CompletedOk_@(Guid.NewGuid())" class="dms_ptitle_prdialog">@MsgTitleCompletedOk</p>
             <p id="msg_content_CompletedOk_@(Guid.NewGuid())" class="dms_pmessage_prdialog">@MsgContentCompletedOk</p>
             <div class="flex-column">
-                <button class="dms_btn_initial_adjs Button_Initial azul_profundo_principal font_style_label_init" @onclick="@Spinner_CloseAll">Ok</button>
+                <button type="button" class="dms_btn_initial_adjs Button_Initial azul_profundo_principal font_style_label_init" @onclick="Spinner_CloseAll">Ok</button>
             </div>
         </div>
     </div>
@@ -47,7 +47,7 @@
             <p id="msg_title_CompletedFail_@(Guid.NewGuid())" class="dms_ptitle_prdialog">@MsgTitleCompletedFail</p>
             <p id="msg_content_CompletedFail_@(Guid.NewGuid())" class="dms_pmessage_prdialog">@MsgContentCompletedFail</p>
             <div class="flex-column">
-                <button class="dms_btn_initial_adjs Button_Initial azul_profundo_principal font_style_label_init" @onclick="@Spinner_CloseAll">Ok</button>
+                <button type="button" class="dms_btn_initial_adjs Button_Initial azul_profundo_principal font_style_label_init" @onclick="Spinner_CloseAll">Ok</button>
             </div>
         </div>
     </div>
@@ -65,8 +65,8 @@
             <p id="msg_title_confirm_@(Guid.NewGuid())" class="dms_ptitle_prdialog">@MsgTitleConfirm</p>
             <p id="msg_content_confirm_@(Guid.NewGuid())" class="dms_pmessage_prdialog">@MsgContentConfirm</p>
             <div class="d-flex justify-content-center gap-2">
-                <button class="dms_btn_initial_adjs Button_Initial azul_profundo_principal font_style_label_init" @onclick="@ConfirmOk">Eliminar</button>
-                <button class="dms_btn_initial_adjs Button_Initial font_style_label_init" @onclick="@ConfirmCancel">Cancelar</button>
+                <button type="button" class="dms_btn_initial_adjs Button_Initial azul_profundo_principal font_style_label_init" @onclick="@ConfirmOk">Eliminar</button>
+                <button type="button" class="dms_btn_initial_adjs Button_Initial font_style_label_init" @onclick="@ConfirmCancel">Cancelar</button>
             </div>
         </div>
     </div>
