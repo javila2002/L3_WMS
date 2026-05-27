@@ -106,6 +106,37 @@
                     </div>
                 </div>
 
+                <div id="section_doc_tarja_view" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Documentos</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <AdvWrksListHierarchy TItem="Tarja"
+                                              TChildItem="UploadedFile"
+                                              @ref="listHierarchyRef"
+                                              Parent="tarja"
+                                              CRender="typeof(UploadedFileMC)"
+                                              ModalContent="UploadedFileModalContent"
+                                              OnParentStateChanged="HandleDocListChanges"
+                                              HeaderTitle="Documentos"
+                                              HeaderButtonText="Agregar Documento"
+                                              HeaderIconCssClass="aw-imageconfig-document">
+                            <ChildContent Context="ctxUploadedFile">
+                                <div style="display:flex; justify-content: space-between;">
+                                    <div>
+                                        @ctxUploadedFile.Item.Nombre
+                                    </div>
+                                    <div class="d-flex align-items-center aw-imageconfig aw-imageconfig-download"
+                                         style="width:24px;height:24px;object-fit:contain;cursor:pointer"
+                                         @onclick="() => DownloadDocument(ctxUploadedFile.Item)">
+                                    </div>
+                                </div>
+                            </ChildContent>
+                        </AdvWrksListHierarchy>
+                    </div>
+                </div>
+
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
                         <p>Información Adicional</p>
@@ -463,7 +494,7 @@
                     </div>
                 </div>
 
-                <div id="section" class="aw-section">
+                <div id="section_doc_tarja" class="aw-section">
                     <div class="aw-section-view-title">
                         <p>Documentos</p>
                     </div>
@@ -693,7 +724,10 @@
             await fillEstados();
             await fillTiposOperacion();
             await setEditEmbarquesList();
-            await LoadDocumentsData();
+            await fillOperadores();
+            await fillVehiculos();
+            LoadDocumentsData();
+            StateHasChanged();
         }
     }
 
@@ -767,12 +801,12 @@
         }
     }
 
-   
-    
-    
 
 
-    
+
+
+
+
     private async Task<int> GetNextFolioConsecutivoAsync()
     {
         var folios = await FoliosService.GetAllRecordsAsync();
@@ -808,6 +842,7 @@
 
     private async Task SuccessfulSave()
     {
+        await SaveFileChanges();
 
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = tarja, tabType = AdvWrksTabber.TabType.list });
         SetToolbarState(AdvWrksTabber.TabType.list);
@@ -825,11 +860,11 @@
         return InvokeAsync(StateHasChanged);
     }
 
-    
+
     private async void OnTarjaStageChanged(object? sender, StageChangedEventArgs<TarjaEstados> args)
     {
 
-        
+
         tarjaStatusText = args.Status.ToString();
 
         var updated = await TarjasService.UpdateRecordAsync(tarja);
@@ -846,6 +881,7 @@
     private async Task CancelEditAsync()
     {
         isEditing = false;
+        await CancelFileChanges();
         SetToolbarState(AdvWrksTabber.TabType.list);
 
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
@@ -1086,7 +1122,6 @@
     // FOR DOCUMENTS
     private AdvWrksListHierarchy<Tarja, UploadedFile>? listHierarchyRef;
     private RenderFragment<UploadedFile> UploadedFileModalContent => UploadedFile => @<UploadedFileMC/>;
-    private List<UploadedFile> _allFilesReference;
     
     // private async Task GenerateSASURL()
     // {
@@ -1180,21 +1215,23 @@
         return result;
     }
 
-    private async Task ProcessCurrentFilesViewData()
+    private void ProcessCurrentFilesViewData()
     {
-        foreach (var file in _allFilesReference)
+        if (listHierarchyRef?.ChildItems == null) return;
+
+        foreach (var file in listHierarchyRef.ChildItems)
         {
             //savedFileIds.Add(file.Id); //this is needed for deleted files
             file.SavedOnDB = true;
-            if (file.FileStatus == UploadedFileStatus.OnCloud)
-            {
-                //file.FileLink = await fileManagementService.DownloadFile(file.Id ?? -1);
-                var fileForDownload = await fileManagementService.DownloadFile(file.Id ?? -1);
-            }
-            else
-            {
-                file.FileLink = "Should there be a link for ONPREM?";
-            }
+            // if (file.FileStatus == UploadedFileStatus.OnCloud)
+            // {
+            //     //file.FileLink = await fileManagementService.DownloadFile(file.Id ?? -1);
+            //     var fileForDownload = await fileManagementService.DownloadFile(file.Id ?? -1);
+            // }
+            // else
+            // {
+            //     file.FileLink = "Should there be a link for ONPREM?";
+            // }
         }
         StateHasChanged();
     }
@@ -1207,9 +1244,9 @@
         OperationResult result;
         // For new files
         // Only files that are onPrem must be moved to cloud
-        foreach (var file in _allFilesReference)
+        foreach (var file in listHierarchyRef.ChildItems)
         {
-            if (file.FileStatus == UploadedFileStatus.OnPremises)
+            if (file.FileStatus == UploadedFileStatus.Pending)
             {
                 result = await fileManagementService.ConfirmFileSave(file.Id ?? -1);
                 //result can be used to manage problems later.
@@ -1233,29 +1270,39 @@
         // Files that were left as OnPrem must be removed from the server.
         OperationResult result;
         List<UploadedFile> removedItems = new();
-        foreach (var file in _allFilesReference)
+        foreach (var file in listHierarchyRef.ChildItems)
         {
-            if (file.FileStatus == UploadedFileStatus.OnPremises)
+            if (file.FileStatus == UploadedFileStatus.Pending)
             {
                 result = await fileManagementService.DeleteFileFromServer(file.Id ?? -1);
                 //result can be used to manage problems later.
                 removedItems.Add(file);
             }
         }
-        _allFilesReference.RemoveAll(i => removedItems.Contains(i));
+        listHierarchyRef.ChildItems.RemoveAll(i => removedItems.Contains(i));
         removedItems.Clear();
 
         //Files that were marked for deletion must return to source list
-        _allFilesReference.AddRange(listHierarchyRef.Deleteds);
+        listHierarchyRef.ChildItems.AddRange(listHierarchyRef.Deleteds);
         listHierarchyRef.Deleteds.Clear();
         StateHasChanged();
     }
 
-    private async Task LoadDocumentsData()
+    private void LoadDocumentsData()
     {
-        _allFilesReference = await fileManagementService.GetAllFilesByTarja(tarja.Id ?? -1);
+        //for quick access to the childItems list
+        if (listHierarchyRef != null)
+        {
+            ProcessCurrentFilesViewData();
+            listHierarchyRef.SetState(ListState.Inserting);
+        }
+        //await fileManagementService.GetAllFilesByTarja(tarja.Id ?? -1);
         //Documents need to create data that is not stored on DATABASE
-        await ProcessCurrentFilesViewData();
-        listHierarchyRef.SetState(ListState.Inserting);
+    }
+
+    private async Task DownloadDocument(UploadedFile fileInfo)
+    {
+        var fileForDownload = await fileManagementService.DownloadFile(fileInfo.Id ?? -1);
+        await JSRuntime.InvokeVoidAsync("downloadFileFromStream", fileInfo.Nombre, fileForDownload);
     }
 }

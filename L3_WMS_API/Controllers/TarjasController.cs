@@ -306,6 +306,7 @@ namespace L3_WMS_API.Controllers
                 .Include(t => t.Transportista)
                 .Include(t => t.Producto)
                 .Include(t => t.Clasificacion)
+                .Include(t => t.Operador)
                 //.Include(t => t.Volumenes)
                 .Include(t => t.Transportista)
                 .Include(t => t.Vehiculo)

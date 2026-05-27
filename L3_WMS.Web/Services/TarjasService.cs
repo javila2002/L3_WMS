@@ -58,6 +58,7 @@ namespace L3_WMS.Web.Services
             }
             else
             {
+                string errorMessage = await response.Content.ReadAsStringAsync();
                 return null;
             }
         }
