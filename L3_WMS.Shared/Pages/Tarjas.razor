@@ -125,7 +125,14 @@
                             <ChildContent Context="ctxUploadedFile">
                                 <div style="display:flex; justify-content: space-between;">
                                     <div>
-                                        @ctxUploadedFile.Item.Nombre
+                                        @if (ctxUploadedFile.Item.FileStatus == UploadedFileStatus.Pending)
+                                        {
+                                            <p>@ctxUploadedFile.Item.Nombre<span class="alert-warning"> [Pending]</span></p>
+                                        }
+                                        else
+                                        {
+                                            <p>@ctxUploadedFile.Item.Nombre</p>
+                                        }
                                     </div>
                                     <div class="d-flex align-items-center aw-imageconfig aw-imageconfig-download"
                                          style="width:24px;height:24px;object-fit:contain;cursor:pointer"
@@ -513,7 +520,14 @@
                             <ChildContent Context="ctxUploadedFile">
                                 <div style="display:flex; justify-content: space-between;">
                                     <div>
-                                        @ctxUploadedFile.Item.Nombre
+                                        @if (ctxUploadedFile.Item.FileStatus == UploadedFileStatus.Pending)
+                                        {
+                                            <p>@ctxUploadedFile.Item.Nombre<span class= "alert-warning" > [Pending]</span></p>
+                                        }
+                                        else
+                                        {
+                                            <p>@ctxUploadedFile.Item.Nombre</p>
+                                        }
                                     </div>
                                     @* <Button @onclick="ctxUploadedFile.OnDelete">Delete</Button> *@
                                     <div class="d-flex align-items-center aw-imageconfig aw-imageconfig-DeleteIcon "
