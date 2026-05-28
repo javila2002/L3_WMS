@@ -842,22 +842,21 @@
 
     private async Task SuccessfulSave()
     {
-        await SaveFileChanges();
-
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = tarja, tabType = AdvWrksTabber.TabType.list });
         SetToolbarState(AdvWrksTabber.TabType.list);
-
-
-
     }
 
-    private Task OnTarjaSaved(Tarja savedTarja)
+    private async Task OnTarjaSaved(Tarja savedTarja)
     {
+        // At this point, Tarja has been saved and we are sure that there is an ID for Tarja
         tarja.Id = savedTarja.Id;
         var stage = tarja.Stages.First(s => s.Status == TarjaEstados.Capturada);
+
+        await SaveFileChanges();
+
         tarja.SetStage(stage);
         //tarjaStatusText = savedTarja.Status.ToString();
-        return InvokeAsync(StateHasChanged);
+        StateHasChanged();
     }
 
 
