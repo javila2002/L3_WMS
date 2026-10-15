@@ -517,12 +517,33 @@
 
 private int GetEspaciosTotales(Almacen? target)
 {
-    if (target?.Bahias is null)
-    {
-        return 0;
-    }
+        int eTotal = 0;
+        if (target?.Bahias is null)
+        {
+         return 0;
+        }
+        else
+        {
+           
+            foreach (var bahia in target.Bahias)
+            {
+                if (bahia.Racks is not null && bahia.Racks.Count > 0)
+                {
+                    foreach (var rack in bahia.Racks)
+                    {
+                        eTotal ++;
+                    }
+                }
+                else
+                {
+                    eTotal ++;
+                }
+            }
+            return eTotal;
+        
+        }
 
-    return target.Bahias.Sum(bahia => bahia.Racks?.Count ?? 0);
+    
 }
 
 private int GetDisponibilidadPorcentaje(Almacen? target)

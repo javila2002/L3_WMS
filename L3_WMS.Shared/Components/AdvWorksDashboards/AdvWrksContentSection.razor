@@ -1,0 +1,148 @@
+﻿
+@using Microsoft.AspNetCore.Components
+
+
+
+<style>
+    .aw-section{
+      padding:0px!important;
+      margin:0px!important
+    }
+
+    .aw-dashboard-section-title {
+        min-height: 34px;
+        padding: 4px 8px;
+        font-size: 1rem;
+        font-weight: 700;
+        color: #FCE0B6;
+        background-color: #FCE0B6;
+          }
+
+    .aw-dashboard-section-title i {
+        color: #FF825E;
+        font-size: 1rem;
+    }
+
+    .text-start{
+      padding:.15rem!Important ;
+    }
+
+    .text-start#span {
+            font-size: .58rem !important;
+        }
+
+    .form-select {
+        height: 90%!important;
+        padding-top: .2rem!important;
+        padding-bottom: .2rem!important;
+        background-color: #dcbb8a!important;
+        color: #0b3f6a!important;
+        font-weight: bold !Important;
+        width: auto!important;
+        cursor: pointer!important;
+        font-size:.78rem;
+        border:1px solid transparent
+    }
+
+
+    #divider{
+      border-left:.05rem solid #556b2f4a!Important;
+        height: auto;
+        width: 5px;
+        margin-left: 8px;
+        margin-top: 5px;
+        margin-bottom: 5px;
+    }
+
+</style>
+
+
+<div class="d-flex w-100 m-0 p-0">
+    <div class="d-flex w-100 m-0 p-0 ">
+        <div class="d-flex w-100 m-0 p-0 flex-column">
+
+            <div id="cntntSectionTitle"
+                 class="d-flex w-100 m-0 p-0 flex-row align-items-center aw-dashboard-section-title">
+                <label class="d-flex align-items-center m-0">
+                    <i class="bi bi-box-seam-fill me-2" style="margin-left:7px"></i>
+                    
+                </label>
+            </div>
+
+            <div id="holder" class="d-flex flex-row w-100 mt-1" style="    padding: .2rem;
+    background-color: #ffffff;
+    border-radius: 8px;">
+                <div class="d-flex flex-column  " style="width:15%; padding:3px" id="@dataCardsId">
+                    <AlmacenesStatusList />
+                </div>
+
+
+
+                <div id="divider"/>
+
+                <div class="d-flex flex-column " style="width:60% ; padding:3px" id="@dataInfoId">
+                   
+                    <div class="flex-row w-100" id="RPT_Grid">
+                        
+                    </div>
+                </div>
+
+
+                <div id="divider"/>
+
+
+                <div class="d-flex flex-column " style="width:25% ; padding:3px" id="@dataGrapId">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private readonly Guid dataCardsGuid = Guid.NewGuid();
+    private readonly Guid dataInfoGuid = Guid.NewGuid();
+    private readonly Guid dataGrapGuid = Guid.NewGuid();
+
+    private string dataCardsId => $"dataCards-{dataCardsGuid:N}";
+    private string dataInfoId => $"dataInfo-{dataInfoGuid:N}";
+    private string dataGrapId => $"dataGrap-{dataGrapGuid:N}";
+
+    [Parameter]
+    public string Title { get; set; } = "Vales de Almacén";
+
+    [Parameter]
+    public string Role { get; set; } = "Usuario";
+
+    [Parameter]
+    public string Location { get; set; } = "Upper";
+
+   
+    private Dictionary<string, string> reportParams { get; set; } = [];
+
+   
+    private List<KeyValuePair<string, string>> columnsDefinition = new()
+    {
+        new("Folio", "Id"),
+        new("Nombre", "Name"),
+        new("Compañía", "CompanyId"),
+        new("Estatus", "Status"),
+        new("Aplicación", "WOFApplicationType"),
+        new("Operación", "Operacion"),
+        new("Aplicable", "ApplicableToId"),
+        new("Creado", "CreatedDate"),
+        new("Modificado", "ModifiedDate")
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadDashboardWaterMarksAsync();
+    }
+
+    private async Task LoadDashboardWaterMarksAsync()
+    {
+      
+    }
+
+   
+}

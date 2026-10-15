@@ -1,0 +1,95 @@
+@using BlazorBootstrap
+@using Microsoft.AspNetCore.Components
+@using Microsoft.JSInterop
+
+
+
+<div class="d-flex flex-column w-100 h-100" style="background-color:#f0f2f6; padding:.2rem">
+    <div class="d-flex justify-content-start align-items-center px-2"
+         style="height: 40px; background-color: #FFF9F7;">
+        <div class="dropdown">
+            <button class="btn dropdown-toggle"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    style="height: 90%;
+                            padding-top: 0;
+                            padding-bottom: 0;
+                            background-color: #6f5b5512;
+                            color: #103352;
+                            border-color: transparent;
+                            font-size: 1rem;">
+                @SelectedOperation.Label
+            </button>
+
+            <ul class="dropdown-menu">
+                @foreach (var option in OperationOptions)
+                {
+                    <li>
+                        <button type="button"
+                                class="dropdown-item @(SelectedOperation.Key == option.Key ? "active" : null)"
+                                @onclick="() => SelectOperation(option.Key)">
+                            @option.Label
+                        </button>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="flex-fill overflow-hidden ">
+        <div class="tab-content h-100 m-0 p-0 w-100">
+            <div class="h-100 m-0 p-0 tab-pane  w-100 fade @(SelectedOperation.Key == WarehouseOperationsKey ? "show active" : null) h-100"
+                 id="warehouse-operations-tab"
+                 role="tabpanel"
+                 tabindex="0">
+                <div class="h-100 p-0 w-100">
+                    <AdvWrksDashLayout/>
+                </div>
+            </div>
+
+            <div class="tab-pane fade @(SelectedOperation.Key == UserTechnicianOperationsKey ? "show active" : null) h-100"
+                 id="user-technician-operations-tab"
+                 role="tabpanel"
+                 tabindex="0">
+                <div class="h-100 p-3">
+                    Operaciones de Usuario / Técnico
+                </div>
+            </div>
+
+            <div class="tab-pane fade @(SelectedOperation.Key == SupervisorOperationsKey ? "show active" : null) h-100"
+                 id="supervisor-operations-tab"
+                 role="tabpanel"
+                 tabindex="0">
+                <div class="h-100 p-3">
+                    Operaciones de Supervisor
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private const string WarehouseOperationsKey = "warehouse";
+    private const string UserTechnicianOperationsKey = "user-technician";
+    private const string SupervisorOperationsKey = "supervisor";
+
+    private readonly OperationOption[] OperationOptions =
+    [
+        new(WarehouseOperationsKey, "Tablero Operacional - Administrador/Ejecutivo"),
+        new(UserTechnicianOperationsKey, "Tablero Operacional - Tarjador"),
+        new(SupervisorOperationsKey, "Tablero Operacional - Gestor de Documentacion")
+    ];
+
+    private string SelectedOperationKey { get; set; } = WarehouseOperationsKey;
+
+    private OperationOption SelectedOperation =>
+        OperationOptions.First(option => option.Key == SelectedOperationKey);
+
+    private void SelectOperation(string operationKey)
+    {
+        SelectedOperationKey = operationKey;
+    }
+
+    private sealed record OperationOption(string Key, string Label);
+}

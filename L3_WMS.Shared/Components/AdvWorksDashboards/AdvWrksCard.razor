@@ -1,0 +1,74 @@
+﻿@using BlazorTime
+@using Microsoft.AspNetCore.Components.Forms
+@using System.Globalization
+@inject IJSRuntime JSRuntime
+
+<div class="dashboard-kpi-card adv-kpi-color_a"
+     style="
+            min-width: 130px;
+            padding: 4px;
+            margin-top:3px;
+            background-color:@BackgroundColor">
+    
+    <div id="icon" class="d-flex flex-column w-25 @IconCssClass aw-imageconfig-kpi m-0 p-0" 
+         style="height:auto;width:40px!important;">
+    </div>
+
+    <div id="divider" style="
+        border-left: 1px solid #556B2F;
+        height: auto;
+        width: 5px;
+        margin-left: 8px;
+        margin-top: 5px;
+        margin-bottom: 5px;"></div>
+
+    <div id="data" class="d-flex flex-column m-0 p-0 justify-content-center align-items-center">
+        <div class="flex-row d-flex w-100 text-center">
+            <p id="kpi_label" class="w-100 m-0 p-0 mb-1 w-75 m-0 p-0" style="font-size: .74rem;
+                line-height: 13px;
+                font-size: .82rem;">@KpiLabel</p>
+        </div>
+
+        <div id="kpi_value" class="flex-row d-flex w-100 text-center" style="height: 30px!important;">
+            <p class="w-100 w-75 m-0 p-0" style="height: 25px!important;
+                line-height: 25px;
+                padding: 0px;
+                margin: 0px;
+                width: 100%;
+                font-size: 1.75rem;
+                font-weight: 400;">@KpiValue</p>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string BackgroundColor { get; set; } = "#003333";
+
+    [Parameter]
+    public string KpiValue { get; set; } = "3";
+
+    [Parameter]
+    public string KpiLabel { get; set; } = "Vales entregados";
+
+    [Parameter]
+    public string IconCssClass { get; set; } = "aw-imageconfig-icono-kpi_delivery";
+}
+
+<style>
+    .dashboard-kpi-card {
+        display: flex;
+        border-radius: 0.5rem;
+        color: #ffffff;
+        padding: 3px;
+        height:33%
+    }
+
+    .adv-kpi-color_a {
+        background-color: #003333;
+    }
+
+    .adv-kpi-card-data-side {
+         max-height: 60px;
+    }
+</style>

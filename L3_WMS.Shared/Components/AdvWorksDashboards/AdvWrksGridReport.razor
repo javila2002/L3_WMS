@@ -1,0 +1,95 @@
+﻿@typeparam TItem
+@using L3_WMS.Shared.Services;
+
+@using BlazorColumnGridAdvWorks.BlazorBootstrap
+
+<div class="advwrks-grid-report">
+     <div class="advwrks-grid-report-body">
+        <ADVWrksGrid TItem="TItem"
+                     NameGrid="@NameGrid"
+                     Entity="@Entity"
+                     Service="@Service"
+                     OverrideServiceCall="@OverrideServiceCall"
+                     OverrideServiceCallParams="@OverrideServiceCallParams"
+                     Columns="@Columns"
+                     AllowFiltering="@AllowFiltering"
+                     ItemsSource="@ItemsSource"
+                     OnRowSelection="@OnRowSelection">
+        </ADVWrksGrid>
+    </div>
+</div>
+
+<style>
+    .advwrks-grid-report {
+        display: flex;
+        flex-direction: column;
+        gap: .75rem;
+        width: 100%;
+    }
+
+    .advwrks-grid-report-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: .75rem 1rem;
+        border: 1px solid #d9e2ec;
+        border-radius: .5rem;
+        background-color: #ffffff;
+    }
+
+    .advwrks-grid-report-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #103352;
+    }
+
+    .advwrks-grid-report-settings {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 999px;
+        border: 1px solid #d9e2ec;
+        background-color: #f8fafc;
+        color: #103352;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+
+    .advwrks-grid-report-body {
+        width: 100%;
+    }
+</style>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string NameGrid { get; set; } = "GrdReport";
+
+    [Parameter]
+    public TItem Entity { get; set; } = default!;
+
+    [Parameter]
+    public List<KeyValuePair<string, string>> Columns { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<GridRowEventArgs<TItem>> OnRowSelection { get; set; }
+
+    [Parameter]
+    public IServiceable<TItem>? Service { get; set; } = default!;
+
+    [Parameter]
+    public string OverrideServiceCall { get; set; } = string.Empty;
+
+    [Parameter]
+    public Dictionary<string, string>? OverrideServiceCallParams { get; set; } = null;
+
+    [Parameter]
+    public bool AllowFiltering { get; set; } = true;
+
+    [Parameter]
+    public IEnumerable<TItem>? ItemsSource { get; set; }
+}

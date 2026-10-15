@@ -1,0 +1,170 @@
+@using L3_WMS.Shared.Services
+@using L3_WMS_Models
+@inject IAlmacenesService AlmacenesService
+@inject IEspaciosService EspaciosService
+
+<style>
+    .aw-almacenes-status-list {
+        font-size: .85rem;
+        color: #0b3f6a;
+    }
+
+    .aw-almacen-item {
+        padding: .35rem;
+        border-radius: 6px;
+        background: #f7fbfd;
+    }
+
+    .aw-almacen-name {
+        font-weight: 700;
+        margin-bottom: .25rem;
+    }
+
+    .aw-progress-wrap {
+        position: relative;
+        height: 34px;
+    }
+
+    .aw-progress {
+        height: 14px;
+        background: #e9ecef;
+        border-radius: 6px;
+        overflow: visible;
+    }
+
+    .aw-pointer {
+        position: absolute;
+        top: 18px;
+        width: 0;
+        height: 0;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 8px solid #333;
+        transform: translateX(-50%);
+    }
+
+    .aw-meta {
+        margin-top: .25rem;
+        color: #6c757d;
+        font-size: .8rem;
+    }
+</style>
+
+<div class="aw-almacenes-status-list">
+    @if (isLoading)
+    {
+        <div>cargando almacenes...</div>
+    }
+    else if (statuses?.Count == 0)
+    {
+        <div class="text-muted">No hay almacenes disponibles</div>
+    }
+    else
+    {
+        <ul class="list-unstyled p-0 m-0">
+            @foreach (var s in statuses)
+            {
+                <li class="mb-2 aw-almacen-item">
+                    <div class="aw-almacen-name">@s.Nombre</div>
+
+                    <div class="aw-progress-wrap">
+                        <div class="aw-progress progress">
+                            <div class="progress-bar progress-bar-striped"
+                                 role="progressbar"
+                                 style="width:@($"{s.Porcentaje}%");"
+                                 aria-valuenow="@s.Porcentaje"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                                @($"{s.Porcentaje}%")
+                            </div>
+                        </div>
+
+                        <div class="aw-pointer" style="left:@($"{s.Porcentaje}%")"></div>
+                    </div>
+
+                    <div class="aw-meta">@s.Utilizados/@s.Total espacios</div>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public List<Almacen>? Almacenes { get; set; }
+
+    private sealed class AlmacenStatus
+    {
+        public Guid? Id { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+        public int Total { get; set; }
+        public int Disponibles { get; set; }
+        public int Utilizados => Math.Max(Total - Disponibles, 0);
+        public int Porcentaje => Total <= 0 ? 0 : (int)Math.Round((Utilizados / (double)Total) * 100);
+    }
+
+    private List<AlmacenStatus> statuses = new();
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (Almacenes is null)
+            {
+                Almacenes = await AlmacenesService.GetAllRecordsAsync();
+            }
+
+            if (Almacenes is null || Almacenes.Count == 0)
+            {
+                statuses = new();
+                return;
+            }
+
+            var tasks = Almacenes.Select(async a =>
+            {
+                var total = GetEspaciosTotales(a);
+                var disponibles = 0;
+                if (a?.Id is not null && total > 0)
+                {
+                    var espacios = await EspaciosService.GetDisponiblesAsync(a.Id);
+                    disponibles = espacios?.Count ?? 0;
+                }
+
+                return new AlmacenStatus
+                {
+                    Id = Guid.NewGuid(),
+                    Nombre = a?.Nombre ?? "Sin nombre",
+                    Total = total,
+                    Disponibles = disponibles
+                };
+            });
+
+            statuses = (await Task.WhenAll(tasks)).ToList();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private int GetEspaciosTotales(Almacen? target)
+    {
+        if (target?.Bahias is null) return 0;
+
+        var eTotal = 0;
+        foreach (var bahia in target.Bahias)
+        {
+            if (bahia.Racks is not null && bahia.Racks.Count > 0)
+            {
+                eTotal += bahia.Racks.Count;
+            }
+            else
+            {
+                eTotal++;
+            }
+        }
+
+        return eTotal;
+    }
+}

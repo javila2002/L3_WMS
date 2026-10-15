@@ -538,9 +538,9 @@
         {
             IdEmbarque = args.nombre,
             Nombre = args.nombre,
-            ParentId = tarja.Id ?? 0,
-            ParentName = tarja.EnitityType ?? string.Empty,
-            Parent = tarja
+            // ParentId = tarja.Id ?? 0,
+            // ParentName = tarja.EnitityType ?? string.Empty,
+            // Parent = tarja
         };
 
         args.value = embarque;
@@ -710,27 +710,44 @@
         if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
         {
             selectedTarjaTipoOperacionId = null;
-            tarja.TarjaTipoOperacion = null!;
-            folioConsecutivo = null;
+            tarja.TarjaTipoOperacion = null;
             folioMasked = string.Empty;
-            folioNomenclatura = string.Empty;
-            tarja.Nombre = string.Empty;
-            //return;
+            return;
+        }
+
+        selectedTarjaTipoOperacionId = id;
+        var tipoOperacionSeleccionado = tiposOperacion?.FirstOrDefault(t => t.Id == id);
+        
+        if (tipoOperacionSeleccionado is null)
+        {
+            tarja.TarjaTipoOperacion = null;
+            folioMasked = string.Empty;
+            return;
+        }
+
+        tarja.TarjaTipoOperacion = tipoOperacionSeleccionado;
+
+        if (tarja.Status == TarjaEstados.Inicializando)
+        {
+            // Generar el folio masked con el formato [Nomenclatura]-[Consecutivo]
+            folioMasked = "Nuevo folio de " + tipoOperacionSeleccionado.TipoOperacion.ToString() + " ...";
+            
+
+            // FormatFolioMasked(
+            //     tipoOperacionSeleccionado.Nomenclatura,
+            //     tipoOperacionSeleccionado.Consecutivo
+            // );
+
+
+            // Asignar el nombre de la tarja con el folio generado
+            tarja.Nombre = folioMasked;
         }
         else
         {
-
-            selectedTarjaTipoOperacionId = id;
-            var tipoSeleccionado = tiposOperacion?.FirstOrDefault(t => t.Id == id);
-            tarja.TarjaTipoOperacion = tipoSeleccionado ?? new TarjaTipoOperacion { Id = id };
-
-            var nextConsecutivo = await GetNextFolioConsecutivoAsync();
-            folioConsecutivo = nextConsecutivo;
-            folioMasked = FormatFolioMasked(folioNomenclatura, nextConsecutivo);
-            tarja.Nombre = folioMasked;
-
-            await InvokeAsync(StateHasChanged);
+            folioMasked = tarja.Nombre ?? string.Empty;
         }
+        
+        await InvokeAsync(StateHasChanged);
     }
 
    
@@ -762,9 +779,15 @@
         return folio?.Consecutivo ?? 0;
     }
 
+
+
+
+
+
     private static string FormatFolioMasked(string nomenclatura, int consecutivo)
     {
         return $"{nomenclatura}-{consecutivo.ToString().PadLeft(6, '0')}";
+
     }
 
     private async Task DoSave()
