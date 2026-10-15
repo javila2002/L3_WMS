@@ -40,7 +40,20 @@ namespace L3_WMS_API.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<InventarioItem>> GetInventarioItem(int? id)
         {
-            var inventarioItem = await _context.InventarioItems.FindAsync(id);
+            var inventarioItem = await _context.InventarioItems
+                .Include(i => i.Producto)
+                .Include(i => i.Clasificacion)
+                .Include(i => i.Compania)
+                .Include(i => i.Estancia)
+                .Include(i => i.Identificador)
+                    .ThenInclude(i => i.Embalaje)
+                .Include(i => i.Localizacion)
+                    .ThenInclude(l => l.Almacen)
+                .Include(i => i.Localizacion)
+                    .ThenInclude(l => l.Bahia)
+                .Include(i => i.Localizacion)
+                    .ThenInclude(l => l.Rack)
+                .FirstOrDefaultAsync(i => i.Id == id);
 
             if (inventarioItem == null)
             {
@@ -82,6 +95,9 @@ namespace L3_WMS_API.Controllers
         [HttpPost]
         public async Task<ActionResult<InventarioItem>> PostInventarioItem(InventarioItem inventarioItem)
         {
+
+            
+
             if (inventarioItem.Compania is not null)
             {
                 _context.Entry(inventarioItem.Compania).State = EntityState.Unchanged;
@@ -117,10 +133,13 @@ namespace L3_WMS_API.Controllers
                 _context.Entry(inventarioItem.Localizacion.Bahia).State = EntityState.Unchanged;
             }
 
-            if (inventarioItem.Localizacion?.Rack is not null)
-            {
-                _context.Entry(inventarioItem.Localizacion.Rack).State = EntityState.Unchanged;
-            }
+           
+
+
+            //if (inventarioItem.Localizacion?.Rack is not null)
+            //{
+            //    _context.Entry(inventarioItem.Localizacion.Rack).State = EntityState.Unchanged;
+            //}
 
             _context.InventarioItems.Add(inventarioItem);
             await _context.SaveChangesAsync();
@@ -168,7 +187,7 @@ namespace L3_WMS_API.Controllers
 
             IQueryable<InventarioItem> query = _context.InventarioItems
                 .Include(i => i.Producto)
-                .Include(i => i.Clasificacion)
+           //     .Include(i => i.Clasificacion)
                 .Include(i => i.Compania)
                 .Include(i => i.Estancia)
                 .Include(i => i.Identificador)

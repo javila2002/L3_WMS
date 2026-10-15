@@ -14,25 +14,28 @@ namespace L3_WMS_Models
         [NotMapped]
         public override string? EnitityType { get; set; } = "EMBARQUE";
 
+
+
+
         public List<CargoItem> CargoItems { get; set; } = new();
 
-        #region "El Padre ser o un Tarja" 
-        public int ParentId { get; set; }
+        //#region "El Padre ser o un Tarja" 
+        //public int ParentId { get; set; }
 
-        private string parentName = string.Empty;
-        public string ParentName
-        {
-            get => Parent?.EnitityType ?? parentName;
-            set => parentName = value;
-        }
+        //private string parentName = string.Empty;
+        //public string ParentName
+        //{
+        //    get => Parent?.EnitityType ?? parentName;
+        //    set => parentName = value;
+        //}
 
-        [NotMapped]
-        public Entity? Parent { get; set; }
+        //[NotMapped]
+        //public Entity? Parent { get; set; }
 
 
-        //public Identificador? Identificador { get; set; }
-        //public Localizacion? Localizacion { get; set; }
+        ////public Identificador? Identificador { get; set; }
+        ////public Localizacion? Localizacion { get; set; }
 
-        #endregion
+        //#endregion
     }
 }

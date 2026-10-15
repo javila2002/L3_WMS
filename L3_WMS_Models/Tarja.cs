@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 namespace L3_WMS_Models
 {
@@ -23,6 +24,7 @@ namespace L3_WMS_Models
         [Required(ErrorMessage = "Selecciona el Transportista")]
         public int TransportistaId { get; set; }
         public Transportista? Transportista { get; set; }
+        
 
 
         [Required(ErrorMessage = "Selecciona el Transportista")]
@@ -106,6 +108,8 @@ namespace L3_WMS_Models
             StageChanged?.Invoke(this, new StageChangedEventArgs<TarjaEstados>(stage, Status, audit));
         }
         #endregion
+
+       
     }
 
     public enum TarjaEstados

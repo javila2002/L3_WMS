@@ -1,3 +1,4 @@
+using System.Data;
 using L3_WMS_API.DBContext;
 using L3_WMS_Models;
 using Microsoft.AspNetCore.Mvc;
@@ -97,5 +98,54 @@ namespace L3_WMS_API.Controllers
                 TotalCount = totalCount
             };
         }
+
+        [HttpPost("{tipoOperacionId:int}/next-folio")]
+        public async Task<ActionResult<NextFolioResponse>> GetNextFolio(int tipoOperacionId)
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+            try
+            {
+                var tipoOperacion = await _context.TarjaTipoOperaciones
+                    .FirstOrDefaultAsync(x => x.Id == tipoOperacionId);
+
+                if (tipoOperacion is null)
+                {
+                    await transaction.RollbackAsync();
+                    return NotFound();
+                }
+
+                tipoOperacion.Consecutivo += 1;
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                var folio = string.IsNullOrWhiteSpace(tipoOperacion.Nomenclatura)
+                    ? tipoOperacion.Consecutivo.ToString()
+                    : $"{tipoOperacion.Nomenclatura}{tipoOperacion.Consecutivo}";
+
+                return Ok(new NextFolioResponse(
+                    tipoOperacion.Id!.Value,
+                    tipoOperacion.TipoOperacion,
+                    tipoOperacion.Consecutivo,
+                    tipoOperacion.Nomenclatura,
+                    folio));
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+
+
+
+        public sealed record NextFolioResponse(
+            int TarjaTipoOperacionId,
+            TipoOperacionTarja TipoOperacion,
+            int Consecutivo,
+            string Nomenclatura,
+            string Folio);
     }
 }

@@ -12,6 +12,12 @@ namespace L3_WMS_Models
         public override string? EnitityType { get; set; } = "TARJA_TIPO_OPERACION";
 
         public TipoOperacionTarja TipoOperacion { get; set; } = TipoOperacionTarja.Entrada;
+
+        public int Consecutivo { get; set; } = 0;
+
+        public string Nomenclatura { get; set; } = string.Empty;
+
+
     }
 
     public enum TipoOperacionTarja

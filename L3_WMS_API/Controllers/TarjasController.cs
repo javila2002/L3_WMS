@@ -93,22 +93,21 @@ namespace L3_WMS_API.Controllers
         [HttpPost]
         public async Task<ActionResult<Tarja>> PostTarja(Tarja tarja)
         {
-            var tipoOperacion = tarja.TarjaTipoOperacion?.TipoOperacion.ToString();
-            if (string.IsNullOrWhiteSpace(tipoOperacion))
+            if (tarja.TarjaTipoOperacionId <= 0)
             {
-                return BadRequest("Tipo de operación requerido.");
+                return BadRequest("TarjaTipoOperacionId requerido.");
             }
 
             await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
-            var folio = await _context.Folios.FirstOrDefaultAsync(f => f.Nombre == tipoOperacion);
-            if (folio is null)
+            var nextFolio = await GetNextFolioAsync(tarja.TarjaTipoOperacionId);
+            if (nextFolio is null)
             {
-                return BadRequest($"Folio no encontrado para el tipo de operación: {tipoOperacion}.");
+                await transaction.RollbackAsync();
+                return BadRequest($"TarjaTipoOperacion no encontrado para Id: {tarja.TarjaTipoOperacionId}.");
             }
 
-            tarja.Nombre = $"{folio.Nomenclatura}-{folio.Consecutivo.ToString().PadLeft(6, '0')}";
-            folio.Consecutivo++;
+            tarja.Nombre = nextFolio.Folio;
 
             if (tarja.Transportista is not null)
             {
@@ -139,15 +138,14 @@ namespace L3_WMS_API.Controllers
             {
                 _context.Entry(tarja.TarjaTipoOperacion).State = EntityState.Unchanged;
             }
-           
+
             try
-                {
+            {
                 foreach (var embarque in tarja.Embarques)
                 {
                     foreach (var cargoItem in embarque.CargoItems)
                     {
-                       cargoItem.Estado = null;
-
+                        cargoItem.Estado = null;
                     }
                 }
             }
@@ -162,14 +160,14 @@ namespace L3_WMS_API.Controllers
                 {
                     foreach (var cargoItem in embarque.CargoItems)
                     {
-                        cargoItem.Identificador!.Embalaje = null;                    }
+                        cargoItem.Identificador!.Embalaje = null;
+                    }
                 }
             }
             catch (Exception ex)
             {
                 int a = 1;
             }
-
 
             try
             {
@@ -182,7 +180,6 @@ namespace L3_WMS_API.Controllers
                             cargoItem.Localizacion!.Almacen = null;
                             cargoItem.Localizacion!.Bahia = null;
                             cargoItem.Localizacion!.Rack = null;
-                        
                         }
                     }
                 }
@@ -191,23 +188,6 @@ namespace L3_WMS_API.Controllers
             {
                 int a = 1;
             }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
             try
             {
@@ -224,6 +204,31 @@ namespace L3_WMS_API.Controllers
             await transaction.CommitAsync();
 
             return CreatedAtAction("GetTarja", new { id = tarja.Id }, tarja);
+        }
+
+        private async Task<TarjaTipoOperacionController.NextFolioResponse?> GetNextFolioAsync(int tipoOperacionId)
+        {
+            var tipoOperacion = await _context.TarjaTipoOperaciones
+                .FirstOrDefaultAsync(x => x.Id == tipoOperacionId);
+
+            if (tipoOperacion is null)
+            {
+                return null;
+            }
+
+            tipoOperacion.Consecutivo += 1;
+            await _context.SaveChangesAsync();
+
+            var folio = string.IsNullOrWhiteSpace(tipoOperacion.Nomenclatura)
+                ? tipoOperacion.Consecutivo.ToString()
+                : $"{tipoOperacion.Nomenclatura}{tipoOperacion.Consecutivo}";
+
+            return new TarjaTipoOperacionController.NextFolioResponse(
+                tipoOperacion.Id!.Value,
+                tipoOperacion.TipoOperacion,
+                tipoOperacion.Consecutivo,
+                tipoOperacion.Nomenclatura,
+                folio);
         }
 
         private async Task UpdateEspaciosFromTarjaAsync(Tarja tarja)

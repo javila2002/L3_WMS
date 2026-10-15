@@ -10,12 +10,10 @@ namespace L3_WMS_Models
 {
     public class Identificador :Entity
     {
+        [Key]
         public override int? Id { get; set; } = null!;
         public override string Nombre { get; set; } = string.Empty;
-
-
-        //public int InventoryId { get; set; }
-        //public InventarioItem? InventoryItem { get; set; }
+        public InventarioItem? InventoryItem { get; set; }
 
 
         [NotMapped]
@@ -33,22 +31,22 @@ namespace L3_WMS_Models
         public string Lote { get; set; } = string.Empty;
 
 
-        #region "Utilizaremos esta defnicion del padre para el CARGOITEM Parent ,eventualmente cambiaremos el InventoryITem Tmabien"
+        //#region "Utilizaremos esta defnicion del padre para el CARGOITEM Parent ,eventualmente cambiaremos el InventoryITem Tmabien"
             
 
 
-        public int ParentId { get; set; }
+        //public int ParentId { get; set; }
 
-        private string parentName = string.Empty;
-        public string ParentName
-        {
-            get => Parent?.EnitityType ?? parentName;
-            set => parentName = value;
-        }
+        //private string parentName = string.Empty;
+        //public string ParentName
+        //{
+        //    get => Parent?.EnitityType ?? parentName;
+        //    set => parentName = value;
+        //}
 
-        [NotMapped]
-        public Entity? Parent { get; set; }
+        //[NotMapped]
+        //public Entity? Parent { get; set; }
 
-        #endregion
+        //#endregion
     }
 }

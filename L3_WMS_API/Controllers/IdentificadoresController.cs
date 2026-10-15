@@ -23,6 +23,7 @@ namespace L3_WMS_API.Controllers
         {
             return await _context.Identificadores
                 .Include(i => i.Embalaje)
+                .Include(i => i.InventoryItem)
                 .ToListAsync();
         }
 
@@ -31,6 +32,7 @@ namespace L3_WMS_API.Controllers
         {
             var identificador = await _context.Identificadores
                 .Include(i => i.Embalaje)
+                .Include(i => i.InventoryItem)
                 .FirstOrDefaultAsync(i => i.Id == id);
 
             if (identificador == null)
@@ -115,7 +117,8 @@ namespace L3_WMS_API.Controllers
             }
 
             IQueryable<Identificador> query = _context.Identificadores
-                .Include(i => i.Embalaje);
+                .Include(i => i.Embalaje)
+                .Include(i => i.InventoryItem);
 
             if (filter is not null && !string.IsNullOrWhiteSpace(filter.Field) && !string.IsNullOrWhiteSpace(filter.Operator))
             {
