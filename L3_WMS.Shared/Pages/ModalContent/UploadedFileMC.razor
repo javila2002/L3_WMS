@@ -1,4 +1,4 @@
-@implements IAdwWrksListNotifiable<UploadedFileView>
+@implements IAdwWrksListNotifiable<UploadedFile>
 
 @using L3_WMS_Models
 @using L3_WMS.Shared.Components;
@@ -27,7 +27,7 @@
 <AdvWrksTabber @ref="tabber_Internal" OnTabChanged="HandleTabChanged">
 
     <ContentView>
-        <AdvWrksViewer TItem="UploadedFileView" Data="uploadedFile"
+        <AdvWrksViewer TItem="UploadedFile" Data="uploadedFile"
                        @ref="@viewer"
                        DataChanged="@DataUploadedFileChanged">
 
@@ -35,22 +35,10 @@
                 <div class="aw-section-view-title">
                     <p>Archivo</p>
                 </div>
-
                 <div class="aw-field">
                     <p>Nombre:</p>
                     <span class="aw-imageconfig aw-imageconfig-user_main">@context.Nombre</span>
                 </div>
-
-                <div class="aw-field">
-                    <p>Estado:</p>
-                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.FileStatus</span>
-                </div>
-
-                <div class="aw-field">
-                    <p>Tarja Id:</p>
-                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.TarjaId</span>
-                </div>
-
                 <div class="aw-field">
                     <p>Ruta:</p>
                     <span class="aw-imageconfig aw-imageconfig-user_main">@context.FileLink</span>
@@ -63,7 +51,7 @@
 
     <ContentEdit>
         <AdvWrksEditer @ref="editer"
-                       TItem="UploadedFileView"
+                       TItem="UploadedFile"
                        Data="uploadedFile"
                        OnSuccessfulSave="SuccessfulSave"
                        IsOKDialogOverride="true"
@@ -74,29 +62,15 @@
                     <p>Archivo</p>
                 </div>
 
-                <div class="aw-field">
-                    <p>Nombre:</p>
-                    <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Nombre"></TextInput>
+                <div>
+                    <InputFile id="fileInput" OnChange="@OnFilesSelected" style="display: none;" />
+                    <label for="fileInput" class="btn btn-primary">
+                        <i class="oi">Seleccionar archivo</i>
+                    </label>
                 </div>
-
-                <div class="aw-field">
-                    <p>Estado:</p>
-                    <select class="form-control aw-imageconfig aw-imageconfig-user_main" @bind="@context.FileStatus">
-                        @foreach (var status in Enum.GetValues(typeof(UploadedFileStatus)))
-                        {
-                            <option value="@status">@status</option>
-                        }
-                    </select>
-                </div>
-
-                <div class="aw-field">
-                    <p>Tarja Id:</p>
-                    <InputNumber class="form-control aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.TarjaId" />
-                </div>
-
-                <div class="aw-field">
-                    <p>Ruta:</p>
-                    <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.FileLink"></TextInput>
+                <div class="aw-field" style="@(string.IsNullOrWhiteSpace(currentFileName) ? "display: none;" : "")">
+                    <p>Nombre del Archivo</p>
+                    <span class="aw-imageconfig aw-imageconfig-user_main">@currentFileName</span>
                 </div>
             </div>
         </AdvWrksEditer>
@@ -108,15 +82,18 @@
     private AdvWrksTabber tabber_Internal = default!;
     private AdvWrksTabber.TabType currentTab = AdvWrksTabber.TabType.view;
 
-    public UploadedFileView? uploadedFile { get; set; } = new UploadedFileView();
-    private AdvWrksViewer<UploadedFileView>? viewer { get; set; }
-    private AdvWrksEditer<UploadedFileView>? editer { get; set; }
+    public UploadedFile? uploadedFile { get; set; } = new UploadedFile();
+    private AdvWrksViewer<UploadedFile>? viewer { get; set; }
+    private AdvWrksEditer<UploadedFile>? editer { get; set; }
+
+    private MemoryStream? fileForUploadStream;
+    private string currentFileName = string.Empty;
 
     protected void SuccessfulSave()
     {
         if (ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
         {
-            ContentResponseEventArgs<UploadedFileView> args = new ContentResponseEventArgs<UploadedFileView>()
+            ContentResponseEventArgs<UploadedFile> args = new ContentResponseEventArgs<UploadedFile>()
             {
                 Response = ModalContentResponse.Inserted,
                 ProcessedIntance = uploadedFile
@@ -127,7 +104,7 @@
 
         if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating)
         {
-            ContentResponseEventArgs<UploadedFileView> args = new ContentResponseEventArgs<UploadedFileView>()
+            ContentResponseEventArgs<UploadedFile> args = new ContentResponseEventArgs<UploadedFile>()
             {
                 Response = ModalContentResponse.Edited,
                 ProcessedIntance = uploadedFile
@@ -137,7 +114,7 @@
         }
     }
 
-    protected async Task DataUploadedFileChanged(UploadedFileView newData)
+    protected async Task DataUploadedFileChanged(UploadedFile newData)
     {
         await InvokeAsync(StateHasChanged);
     }
@@ -148,18 +125,33 @@
         await InvokeAsync(StateHasChanged);
     }
 
-    private Task SubmitEditerAsync()
+    private async Task SubmitEditerAsync()
     {
-        return editer is null
-            ? Task.CompletedTask
-            : editer.DoSave();
+        if (editer != null)
+        {
+            await AssignValuesToFileView();
+            await editer.DoSave();// this one is called just to allow editer to close and activate other stuff
+        }
+        return;
+    }
+
+    private async Task AssignValuesToFileView()
+    {
+        if (uploadedFile == null) return;
+
+        uploadedFile.File = fileForUploadStream;
+        uploadedFile.Nombre = currentFileName;
+        fileForUploadStream = new();
+
+        // we remove the reference from fileForUploadStream to avoid mixup.
+        // Now the only ref of the file is in the uploadedFileView.
     }
 
     private async Task NotifyOkAsync()
     {
         if (ModalManagerStatus == AdvWrksListModalStatus.IsUpdating || ModalManagerStatus == AdvWrksListModalStatus.ISInserting)
         {
-            ContentResponseEventArgs<UploadedFileView> args = new ContentResponseEventArgs<UploadedFileView>()
+            ContentResponseEventArgs<UploadedFile> args = new ContentResponseEventArgs<UploadedFile>()
             {
                 Response = ModalContentResponse.Canceled,
                 ProcessedIntance = null!
@@ -172,7 +164,7 @@
     #region Interface Implementations
     public AdvWrksListModalStatus ModalManagerStatus { get; set; } = AdvWrksListModalStatus.ISReading;
 
-    public EventCallback<ContentResponseEventArgs<UploadedFileView>> OnIHaveChanged { get; set; }
+    public EventCallback<ContentResponseEventArgs<UploadedFile>> OnIHaveChanged { get; set; }
 
     private Task HandleOverrideServiceAsync(TrayFetchArgs args)
     {
@@ -180,7 +172,7 @@
         return Task.CompletedTask;
     }
 
-    public async Task SetInstance(UploadedFileView instance, AdvWrksListModalStatus status)
+    public async Task SetInstance(UploadedFile instance, AdvWrksListModalStatus status)
     {
         if (status == AdvWrksListModalStatus.ISReading)
         {
@@ -210,4 +202,21 @@
         StateHasChanged();
     }
     #endregion
+
+    private async Task OnFilesSelected(InputFileChangeEventArgs e)
+    {
+        Console.WriteLine("OnFileCalled");
+        MemoryStream fileStream = new();
+
+        //max size allowed for file 10 MB
+        await e.File.OpenReadStream(1024 * 1024 * 10).CopyToAsync(fileStream);
+        currentFileName = e.File.Name;
+        fileForUploadStream = fileStream;
+        fileForUploadStream.Position = 0;//if this is not reset to 0, stream wont be readed by others
+
+        StateHasChanged();
+        //await cloudFileManager.UploadFile(e.File, "Folder01");
+        //ServerFileManager fileManager = new();
+        //var res = await fileManager.UploadFile(e.File, "Folder01");
+    }
 }

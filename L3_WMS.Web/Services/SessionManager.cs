@@ -1,7 +1,5 @@
 ﻿using L3_WMS.Shared.Services;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
-using Microsoft.AspNetCore.DataProtection.KeyManagement;
-using System.Text;
 
 namespace L3_WMS.Web.Services
 {

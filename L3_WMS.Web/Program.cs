@@ -46,7 +46,8 @@ builder.Services.AddScoped<IOperadoresService, OperadoresService>();
 builder.Services.AddScoped<IVehiculosService, VehiculosService>();
 builder.Services.AddScoped<ITarjaTipoOperacionService, TarjaTipoOperacionService>();
 builder.Services.AddScoped<IFoliosService, FoliosService>();
-builder.Services.AddScoped<IFileManagementService, FileManagementService>();
+//builder.Services.AddScoped<IFileManagementService, FileManagementService>();//Cloud not used for the time being
+builder.Services.AddScoped<IFileManagementOnPremService, FileManagementOnPremService>();
 builder.Services.AddScoped<INotificationManagement, NotificationManagement>();
 builder.Services.AddScoped<INotificationClient, NotificationClient>();
 builder.Services.AddScoped<IIdentificadoresService, IdentificadoresService>();
@@ -57,6 +58,7 @@ builder.Services.AddScoped<IEspaciosService, EspaciosService>();
 
 //Session variables control
 builder.Services.AddScoped<ISessionManager, SessionManager>();
+builder.Services.AddScoped<UserSession>();
 
 //builder.Services.AddValidation();
 

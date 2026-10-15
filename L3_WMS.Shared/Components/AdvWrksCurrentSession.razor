@@ -10,7 +10,7 @@
 
 @inject INotificationManagement NotificationManagement
 @inject INotificationClient NotificationClient
-@inject ISessionManager sessionManager
+@inject UserSession userSession
 @inject NavigationManager Navigation
 
 
@@ -22,8 +22,8 @@
             <div class="profile">
                 <div class="profile-avatar"></div>
                 <div class="profile-info">
-                    <div class="nav-text text_color_azul_claro adjust_login_text">@userSession.UserName</div>
-                    <div class="profile-role">@userSession.RoleName</div>
+                    <div class="nav-text text_color_azul_claro adjust_login_text">@userName</div>
+                    <div class="profile-role">@roleName</div>
                 </div>
             </div>
         }
@@ -55,22 +55,22 @@
     [Parameter]
     public bool InitializeNotifications { get; set; } = false;
 
-    public UserSession userSession { get; private set; } = new();
+    private string userName = string.Empty;
+    private string roleName = string.Empty;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            userSession.SetSessionManager(sessionManager);
-            await userSession.LoadSessionAsync();
-
-            if (userSession.IsLogged)
+            if (await userSession.IsUserLoggedIn())
             {
+                userName = await userSession.GetUserName();
+                roleName = await userSession.GetRoleName();
                 StateHasChanged();
 
                 if (InitializeNotifications)
                 {
-                  await StartNotificationsProcess();
+                    await StartNotificationsProcess();
                 }
             }
             else
@@ -96,7 +96,7 @@
 
         //start notification Session
 
-        string cacheDeviceToken = userSession.DeviceToken;
+        string cacheDeviceToken = await userSession.GetDeviceToken();
         if (string.IsNullOrEmpty(cacheDeviceToken))
         {
             // No device registered. Save current device and send login start
@@ -123,14 +123,16 @@
         NotificationTokenData tokenData = new()
         {
             RegisterToken = token,
-            UserId = int.Parse(userSession.UserID)
+            UserId = int.Parse(await userSession.GetUserID())
         };
         await NotificationManagement.NotificationSessionStartAsync(tokenData);
     }
 
     private async Task StopNotificationSession()
     {
-        if (string.IsNullOrWhiteSpace(userSession.DeviceToken))
+        string deviceToken = await userSession.GetDeviceToken();
+
+        if (string.IsNullOrWhiteSpace(deviceToken))
         {
             // if device token is empty, there is no token to unregister
             // this is to avoid extra calls to API
@@ -139,8 +141,8 @@
 
         NotificationTokenData tokenData = new()
         {
-            RegisterToken = userSession.DeviceToken,
-            UserId = int.Parse(userSession.UserID)
+            RegisterToken = deviceToken,
+            UserId = int.Parse(await userSession.GetUserID())
         };
         await NotificationManagement.NotificationSessionStopAsync(tokenData);
     }

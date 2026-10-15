@@ -2,6 +2,7 @@
 @layout Layout.MainLayout
 @using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
+@using L3_WMS_Models.Helper
 @using L3_WMS_Models.WorkFlowManagement;
 @using L3_WMS.Shared.Components;
 @using BlazorBootstrap;
@@ -10,6 +11,7 @@
 @using Microsoft.JSInterop
 @using System.Globalization;
 @using L3_WMS.Shared.Components.Helpers;
+@using L3_WMS.Shared.Pages.ModalContent
 
 @inject ITarjasService TarjasService;
 @inject ITransportistasService TransportistasService;
@@ -20,6 +22,7 @@
 @inject IFoliosService FoliosService;
 @inject IEmbarquesService EmbarquesService;
 @inject ITarjaTipoOperacionService TarjaTipoOperacionService;
+@inject IFileManagementOnPremService fileManagementService
 
 @inject IJSRuntime JSRuntime
 
@@ -100,6 +103,44 @@
                     <div class="aw-field">
                         <p>Estado Mercancía:</p>
                         <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto"></span>
+                    </div>
+                </div>
+
+                <div id="section_doc_tarja_view" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Documentos</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <AdvWrksListHierarchy TItem="Tarja"
+                                              TChildItem="UploadedFile"
+                                              @ref="listHierarchyRef"
+                                              Parent="tarja"
+                                              CRender="typeof(UploadedFileMC)"
+                                              ModalContent="UploadedFileModalContent"
+                                              OnParentStateChanged="HandleDocListChanges"
+                                              HeaderTitle="Documentos"
+                                              HeaderButtonText="Agregar Documento"
+                                              HeaderIconCssClass="aw-imageconfig-document">
+                            <ChildContent Context="ctxUploadedFile">
+                                <div style="display:flex; justify-content: space-between;">
+                                    <div>
+                                        @if (ctxUploadedFile.Item.FileStatus == UploadedFileStatus.Pending)
+                                        {
+                                            <p>@ctxUploadedFile.Item.Nombre<span class="alert-warning"> [Pending]</span></p>
+                                        }
+                                        else
+                                        {
+                                            <p>@ctxUploadedFile.Item.Nombre</p>
+                                        }
+                                    </div>
+                                    <div class="d-flex align-items-center aw-imageconfig aw-imageconfig-download"
+                                         style="width:24px;height:24px;object-fit:contain;cursor:pointer"
+                                         @onclick="() => DownloadDocument(ctxUploadedFile.Item)">
+                                    </div>
+                                </div>
+                            </ChildContent>
+                        </AdvWrksListHierarchy>
                     </div>
                 </div>
 
@@ -460,7 +501,44 @@
                     </div>
                 </div>
 
+                <div id="section_doc_tarja" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Documentos</p>
+                    </div>
 
+                    <div class="aw-field">
+                        <AdvWrksListHierarchy TItem="Tarja"
+                                              TChildItem="UploadedFile"
+                                              @ref="listHierarchyRef"
+                                              Parent="tarja"
+                                              CRender="typeof(UploadedFileMC)"
+                                              ModalContent="UploadedFileModalContent"
+                                              OnParentStateChanged="HandleDocListChanges"
+                                              HeaderTitle="Documentos"
+                                              HeaderButtonText="Agregar Documento"
+                                              HeaderIconCssClass="aw-imageconfig-document">
+                            <ChildContent Context="ctxUploadedFile">
+                                <div style="display:flex; justify-content: space-between;">
+                                    <div>
+                                        @if (ctxUploadedFile.Item.FileStatus == UploadedFileStatus.Pending)
+                                        {
+                                            <p>@ctxUploadedFile.Item.Nombre<span class= "alert-warning" > [Pending]</span></p>
+                                        }
+                                        else
+                                        {
+                                            <p>@ctxUploadedFile.Item.Nombre</p>
+                                        }
+                                    </div>
+                                    @* <Button @onclick="ctxUploadedFile.OnDelete">Delete</Button> *@
+                                    <div class="d-flex align-items-center aw-imageconfig aw-imageconfig-DeleteIcon "
+                                         style="width:24px;height:24px;object-fit:contain;cursor:pointer"
+                                         @onclick="ctxUploadedFile.OnDelete">
+                                    </div>
+                                </div>
+                            </ChildContent>
+                        </AdvWrksListHierarchy>
+                    </div>
+                </div>
 
 
 
@@ -660,6 +738,10 @@
             await fillEstados();
             await fillTiposOperacion();
             await setEditEmbarquesList();
+            await fillOperadores();
+            await fillVehiculos();
+            LoadDocumentsData();
+            StateHasChanged();
         }
     }
 
@@ -750,12 +832,12 @@
         await InvokeAsync(StateHasChanged);
     }
 
-   
-    
-    
 
 
-    
+
+
+
+
     private async Task<int> GetNextFolioConsecutivoAsync()
     {
         var folios = await FoliosService.GetAllRecordsAsync();
@@ -797,28 +879,28 @@
 
     private async Task SuccessfulSave()
     {
-
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = tarja, tabType = AdvWrksTabber.TabType.list });
         SetToolbarState(AdvWrksTabber.TabType.list);
-
-
-
     }
 
-    private Task OnTarjaSaved(Tarja savedTarja)
+    private async Task OnTarjaSaved(Tarja savedTarja)
     {
+        // At this point, Tarja has been saved and we are sure that there is an ID for Tarja
         tarja.Id = savedTarja.Id;
         var stage = tarja.Stages.First(s => s.Status == TarjaEstados.Capturada);
+
+        await SaveFileChanges();
+
         tarja.SetStage(stage);
         //tarjaStatusText = savedTarja.Status.ToString();
-        return InvokeAsync(StateHasChanged);
+        StateHasChanged();
     }
 
-    
+
     private async void OnTarjaStageChanged(object? sender, StageChangedEventArgs<TarjaEstados> args)
     {
 
-        
+
         tarjaStatusText = args.Status.ToString();
 
         var updated = await TarjasService.UpdateRecordAsync(tarja);
@@ -835,6 +917,7 @@
     private async Task CancelEditAsync()
     {
         isEditing = false;
+        await CancelFileChanges();
         SetToolbarState(AdvWrksTabber.TabType.list);
 
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
@@ -1071,4 +1154,191 @@
     }
 
     private bool IsSelectedClasificacion(int? id) => selectedClasificacionId.HasValue && selectedClasificacionId.Value == id;
+
+    // FOR DOCUMENTS
+    private AdvWrksListHierarchy<Tarja, UploadedFile>? listHierarchyRef;
+    private RenderFragment<UploadedFile> UploadedFileModalContent => UploadedFile => @<UploadedFileMC/>;
+    
+    // private async Task GenerateSASURL()
+    // {
+    //     //sasUrl = cloudFileManager.GetFileSASURL("Folder01", "TestFile.txt");
+    //     linkName = "Download File";
+    // }
+
+    private async void OnFilesSelected(InputFileChangeEventArgs e)
+    {
+        Console.WriteLine("OnFileCalled");
+        //await cloudFileManager.UploadFile(e.File, "Folder01");
+        //ServerFileManager fileManager = new();
+        //var res = await fileManager.UploadFile(e.File, "Folder01");
+        //await uploadedFileService.UploadFileToOnPrem(e.File, 4);
+    }
+
+    // UPLOADED FILES RELATED
+    private void GetTryUploadedFile(TrayFetchArgs args)
+    {
+        UploadedFile newfile = new UploadedFile()
+        {
+            Nombre = args?.nombre!,
+            Id = null,
+            TarjaId = tarja.Id ?? -1
+        };
+
+        args!.value = newfile;
+    }
+
+    private async void HandleDocListChanges()
+    {
+        // Each time the parent is notified that the listcomplex changed,
+        // we need to check if there are files to process
+        await ProcessPendingFiles();
+    }
+
+    private async Task ProcessPendingFiles()
+    {
+        if (listHierarchyRef == null || listHierarchyRef.ChildItems == null) return;
+
+        List<UploadedFile> itemsToRemove = new();
+
+
+        foreach (var fileView in listHierarchyRef.ChildItems)
+        {
+            if (!fileView.SavedOnDB)
+            {
+                OperationResult result = await StartFileSaveProcess(fileView);
+                if (!result.IsSuccess)
+                {
+                    itemsToRemove.Add(fileView);
+
+                    // WHAT IS USED TO ALERT?
+                    //await ShowAlert("No se pudo agregar archivo: ", result.ExceptionMessage);
+                }
+
+                break; //only one not saved on db file should exist.
+            }
+        }
+
+        // This items are removed because they were not able to be uploaded correctly.
+        // Keeping them on list would confuse the user. Trying to upload them again is better.
+        if (itemsToRemove.Count > 0)
+        {
+            listHierarchyRef.ChildItems.RemoveAll(item => itemsToRemove.Contains(item));
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task<OperationResult> StartFileSaveProcess(UploadedFile fileView)
+    {
+        OperationResult result = new();
+        if (fileView.File == null)
+        {
+            result.ExceptionMessage = "El archivo no puede ser nulo.";
+            return result;
+        }
+
+        OperationResultValue<UploadedFile> uploadResult = await fileManagementService.UploadFile(fileView.File, fileView.Nombre, tarja.Id ?? -1);
+        if (uploadResult.IsSuccess && uploadResult.Value != null)
+        {
+            fileView.CopyBasePropertiesFrom(uploadResult.Value);
+            fileView.SavedOnDB = true;
+            result.IsSuccess = true;
+        }
+        else
+        {
+            result.ExceptionMessage = uploadResult.ExceptionMessage;
+        }
+        return result;
+    }
+
+    private void ProcessCurrentFilesViewData()
+    {
+        if (listHierarchyRef?.ChildItems == null) return;
+
+        foreach (var file in listHierarchyRef.ChildItems)
+        {
+            //savedFileIds.Add(file.Id); //this is needed for deleted files
+            file.SavedOnDB = true;
+            // if (file.FileStatus == UploadedFileStatus.OnCloud)
+            // {
+            //     //file.FileLink = await fileManagementService.DownloadFile(file.Id ?? -1);
+            //     var fileForDownload = await fileManagementService.DownloadFile(file.Id ?? -1);
+            // }
+            // else
+            // {
+            //     file.FileLink = "Should there be a link for ONPREM?";
+            // }
+        }
+        StateHasChanged();
+    }
+
+    private async Task SaveFileChanges()
+    {
+        // NOTE: the -1 just helps ignore the nullable feature from the Id
+        // -1 is not a valid key, so it won't erase other files.
+
+        OperationResult result;
+        // For new files
+        // Only files that are onPrem must be moved to cloud
+        foreach (var file in listHierarchyRef.ChildItems)
+        {
+            if (file.FileStatus == UploadedFileStatus.Pending)
+            {
+                result = await fileManagementService.ConfirmFileSave(file.Id ?? -1);
+                //result can be used to manage problems later.
+            }
+        }
+
+        UploadedFile? foundFileView = null;
+        // For Removed files
+        // Files in the DeleteIds list were marked for deletion.
+        foreach (var fileMarkedForDelete in listHierarchyRef.Deleteds)
+        {
+            result = await fileManagementService.DeleteFileFromServer(fileMarkedForDelete.Id ?? -1);
+        }
+        listHierarchyRef.Deleteds.Clear();
+
+        StateHasChanged();
+    }
+
+    private async Task CancelFileChanges()
+    {
+        // Files that were left as OnPrem must be removed from the server.
+        OperationResult result;
+        List<UploadedFile> removedItems = new();
+        foreach (var file in listHierarchyRef.ChildItems)
+        {
+            if (file.FileStatus == UploadedFileStatus.Pending)
+            {
+                result = await fileManagementService.DeleteFileFromServer(file.Id ?? -1);
+                //result can be used to manage problems later.
+                removedItems.Add(file);
+            }
+        }
+        listHierarchyRef.ChildItems.RemoveAll(i => removedItems.Contains(i));
+        removedItems.Clear();
+
+        //Files that were marked for deletion must return to source list
+        listHierarchyRef.ChildItems.AddRange(listHierarchyRef.Deleteds);
+        listHierarchyRef.Deleteds.Clear();
+        StateHasChanged();
+    }
+
+    private void LoadDocumentsData()
+    {
+        //for quick access to the childItems list
+        if (listHierarchyRef != null)
+        {
+            ProcessCurrentFilesViewData();
+            listHierarchyRef.SetState(ListState.Inserting);
+        }
+        //await fileManagementService.GetAllFilesByTarja(tarja.Id ?? -1);
+        //Documents need to create data that is not stored on DATABASE
+    }
+
+    private async Task DownloadDocument(UploadedFile fileInfo)
+    {
+        var fileForDownload = await fileManagementService.DownloadFile(fileInfo.Id ?? -1);
+        await JSRuntime.InvokeVoidAsync("downloadFileFromStream", fileInfo.Nombre, fileForDownload);
+    }
 }
