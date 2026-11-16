@@ -43,6 +43,8 @@ namespace L3_WMS_API.DBContext
         public DbSet<Embalaje> Embalajes { get; set; } = default!;
 
         public DbSet<InventarioItem> InventarioItems { get; set; } = default!;
+        public DbSet<InventoryItemTransaction> InventoryItemTransactions { get; set; } = default!;
+        public DbSet<InventoryBatchFile> InventoryBatchFiles { get; set; } = default!;
 
 
         public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
@@ -96,8 +98,8 @@ namespace L3_WMS_API.DBContext
 
             modelBuilder.Entity<Producto>()
            .HasMany(p => p.Clasificaciones)
-           .WithOne(pi => pi.Producto)
-           .HasForeignKey(pi => pi.ProductoId);
+           .WithMany(pi => pi.Productos);
+
 
             modelBuilder.Entity<Almacen>()
             .HasMany(b => b.Bahias)

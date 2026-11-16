@@ -40,6 +40,12 @@ namespace L3_WMS.Web.Services
 
 
 
+        public async Task<Usuario?> GetUsuario(int id)
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/Usuarios/{id}");
+            return await _http.GetFromJsonAsync<Usuario>(fullUri);
+        }
+
         public async Task<PagedResult<Usuario>> GetAllRecordsAsyncPaged(
             int pageNumber,
             int pageSize,
@@ -60,6 +66,11 @@ namespace L3_WMS.Web.Services
 
         public async Task<Usuario?> SaveRecordAsync(Usuario usuario)
         {
+            if (usuario.Id is not null)
+            {
+                return await UpdateRecordAsync(usuario) ? usuario : null;
+            }
+
             Uri fullUri = new Uri(_http.BaseAddress!, $"api/Usuarios");
             var response = await _http.PostAsJsonAsync(fullUri, usuario);
             if (response.IsSuccessStatusCode)
@@ -76,7 +87,21 @@ namespace L3_WMS.Web.Services
 
         public async Task<bool> UpdateRecordAsync(Usuario usuario)
         {
-            return true;
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/Usuarios/{usuario.Id}");
+            var response = await _http.PutAsJsonAsync(fullUri, usuario);
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> DeleteRecordAsync(int? id)
+        {
+            if (id is null)
+            {
+                return false;
+            }
+
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/Usuarios/{id}");
+            var response = await _http.DeleteAsync(fullUri);
+            return response.IsSuccessStatusCode;
         }
 
 

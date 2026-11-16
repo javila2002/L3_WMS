@@ -1,4 +1,4 @@
-using BlazorBootstrap; // Add the correct using directive for the intended AddBlazorBootstrap extension method
+ï»¿using BlazorBootstrap; // Add the correct using directive for the intended AddBlazorBootstrap extension method
 using L3_WMS.Shared.Code;
 using L3_WMS.Shared.Code.Config;
 using L3_WMS.Shared.Services;
@@ -15,7 +15,7 @@ builder.Services.AddHttpClient("L3_WMS", client =>
     client.BaseAddress = new Uri("https://localhost:7259/"); // URL del WebApi
 });
 
-// Registra todos los validadores automáticamente
+// Registra todos los validadores automï¿½ticamente
 
 
 
@@ -37,6 +37,7 @@ builder.Services.AddScoped<ICompaniaService, CompaniasService>();
 builder.Services.AddScoped<IRoleManagementService, RoleManagementService>();
 builder.Services.AddScoped<IProductosService, ProductosService>();
 builder.Services.AddScoped<IItemEstadoService, ItemEstadoService>();
+builder.Services.AddScoped<IClasificacionService, ClasificacionService>();
 builder.Services.AddScoped<IAlmacenesService, AlmacenesService>();
 builder.Services.AddScoped<IEmbalajesService, EmbalajesService>();
 builder.Services.AddScoped<IInventarioItemsService, InventarioItemsService>();
@@ -54,6 +55,8 @@ builder.Services.AddScoped<IIdentificadoresService, IdentificadoresService>();
 builder.Services.AddScoped<IEmbarquesService, EmbarquesService>();
 builder.Services.AddScoped<ITarjasService, TarjasService>();
 builder.Services.AddScoped<IEspaciosService, EspaciosService>();
+builder.Services.AddScoped<IInventoryTransactionsService, InventoryTransactionsService>();
+builder.Services.AddScoped<IInventoryBatchFileService, InventoryBatchFileService>();
 
 
 //Session variables control

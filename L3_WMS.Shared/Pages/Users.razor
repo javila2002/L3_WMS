@@ -314,6 +314,8 @@
             await RequestPasswordChange();
         }
 
+        isEditing = false;
+
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = usuario, tabType = AdvWrksTabber.TabType.list });
         SetToolbarState(AdvWrksTabber.TabType.list);
     }
@@ -338,6 +340,25 @@
         }
     }
 
+    private async Task PerformDeleteAsync()
+    {
+        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", $"¿Eliminar al usuario {usuario.NombreCompleto}?");
+        if (!confirmed)
+        {
+            return;
+        }
+
+        if (await UsuariosService.DeleteRecordAsync(usuario.Id))
+        {
+            await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = usuario, tabType = AdvWrksTabber.TabType.list });
+            SetToolbarState(AdvWrksTabber.TabType.list);
+        }
+        else
+        {
+            await JSRuntime.InvokeVoidAsync("alert", "No se pudo eliminar el usuario.");
+        }
+    }
+
     private async Task CancelEditAsync()
     {
         isEditing = false;
@@ -359,12 +380,16 @@
                 SetToolbarState(AdvWrksTabber.TabType.edit);
                 break;
             case "delete":
-                await JSRuntime.InvokeVoidAsync("alert", "Eliminar");
+                await PerformDeleteAsync();
                 break;
             case "update":
                 await DoSave();
                 break;
             case "edit":
+                isEditing = true;
+                await fillAreas();
+                await fillCompanias();
+                await fillRoles();
                 SetToolbarState(AdvWrksTabber.TabType.edit);
                 await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = usuario, tabType = AdvWrksTabber.TabType.edit });
                 break;

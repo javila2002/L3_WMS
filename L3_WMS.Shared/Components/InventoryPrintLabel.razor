@@ -1,0 +1,317 @@
+﻿@using BlazorBootstrap
+@using L3_WMS_Models
+@using L3_WMS.Shared.Services
+@using System.Text
+@using System.Text.Json
+@using System.Net
+@using L3_WMS.Shared.Code
+
+@inject IInventarioItemsService InventarioItemsService
+@inject IJSRuntime JSRuntime
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<Offcanvas @ref="offcanvas" Title="Impresión de Etiquetas" Placement="Placement.End">
+    <BodyTemplate>
+        <div class="d-flex flex-column align-items-center justify-content-center gap-3" style="min-height:70vh;display:@(isBusy ? "flex" : "none") !important">
+            <div class="spinner-border text-warning" role="status"></div>
+            <span class="fw-bold text-center">Preparando etiquetas...</span>
+        </div>
+        <div style="min-height:70vh;display:@(isBusy ? "none" : "block") !important">
+            <Tabs EnableFadeEffect="true">
+                <Tab Title="Impresion Etiqueta" IsActive="true">
+                    <Content>
+                        <div class="d-flex flex-column gap-3 pt-3">
+                            <div>
+                                <p style="font-size: .75rem; margin: 1px 0 1px 11px; text-align: justify;">
+                                    Revisa los datos del registro de inventario antes de imprimir la etiqueta.
+                                </p>
+                            </div>
+
+                            <div>
+                                <label class="form-label Title_Text_OffCanvas">Folio de Entrada</label>
+                                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@EntryFolio(current)" readonly />
+                            </div>
+                            <div>
+                                <label class="form-label Title_Text_OffCanvas">Nombre del Producto</label>
+                                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@current?.Producto?.Nombre" readonly />
+                            </div>
+                            <div>
+                                <label class="form-label Title_Text_OffCanvas">Embarque</label>
+                                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@current?.Identificador?.Embarque" readonly />
+                            </div>
+                            <div>
+                                <label class="form-label Title_Text_OffCanvas">Lote</label>
+                                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@current?.Identificador?.Lote" readonly />
+                            </div>
+                            <div>
+                                <label class="form-label Title_Text_OffCanvas">Identificador</label>
+                                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@current?.Identificador?.Nombre" readonly />
+                            </div>
+                            <div>
+                                <label class="form-label Title_Text_OffCanvas">Código</label>
+                                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@current?.Identificador?.Codigo" readonly />
+                            </div>
+                            <div>
+                                <label class="form-label Title_Text_OffCanvas">Almacén</label>
+                                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@current?.Localizacion?.Almacen?.Nombre" readonly />
+                            </div>
+                            <div>
+                                <label class="form-label Title_Text_OffCanvas">Bahía</label>
+                                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@current?.Localizacion?.Bahia?.Nombre" readonly />
+                            </div>
+
+                            <div class="d-flex flex-column gap-2">
+                                <button type="button" class="btn btn-primary w-100" @onclick="PrintSingleAsync">Imprimir</button>
+                                <button type="button" class="btn btn-secondary w-100" @onclick="CancelAsync">Cancelar</button>
+                            </div>
+                        </div>
+                    </Content>
+                </Tab>
+
+                <Tab Title="Impresion Masiva">
+                    <Content>
+                        <div class="d-flex flex-column gap-3 pt-3">
+                            <div>
+                                <label class="form-label Title_Text_OffCanvas">Rango de fechas</label>
+                                <div class="d-flex flex-column gap-2">
+                                    <div>
+                                        <small class="text-muted">Fecha Inicio de Ingreso</small>
+                                        <input type="date" class="form-control form-control-sm Inputs_Offcanvas" @bind="dateFrom" />
+                                    </div>
+                                    <div>
+                                        <small class="text-muted">Fecha Fin de Ingreso</small>
+                                        <input type="date" class="form-control form-control-sm Inputs_Offcanvas" @bind="dateTo" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="form-label Title_Text_OffCanvas">Embarque</label>
+                                <AutoComplete @key="@($"emb{resetKey}")" TItem="SearchOption" @bind-Value="embarque" DataProvider="EmbarquesProvider" PropertyName="Name" Placeholder="Buscar embarque..." OnChanged="EmbarqueChanged" />
+                            </div>
+
+                            <div>
+                                <label class="form-label Title_Text_OffCanvas">Lote</label>
+                                <AutoComplete @key="@($"lot{resetKey}")" TItem="SearchOption" @bind-Value="lote" DataProvider="LotesProvider" PropertyName="Name" Placeholder="Buscar lote..." OnChanged="LoteChanged" />
+                            </div>
+
+                            <div>
+                                <label class="form-label Title_Text_OffCanvas">Código</label>
+                                <AutoComplete @key="@($"cod{resetKey}")" TItem="SearchOption" @bind-Value="codigo" DataProvider="CodigosProvider" PropertyName="Name" Placeholder="Buscar código..." OnChanged="CodigoChanged" />
+                            </div>
+
+                            <div>
+                                <label class="form-label Title_Text_OffCanvas">Producto</label>
+                                <AutoComplete @key="@($"prd{resetKey}")" TItem="SearchOption" @bind-Value="producto" DataProvider="ProductosProvider" PropertyName="Name" Placeholder="Buscar producto..." OnChanged="ProductoChanged" />
+                            </div>
+
+                            <small class="text-muted">Etiquetas a imprimir: @FilteredItems().Count</small>
+
+                            <div class="d-flex flex-column gap-2">
+                                <button type="button" class="btn btn-primary w-100" @onclick="PrintMassAsync">Imprimir</button>
+                                <button type="button" class="btn btn-secondary w-100" @onclick="CancelAsync">Cancelar</button>
+                            </div>
+                        </div>
+                    </Content>
+                </Tab>
+            </Tabs>
+        </div>
+    </BodyTemplate>
+</Offcanvas>
+
+@code {
+    private Offcanvas offcanvas = default!;
+    private InventarioItem? current;
+    private List<InventarioItem> allItems = new();
+    private List<ToastMessage> messages = new();
+    private bool isBusy;
+    private int resetKey;
+
+    private DateTime? dateFrom;
+    private DateTime? dateTo;
+    private string? embarque;
+    private string? lote;
+    private string? codigo;
+    private string? producto;
+
+    private sealed record SearchOption(string Name);
+
+    public async Task ShowAsync(InventarioItem? item)
+    {
+        current = item;
+        dateFrom = null;
+        dateTo = null;
+        embarque = lote = codigo = producto = null;
+        resetKey++;
+        isBusy = false;
+
+        allItems = await InventarioItemsService.GetAllRecordsAsync() ?? new List<InventarioItem>();
+        await offcanvas.ShowAsync();
+    }
+
+        private static string EntryFolio(InventarioItem? item)
+            => item is null ? "-" : InventoryLabelPdf.EntryFolio(item);
+
+    private static bool Contains(string? source, string? text)
+        => string.IsNullOrWhiteSpace(text)
+            || (source ?? string.Empty).Contains(text, StringComparison.OrdinalIgnoreCase);
+
+    private IEnumerable<InventarioItem> ItemsForSearch(bool upToEmbarque, bool upToLote, bool upToCodigo)
+    {
+        IEnumerable<InventarioItem> query = allItems;
+        if (upToEmbarque && !string.IsNullOrWhiteSpace(embarque))
+        {
+            query = query.Where(i => string.Equals(i.Identificador?.Embarque, embarque, StringComparison.OrdinalIgnoreCase));
+        }
+        if (upToLote && !string.IsNullOrWhiteSpace(lote))
+        {
+            query = query.Where(i => string.Equals(i.Identificador?.Lote, lote, StringComparison.OrdinalIgnoreCase));
+        }
+        if (upToCodigo && !string.IsNullOrWhiteSpace(codigo))
+        {
+            query = query.Where(i => string.Equals(i.Identificador?.Codigo, codigo, StringComparison.OrdinalIgnoreCase));
+        }
+        return query;
+    }
+
+    private static AutoCompleteDataProviderResult<SearchOption> ToResult(IEnumerable<string?> values, string? filter)
+    {
+        var data = values
+            .Where(v => !string.IsNullOrWhiteSpace(v) && Contains(v, filter))
+            .Select(v => v!)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(v => v)
+            .Select(v => new SearchOption(v))
+            .ToList();
+        return new AutoCompleteDataProviderResult<SearchOption> { Data = data, TotalCount = data.Count };
+    }
+
+    private Task<AutoCompleteDataProviderResult<SearchOption>> EmbarquesProvider(AutoCompleteDataProviderRequest<SearchOption> request)
+        => Task.FromResult(ToResult(allItems.Select(i => i.Identificador?.Embarque), request.Filter?.Value));
+
+    private Task<AutoCompleteDataProviderResult<SearchOption>> LotesProvider(AutoCompleteDataProviderRequest<SearchOption> request)
+        => Task.FromResult(ToResult(ItemsForSearch(true, false, false).Select(i => i.Identificador?.Lote), request.Filter?.Value));
+
+    private Task<AutoCompleteDataProviderResult<SearchOption>> CodigosProvider(AutoCompleteDataProviderRequest<SearchOption> request)
+        => Task.FromResult(ToResult(ItemsForSearch(true, true, false).Select(i => i.Identificador?.Codigo), request.Filter?.Value));
+
+    private Task<AutoCompleteDataProviderResult<SearchOption>> ProductosProvider(AutoCompleteDataProviderRequest<SearchOption> request)
+        => Task.FromResult(ToResult(ItemsForSearch(true, true, true).Select(i => i.Producto?.Nombre), request.Filter?.Value));
+
+    private void EmbarqueChanged(SearchOption? option)
+    {
+        lote = codigo = producto = null;
+        resetKey++;
+        embarque = option?.Name;
+    }
+
+    private void LoteChanged(SearchOption? option)
+    {
+        lote = option?.Name;
+        codigo = producto = null;
+    }
+
+    private void CodigoChanged(SearchOption? option)
+    {
+        codigo = option?.Name;
+        producto = null;
+    }
+
+    private void ProductoChanged(SearchOption? option)
+    {
+        producto = option?.Name;
+    }
+
+    private List<InventarioItem> FilteredItems()
+    {
+        var query = ItemsForSearch(true, true, true);
+
+        if (dateFrom.HasValue)
+        {
+            query = query.Where(i => i.Estancia is not null && i.Estancia.FechaIngreso.Date >= dateFrom.Value.Date);
+        }
+        if (dateTo.HasValue)
+        {
+            query = query.Where(i => i.Estancia is not null && i.Estancia.FechaIngreso.Date <= dateTo.Value.Date);
+        }
+        if (!string.IsNullOrWhiteSpace(producto))
+        {
+            query = query.Where(i => string.Equals(i.Producto?.Nombre, producto, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return query.ToList();
+    }
+
+    private async Task PrintSingleAsync()
+    {
+        if (current is null)
+        {
+            Warn("No hay un registro de inventario seleccionado.");
+            return;
+        }
+
+        await PrintAsync(new List<InventarioItem> { current });
+    }
+
+    private async Task PrintMassAsync()
+    {
+        var hasFilter = dateFrom.HasValue || dateTo.HasValue || !string.IsNullOrWhiteSpace(embarque)
+            || !string.IsNullOrWhiteSpace(lote) || !string.IsNullOrWhiteSpace(codigo) || !string.IsNullOrWhiteSpace(producto);
+        if (!hasFilter)
+        {
+            Warn("Selecciona al menos un filtro para la impresión masiva.");
+            return;
+        }
+
+        var items = FilteredItems();
+        if (items.Count == 0)
+        {
+            Warn("No hay registros que coincidan con los filtros.");
+            return;
+        }
+
+        await PrintAsync(items);
+    }
+
+    private async Task PrintAsync(List<InventarioItem> items)
+    {
+        isBusy = true;
+        StateHasChanged();
+        try
+        {
+            var pdf = InventoryLabelPdf.Generate(items);
+            var base64 = Convert.ToBase64String(pdf);
+            var script = "(function(){var b=atob('" + base64 + "');var a=new Uint8Array(b.length);"
+                + "for(var i=0;i<b.length;i++){a[i]=b.charCodeAt(i);}"
+                + "var url=URL.createObjectURL(new Blob([a],{type:'application/pdf'}));window.open(url,'_blank');})()";
+            await JSRuntime.InvokeVoidAsync("eval", script);
+        }
+        catch (Exception ex)
+        {
+            Warn($"No fue posible generar el PDF: {ex.Message}");
+            return;
+        }
+        finally
+        {
+            isBusy = false;
+        }
+        await offcanvas.HideAsync();
+    }
+
+    private void Warn(string message)
+    {
+        messages.Add(new ToastMessage
+        {
+            Type = ToastType.Warning,
+            Title = "Impresión de etiquetas",
+            HelpText = $"{DateTime.Now:t}",
+            Message = message
+        });
+    }
+
+    private async Task CancelAsync()
+    {
+        await offcanvas.HideAsync();
+    }
+}

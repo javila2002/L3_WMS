@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
@@ -23,7 +23,6 @@ namespace L3_WMS_Models
 
 
 
-        [JsonIgnore]
         public int? TransportistaId { get; set; } = null!;
 
         [JsonIgnore]

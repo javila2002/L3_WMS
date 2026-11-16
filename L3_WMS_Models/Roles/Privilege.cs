@@ -31,12 +31,25 @@ namespace L3_WMS_Models
 
         public string Description { get; set; } = string.Empty;
 
-        ////Foreing Key - This Key comes from Role Model
+        public ModuleType ModuleType { get; set; } = ModuleType.Catalogo;
+        public bool CanExecute { get; set; } = false;
+        public bool CanCreate { get; set; } = false;
+        public bool CanDelete { get; set; } = false;
+        public bool CanModify { get; set; } = false;
+
+        ////Foreing Key
         //public int RoleId { get; set; }
         //// Navigation Reference - Required to make the relationship
         //public Role Role { get; set; } = null!;
 
         // Mavigation Property
         public List<Role> Roles { get; set; } = [];
+    }
+
+    public enum ModuleType
+    {
+        Proceso = 0,
+        Catalogo = 1,
+        NavMenu = 2
     }
 }

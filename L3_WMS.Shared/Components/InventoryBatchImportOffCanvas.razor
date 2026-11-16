@@ -1,0 +1,148 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+@using Microsoft.AspNetCore.Components.Forms
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<Offcanvas @ref="offcanvas" Title="Cargar Inventario" Placement="Placement.End">
+    <BodyTemplate>
+        <div class="d-flex flex-column align-items-center justify-content-center gap-3" style="min-height:70vh;display:@(isBusy ? "flex" : "none") !important">
+            <div class="spinner-border text-warning" role="status"></div>
+            <span class="fw-bold text-center">Cargando archivo...</span>
+        </div>
+        <div class="d-flex flex-column gap-3" style="min-height:70vh;display:@(isBusy ? "none" : "flex") !important">
+
+            <div>
+                <p style="font-size: .75rem; margin: 1px 0 1px 11px; text-align: justify;">
+                    Captura las observaciones y selecciona el archivo Excel con el inventario a cargar. El folio se genera automáticamente y el archivo se registrará con estatus "Uploaded" hasta que sea procesado.
+                </p>
+            </div>
+
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Folio</label>
+                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@batch.Folio" placeholder="Se genera automáticamente" readonly />
+            </div>
+
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Observaciones</label>
+                <textarea class="form-control form-control-sm Inputs_Offcanvas @(notesInvalid ? "is-invalid" : string.Empty)" rows="4" @bind="batch.Observaciones" @bind:event="oninput"></textarea>
+            </div>
+
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Archivo Excel</label>
+                <InputFile class="@FileCss" accept=".xlsx,.xls" OnChange="FileSelected" />
+                <small class="text-muted">@batch.NombreArchivo</small>
+            </div>
+
+            <div class="d-flex flex-column gap-2">
+                <button type="button" class="btn btn-primary w-100" @onclick="AcceptAsync">Aceptar</button>
+                <button type="button" class="btn btn-secondary w-100" @onclick="CancelAsync">Cancelar</button>
+            </div>
+        </div>
+    </BodyTemplate>
+</Offcanvas>
+
+@code {
+    private Offcanvas offcanvas = default!;
+    private InventoryBatchFile batch = new();
+    private bool folioInvalid;
+    private bool notesInvalid;
+    private bool fileInvalid;
+    private bool isBusy;
+    private List<ToastMessage> messages = new();
+
+    public IBrowserFile? SelectedFile { get; private set; }
+
+    private string FileCss => fileInvalid
+        ? "form-control form-control-sm Inputs_Offcanvas is-invalid"
+        : "form-control form-control-sm Inputs_Offcanvas";
+
+    [Parameter]
+    public EventCallback<InventoryBatchFile> OnAccept { get; set; }
+
+    public async Task ShowAsync()
+    {
+        batch = new InventoryBatchFile
+        {
+            Estatus = InventoryBatchStatus.Uploaded,
+            UploadedDate = DateTime.Now
+        };
+        SelectedFile = null;
+        folioInvalid = false;
+        notesInvalid = false;
+        fileInvalid = false;
+        isBusy = false;
+        await offcanvas.ShowAsync();
+    }
+
+    private void FileSelected(InputFileChangeEventArgs e)
+    {
+        var extension = Path.GetExtension(e.File.Name).ToLowerInvariant();
+        if (extension != ".xlsx" && extension != ".xls")
+        {
+            SelectedFile = null;
+            batch.NombreArchivo = string.Empty;
+            fileInvalid = true;
+            messages.Add(new ToastMessage
+            {
+                Type = ToastType.Warning,
+                Title = "Archivo no válido",
+                HelpText = $"{DateTime.Now:t}",
+                Message = "Solo se permiten archivos Excel (.xlsx, .xls)."
+            });
+            return;
+        }
+
+        SelectedFile = e.File;
+        batch.NombreArchivo = e.File.Name;
+        fileInvalid = false;
+    }
+
+    private async Task AcceptAsync()
+    {
+        var errors = new List<string>();
+        notesInvalid = string.IsNullOrWhiteSpace(batch.Observaciones);
+        fileInvalid = SelectedFile is null;
+
+        if (notesInvalid)
+        {
+            errors.Add("Las observaciones son obligatorias.");
+        }
+        if (fileInvalid)
+        {
+            errors.Add("El archivo Excel es obligatorio.");
+        }
+
+        if (errors.Count > 0)
+        {
+            messages.Add(new ToastMessage
+            {
+                Type = ToastType.Warning,
+                Title = "Campos obligatorios",
+                HelpText = $"{DateTime.Now:t}",
+                Message = string.Join(" ", errors)
+            });
+            return;
+        }
+
+        batch.UploadedDate = DateTime.Now;
+        batch.Estatus = InventoryBatchStatus.Uploaded;
+
+        isBusy = true;
+        StateHasChanged();
+        try
+        {
+            await OnAccept.InvokeAsync(batch);
+        }
+        finally
+        {
+            isBusy = false;
+        }
+        await offcanvas.HideAsync();
+    }
+
+    private async Task CancelAsync()
+    {
+        await offcanvas.HideAsync();
+    }
+}

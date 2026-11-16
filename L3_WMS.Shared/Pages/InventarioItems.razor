@@ -20,8 +20,15 @@
 @inject IEmbalajesService EmbalajesService;
 @inject IAlmacenesService AlmacenesService;
 @inject INotificationManagement NotificationManagement
+@inject IUsuariosService UsuariosService;
+@inject IInventoryTransactionsService InventoryTransactionsService;
+@inject IInventoryBatchFileService InventoryBatchFileService;
+@inject L3_WMS.Shared.Code.UserSession userSession;
 <PageTitle>Logistica 3 -Administracion de Inventario</PageTitle>
 <AdvWrksInvWithdraw @ref="invWithdrawModal" Model="inventarioItem" />
+<InventoryMovementOffCanvas @ref="movementOffCanvas" OnAccept="SaveMovementAsync" />
+<InventoryBatchImportOffCanvas @ref="batchImportOffCanvas" OnAccept="SaveBatchImportAsync" />
+<InventoryPrintLabel @ref="printLabelOffCanvas" />
 
 
 
@@ -422,6 +429,11 @@
     private int? selectedBahiaId;
     private int? selectedRackId;
 
+    private Usuario currentUser = new();
+    private bool isAdmin = false;
+    private InventoryMovementOffCanvas movementOffCanvas = default!;
+    private InventoryBatchImportOffCanvas batchImportOffCanvas = default!;
+    private InventoryPrintLabel printLabelOffCanvas = default!;
     private string nombreCortoEmbalaje = string.Empty;
     private InventarioItem inventarioItem = new();
     private AdvWrksTabber tabber = default!;
@@ -434,13 +446,14 @@
 
     private List<ToolbarButton> toolbarButtons =
      [
-            new ToolbarButton { ButtonId = "add", Text = "Ingresar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-AddIcon", IsEnabled = true },
+            new ToolbarButton { ButtonId = "add", Text = "Ingreso", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-AddIcon", IsEnabled = true },
             new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-DeleteIcon", IsEnabled = false },
             new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
             new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-EditIcon", IsEnabled = false },
             new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false },
-            new ToolbarButton { ButtonId = "import", Text = "Importar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-file_integration", IsEnabled = true },
-            new ToolbarButton { ButtonId = "output", Text = "Egresar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-descarga", IsEnabled = false },
+            new ToolbarButton { ButtonId = "import", Text = "Importar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-file_integration", IsEnabled = false },
+            new ToolbarButton { ButtonId = "movement", Text = "Movimiento", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-descarga", IsEnabled = false },
+            new ToolbarButton { ButtonId = "printlabel", Text = "Imp Etiqueta", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-barcode", IsEnabled = false },
             new ToolbarButton { ButtonId = "qrcode", Text = "Codigo QR", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-barcode", IsEnabled = false }
      ];
 
@@ -452,10 +465,55 @@
         SetToolbarState(AdvWrksTabber.TabType.list);
     }
 
+    private async Task ResolveUsuario()
+    {
+        if (!int.TryParse(await userSession.GetUserID(), out var userId))
+        {
+            currentUser = new Usuario();
+            return;
+        }
+
+        var usuario = await UsuariosService.GetUsuario(userId);
+        currentUser = usuario ?? new Usuario();
+
+        var roleName = await userSession.GetRoleName();
+
+
+        isAdmin = roleName.Equals("Admistrator", StringComparison.OrdinalIgnoreCase)
+               || roleName.Equals("Administrator", StringComparison.OrdinalIgnoreCase);
+        SetToolbarState(AdvWrksTabber.TabType.list);
+    }
+
+    private async Task SaveBatchImportAsync(InventoryBatchFile batch)
+    {
+        var file = batchImportOffCanvas.SelectedFile;
+        if (!isAdmin || file is null)
+        {
+            return;
+        }
+
+        await InventoryBatchFileService.UploadAsync(file, batch);
+    }
+
+    private async Task SaveMovementAsync(InventoryItemTransaction transaction)
+    {
+        transaction.CreadaPorId = currentUser.Id;
+        await InventoryTransactionsService.SaveTransactionAsync(transaction);
+
+        if (inventarioItem?.Estancia is not null)
+        {
+            inventarioItem.Estancia.Cantidad += transaction.Movimiento == Movimiento.Entrada
+                ? transaction.Cantidad
+                : -transaction.Cantidad;
+        }
+        StateHasChanged();
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
+            await ResolveUsuario();
             await editer?.Modal.SetTitle("Nuevo Ingreso en Inventario")!;
             await editer?.Modal.SetProgressMessages("Guardando nueva ingreso Inventario", "Estamos guardando el nuevo ingreso en el inventario, espera unos segundos")!;
             await editer?.Modal.SetCompletedFailMessages("No fue posible guardar el ingreso en el inventario", "Revisa tus datos y verifica que tengas red de conexión")!;
@@ -888,32 +946,35 @@
         }
     }
 
-    private async void OnToolbarClicked(ToolbarButtonClickedEventArgs args)
-    {
-        switch (args.ButtonId)
-        {
-            case "add":
-                await newInventarioItem();
-                SetToolbarState(AdvWrksTabber.TabType.edit);
-                return;
-            case "delete":
-                await JSRuntime.InvokeVoidAsync("alert", "Eliminar");
-                return;
-            case "update":
-                await DoSave();
-                return;
-            case "edit":
+    // private async void OnToolbarClicked(ToolbarButtonClickedEventArgs args)
+    // {
+    //     switch (args.ButtonId)
+    //     {
+    //         case "add":
+    //             await newInventarioItem();
+    //             SetToolbarState(AdvWrksTabber.TabType.edit);
+    //             return;
+    //         case "delete":
+    //             await JSRuntime.InvokeVoidAsync("alert", "Eliminar");
+    //             return;
+    //         case "update":
+    //             await DoSave();
+    //             return;
+    //         case "edit":
 
-                return;
-            case "cancel":
-                await CancelEditAsync();
-                SetToolbarState(AdvWrksTabber.TabType.list);
-                return;
-            default:
-                await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {args.ButtonId}");
-                return;
-        }
-    }
+    //             return;
+    //         case "cancel":
+    //             await CancelEditAsync();
+    //             SetToolbarState(AdvWrksTabber.TabType.list);
+    //             return;
+    //         default:
+    //             await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {args.ButtonId}");
+    //             return;
+    //     }
+    // }
+
+
+
 
     private async Task OnToolbarButtonClicked(ToolbarButton button)
     {
@@ -931,12 +992,17 @@
                 break;
             case "edit":
                 break;
-            case "output":
-                if (inventarioItem is not null)
+            case "import":
+                if (isAdmin)
                 {
-                    invWithdrawModal.SetItem(inventarioItem);
-                    await invWithdrawModal.ShowAsync();
+                    await batchImportOffCanvas.ShowAsync();
                 }
+                break;
+            case "printlabel":
+                await printLabelOffCanvas.ShowAsync(inventarioItem);
+                break;
+            case "movement":
+                await movementOffCanvas.ShowAsync(inventarioItem?.Id is null ? null : inventarioItem, currentUser);
                 break;
             case "cancel":
                 await CancelEditAsync();
@@ -948,6 +1014,8 @@
         }
     }
 
+
+
     private void SetToolbarState(AdvWrksTabber.TabType Modetab)
     {
         if (Modetab == AdvWrksTabber.TabType.edit)
@@ -957,7 +1025,9 @@
             UpdateButton("update", true);
             UpdateButton("edit", false);
             UpdateButton("cancel", true);
-            UpdateButton("output", false);
+            UpdateButton("import", false);
+            UpdateButton("printlabel", false);
+            UpdateButton("movement", false);
             UpdateButton("qrcode", false);
             return;
         }
@@ -969,7 +1039,9 @@
             UpdateButton("update", false);
             UpdateButton("edit", false);
             UpdateButton("cancel", false);
-            UpdateButton("output", false);
+            UpdateButton("import", isAdmin);
+            UpdateButton("printlabel", false);
+            UpdateButton("movement", false);
             UpdateButton("qrcode", false);
         }
 
@@ -980,7 +1052,9 @@
             UpdateButton("update", false);
             UpdateButton("edit", true);
             UpdateButton("cancel", true);
-            UpdateButton("output", true);
+            UpdateButton("import", isAdmin);
+            UpdateButton("printlabel", true);
+            UpdateButton("movement", isAdmin);
             UpdateButton("qrcode", true);
         }
     }

@@ -14,10 +14,12 @@
 @using L3_WMS.Shared.Pages.ModalContent
 
 @inject ITarjasService TarjasService;
+<Toasts class="p-3" Messages="validationMessages" AutoHide="true" Delay="5000" Placement="BlazorBootstrap.ToastsPlacement.TopRight" />
 @inject ITransportistasService TransportistasService;
 @inject IOperadoresService OperadoresService;
 @inject IVehiculosService VehiculosService;
 @inject IProductosService ProductosService;
+@inject IClasificacionService ClasificacionService;
 @inject IItemEstadoService ItemEstadoService;
 @inject IFoliosService FoliosService;
 @inject IEmbarquesService EmbarquesService;
@@ -25,12 +27,22 @@
 @inject IFileManagementOnPremService fileManagementService
 
 @inject IJSRuntime JSRuntime
+@inject L3_WMS.Shared.Code.UserSession userSession
+@inject INotificationManagement NotificationManagement
+@inject IUsuariosService UsuariosService
+@inject L3_WMS.Shared.Code.EmailService emailService
+@using L3_WMS_Models.Notifications
+@using L3_WMS.Shared.Code
 
 
 <PageTitle>Logistica 3 - Administración de Tarjas</PageTitle>
 
 <div class="d-flex container-fluid container-responsive p-1 flex-column aw-fill-height">
     <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
+    <TarjaWorkflowOffCanvas @ref="workflowOffCanvas" Title="@wfTitle" AcceptText="@wfAcceptText" AllowReject="@wfAllowReject"
+                            Folio="@tarja.Nombre" TipoOperacion="@tarja.TarjaTipoOperacion?.Nombre" Clasificacion="@tarja.Clasificacion?.Nombre"
+                            Producto="@tarja.Producto?.Nombre" PesoTotal="@tarja.PesoTotal.ToString("N2")" BultosTotales="@tarja.CantidadBultos.ToString()"
+                            OnAccept="OnWorkflowAccepted" />
 
     <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected">
 
@@ -68,6 +80,26 @@
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
+                        <p>Clasificación y Producto</p>
+                    </div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Clasificación:</p>
+                            <span class="aw-imageconfig aw-imageconfig-Clasification">@context.Clasificacion?.Nombre</span>
+                        </div>
+                    </div>
+                    <div class="aw-field">
+                        <p>Estado Mercancía:</p>
+                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto"></span>
+                        <div class="aw-holder-col">
+                            <p>Producto:</p>
+                            <span class="aw-imageconfig aw-imageconfig-Producto">@context.Producto?.Nombre</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
                         <p>Detalles de Operación</p>
                     </div>
                     <div class="aw-field">
@@ -83,26 +115,6 @@
                             <p>Fecha/Hora Término:</p>
                             <span class="aw-imageconfig aw-imageconfig-user_main">@context.FechaHoraTermino.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
                         </div>
-                    </div>
-                </div>
-
-                <div id="section" class="aw-section">
-                    <div class="aw-section-view-title">
-                        <p>Producto y Estado</p>
-                    </div>
-                    <div class="aw-holder-row">
-                        <div class="aw-holder-col">
-                            <p>Producto:</p>
-                            <span class="aw-imageconfig aw-imageconfig-Producto">@context.Producto?.Nombre</span>
-                        </div>
-                        <div class="aw-holder-col">
-                            <p>Clasificación:</p>
-                            <span class="aw-imageconfig aw-imageconfig-Clasification">@context.Clasificacion?.Nombre</span>
-                        </div>
-                    </div>
-                    <div class="aw-field">
-                        <p>Estado Mercancía:</p>
-                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto"></span>
                     </div>
                 </div>
 
@@ -152,6 +164,30 @@
                         <p>Sello:</p>
                         <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Sello</span>
                     </div>
+                    @if (IsClasificacion(context.Clasificacion, "PET"))
+                    {
+                        <div class="aw-holder-row">
+                            <div class="aw-holder-col">
+                                <p>Cantidad de Bultos:</p>
+                                <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.CantidadBultos</span>
+                            </div>
+                            <div class="aw-holder-col">
+                                <p>Peso Total:</p>
+                                <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.PesoTotal</span>
+                            </div>
+                        </div>
+                    }
+                    @if (IsClasificacion(context.Clasificacion, "IPA"))
+                    {
+                        <div class="aw-field">
+                            <p>Orden de Compra:</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.OrdenCompra</span>
+                        </div>
+                        <div class="aw-field">
+                            <p>Contenedor:</p>
+                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Contenedor</span>
+                        </div>
+                    }
                     <div class="aw-field">
                         <p>Observaciones:</p>
                         <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Observaciones</span>
@@ -209,6 +245,40 @@
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
+                        <p>Clasificación y Producto</p>
+                    </div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Clasificación:</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-Clasification" @onchange="OnClasificacionChanged">
+                                <option value="0">-- Selecciona Clasificación --</option>
+                                @if (clasificaciones is not null)
+                                {
+                                    @foreach (var clasificacion in clasificaciones)
+                                    {
+                                        <option value="@clasificacion.Id" selected="@IsSelectedClasificacion(clasificacion.Id)">@clasificacion.Nombre</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Producto:</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-Producto" @onchange="OnProductoChanged">
+                                <option value="0">-- Selecciona Producto --</option>
+                                @if (productos is not null)
+                                {
+                                    @foreach (var producto in ProductosFiltrados)
+                                    {
+                                        <option value="@producto.Id" selected="@IsSelectedProducto(producto.Id)">@producto.Nombre</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
                         <p>Operaciónes de Maniobra</p>
                     </div>
                     <div class="aw-field">
@@ -227,32 +297,17 @@
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
-                            <p>Operador:</p>
-                            <select class="form-control aw-imageconfig aw-imageconfig-user_company" @onchange="OnOperadorChanged">
-                                <option value="0">-- Selecciona Operador --</option>
-                                @if (operadores is not null)
-                                {
-                                    @foreach (var operador in operadores)
-                                    {
-                                        <option value="@operador.Id" selected="@IsSelectedOperador(operador.Id)">@operador.NombreCompleto</option>
-                                    }
-                                }
-                            </select>
+                            <p>Operador: <a href="javascript:void(0)" class="ms-2" style="font-size:.85em" @onclick="() => OpenNewDialog(true)">+ Nuevo</a></p>
+                            <AutoComplete @key="@($"op{selectedTransportistaId}-{operadores?.Count}")" TItem="Operador" @bind-Value="OperadorText" DataProvider="OperadoresProvider" PropertyName="NombreCompleto" Placeholder="Buscar operador..." OnChanged="OnOperadorSelected" Disabled="@(selectedTransportistaId is null)" />
                         </div>
                         <div class="aw-holder-col">
-                            <p>Vehículo:</p>
-                            <select class="form-control aw-imageconfig aw-imageconfig-user_company" @onchange="OnVehiculoChanged">
-                                <option value="0">-- Selecciona Vehículo --</option>
-                                @if (vehiculos is not null)
-                                {
-                                    @foreach (var vehiculo in vehiculos)
-                                    {
-                                        <option value="@vehiculo.Id" selected="@IsSelectedVehiculo(vehiculo.Id)">@vehiculo.Placas</option>
-                                    }
-                                }
-                            </select>
+                            <p>Vehículo: <a href="javascript:void(0)" class="ms-2" style="font-size:.85em" @onclick="() => OpenNewDialog(false)">+ Nuevo</a></p>
+                            <AutoComplete @key="@($"ve{selectedTransportistaId}-{vehiculos?.Count}")" TItem="Vehiculo" @bind-Value="VehiculoText" DataProvider="VehiculosProvider" PropertyName="Placas" Placeholder="Buscar vehículo..." OnChanged="OnVehiculoSelected" Disabled="@(selectedTransportistaId is null)" />
                         </div>
                     </div>
+
+                    <OperadorOffCanvas @ref="operadorOffCanvas" TransportistaId="selectedTransportistaId" OnSaved="OnOperadorSaved" />
+                    <VehiculoOffCanvas @ref="vehiculoOffCanvas" TransportistaId="selectedTransportistaId" OnSaved="OnVehiculoSaved" />
 
                 </div>
 
@@ -295,39 +350,6 @@
 
 
 
-                <div id="section" class="aw-section">
-                    <div class="aw-section-view-title">
-                        <p>Producto y Estado</p>
-                    </div>
-                    <div class="aw-holder-row">
-                        <div class="aw-holder-col">
-                            <p>Producto:</p>
-                            <select class="form-control aw-imageconfig aw-imageconfig-Producto" @onchange="OnProductoChanged">
-                                <option value="0">-- Selecciona Producto --</option>
-                                @if (productos is not null)
-                                {
-                                    @foreach (var producto in productos)
-                                    {
-                                        <option value="@producto.Id" selected="@IsSelectedProducto(producto.Id)">@producto.Nombre</option>
-                                    }
-                                }
-                            </select>
-                        </div>
-                        <div class="aw-holder-col">
-                            <p>Clasificación:</p>
-                            <select class="form-control aw-imageconfig aw-imageconfig-Clasification" @onchange="OnClasificacionChanged">
-                                <option value="0">-- Selecciona Clasificación --</option>
-                                @if (clasificaciones is not null)
-                                {
-                                    @foreach (var clasificacion in clasificaciones)
-                                    {
-                                        <option value="@clasificacion.Id" selected="@IsSelectedClasificacion(clasificacion.Id)">@clasificacion.Nombre</option>
-                                    }
-                                }
-                            </select>
-                        </div>
-                    </div>
-                </div>
 
 
 
@@ -550,6 +572,30 @@
                         <p>Sello:</p>
                         <TextInput Placeholder="Número de sello" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Sello"></TextInput>
                     </div>
+                    @if (IsClasificacion(context.Clasificacion, "PET"))
+                    {
+                        <div class="aw-holder-row">
+                            <div class="aw-holder-col">
+                                <p>Cantidad de Bultos:</p>
+                                <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.CantidadBultos"></NumberInput>
+                            </div>
+                            <div class="aw-holder-col">
+                                <p>Peso Total:</p>
+                                <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.PesoTotal"></NumberInput>
+                            </div>
+                        </div>
+                    }
+                    @if (IsClasificacion(context.Clasificacion, "IPA"))
+                    {
+                        <div class="aw-field">
+                            <p>Orden de Compra:</p>
+                            <TextInput Placeholder="Orden de compra" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.OrdenCompra"></TextInput>
+                        </div>
+                        <div class="aw-field">
+                            <p>Contenedor:</p>
+                            <TextInput Placeholder="Contenedor" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Contenedor"></TextInput>
+                        </div>
+                    }
                     <div class="aw-field">
                         <p>Observaciones:</p>
                         <textarea class="form-control" rows="4" @bind="@context.Observaciones" placeholder="Observaciones adicionales"></textarea>
@@ -568,6 +614,8 @@
 </div>
 
 @code {
+    private static bool IsClasificacion(Clasificacion? c, string nombre) => string.Equals(c?.Nombre?.Trim(), nombre, StringComparison.OrdinalIgnoreCase);
+
     private List<Tarja>? tarjas;
     private Tarja tarja = new();
     private AdvWrksTabber tabber = default!;
@@ -588,6 +636,8 @@
     private int? selectedVehiculoId;
     private int? selectedProductoId;
     private int? selectedClasificacionId;
+    private List<Clasificacion> clasificacionesCatalogo = new();
+    private IEnumerable<Producto> ProductosFiltrados => productos is null ? Enumerable.Empty<Producto>() : selectedClasificacionId is null ? productos : productos.Where(p => p.Clasificaciones?.Any(c => c.Id == selectedClasificacionId) == true);
     private int? selectedEstadoId;
     private int? selectedTarjaTipoOperacionId;
     private TipoOperacionTarja? selectedTipoOperacion;
@@ -653,8 +703,17 @@
         new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-DeleteIcon", IsEnabled = false },
         new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
         new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-EditIcon", IsEnabled = false },
-        new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
+        new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "send", Text = "Enviar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "validate", Text = "Validación", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "inspect", Text = "Inspeccionado", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false }
     ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        roleName = (await userSession.GetRoleName() ?? string.Empty).Trim().ToUpperInvariant();
+        UpdateWorkflowButtons();
+    }
 
     protected override void OnInitialized()
     {
@@ -681,7 +740,7 @@
         selectedClasificacionId = tarja.Clasificacion?.Id;
         operadores = tarja.Transportista?.Operadores?.ToList() ?? new List<Operador>();
         vehiculos = tarja.Transportista?.Vehiculos?.ToList() ?? new List<Vehiculo>();
-        clasificaciones = tarja.Producto?.Clasificaciones?.ToList() ?? new List<Clasificacion>();
+        clasificaciones = clasificacionesCatalogo.ToList();
         folioMasked = tarja.Nombre;
         folioNomenclatura = string.Empty;
         tarjaStatusText = tarja.Status.ToString();
@@ -700,11 +759,13 @@
         selectedOperadorId = null;
         selectedVehiculoId = null;
         selectedProductoId = null;
-        selectedClasificacionId = null;
+        clasificaciones = clasificacionesCatalogo.ToList();
+        var primeraClasificacion = clasificaciones.FirstOrDefault();
+        selectedClasificacionId = primeraClasificacion?.Id;
+        tarja.Clasificacion = primeraClasificacion;
         selectedEstadoId = null;
         operadores = new List<Operador>();
         vehiculos = new List<Vehiculo>();
-        clasificaciones = new List<Clasificacion>();
         folioConsecutivo = null;
         folioMasked = string.Empty;
         folioNomenclatura = string.Empty;
@@ -735,6 +796,12 @@
         {
             await fillTransportistas();
             await fillProductos();
+            if (!isEditing && tarja.Id is null && selectedClasificacionId is null && clasificacionesCatalogo.Count > 0)
+            {
+                var primera = clasificacionesCatalogo[0];
+                selectedClasificacionId = primera.Id;
+                tarja.Clasificacion = primera;
+            }
             await fillEstados();
             await fillTiposOperacion();
             await setEditEmbarquesList();
@@ -758,6 +825,8 @@
 
     private async Task fillProductos()
     {
+        clasificacionesCatalogo = await ClasificacionService.GetAllRecordsAsync();
+        clasificaciones = clasificacionesCatalogo.ToList();
         productos = await ProductosService.GetAllRecordsAsync();
     }
 
@@ -872,8 +941,103 @@
 
     }
 
+    private List<BlazorBootstrap.ToastMessage> validationMessages = new();
+
+
+    private string? OperadorText { get => operadores?.FirstOrDefault(o => o.Id == selectedOperadorId)?.NombreCompleto; set { } }
+    private string? VehiculoText { get => vehiculos?.FirstOrDefault(v => v.Id == selectedVehiculoId)?.Placas; set { } }
+
+    private Task<BlazorBootstrap.AutoCompleteDataProviderResult<Operador>> OperadoresProvider(BlazorBootstrap.AutoCompleteDataProviderRequest<Operador> request)
+    {
+        var f = request.Filter?.Value;
+        var data = (operadores ?? new List<Operador>())
+            .Where(o => string.IsNullOrWhiteSpace(f) || (o.NombreCompleto ?? string.Empty).Contains(f, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(o => o.NombreCompleto).ToList();
+        return Task.FromResult(new BlazorBootstrap.AutoCompleteDataProviderResult<Operador> { Data = data, TotalCount = data.Count });
+    }
+
+    private Task<BlazorBootstrap.AutoCompleteDataProviderResult<Vehiculo>> VehiculosProvider(BlazorBootstrap.AutoCompleteDataProviderRequest<Vehiculo> request)
+    {
+        var f = request.Filter?.Value;
+        var data = (vehiculos ?? new List<Vehiculo>())
+            .Where(v => string.IsNullOrWhiteSpace(f) || (v.Placas ?? string.Empty).Contains(f, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(v => v.Placas).ToList();
+        return Task.FromResult(new BlazorBootstrap.AutoCompleteDataProviderResult<Vehiculo> { Data = data, TotalCount = data.Count });
+    }
+
+    private void OnOperadorSelected(Operador? op)
+    {
+        selectedOperadorId = op?.Id;
+        tarja.Operador = op;
+        tarja.OperadorId = op?.Id ?? 0;
+    }
+
+    private void OnVehiculoSelected(Vehiculo? v)
+    {
+        selectedVehiculoId = v?.Id;
+        tarja.Vehiculo = v;
+        tarja.VehiculoId = v?.Id ?? 0;
+    }
+
+    private OperadorOffCanvas operadorOffCanvas = default!;
+    private VehiculoOffCanvas vehiculoOffCanvas = default!;
+
+    private async Task OpenNewDialog(bool operador)
+    {
+        if (selectedTransportistaId is null)
+        {
+            validationMessages.Add(new BlazorBootstrap.ToastMessage { Type = BlazorBootstrap.ToastType.Warning, Title = "Transportista requerido", Message = "Selecciona primero un transportista." });
+            return;
+        }
+        if (operador) await operadorOffCanvas.ShowAsync();
+        else await vehiculoOffCanvas.ShowAsync();
+    }
+
+    private void OnOperadorSaved(Operador saved)
+    {
+        operadores ??= new List<Operador>();
+        operadores.Add(saved);
+        transportistas?.FirstOrDefault(t => t.Id == selectedTransportistaId)?.Operadores?.Add(saved);
+        OnOperadorSelected(saved);
+        StateHasChanged();
+    }
+
+    private void OnVehiculoSaved(Vehiculo saved)
+    {
+        vehiculos ??= new List<Vehiculo>();
+        vehiculos.Add(saved);
+        transportistas?.FirstOrDefault(t => t.Id == selectedTransportistaId)?.Vehiculos?.Add(saved);
+        OnVehiculoSelected(saved);
+        StateHasChanged();
+    }
+
+    private bool ValidateRequiredFields()
+    {
+        var missing = new List<string>();
+        if (tarja.TarjaTipoOperacionId <= 0) missing.Add("Tipo de Operación");
+        if (tarja.ClasificacionId <= 0) missing.Add("Clasificación");
+        if (tarja.ProductoId <= 0) missing.Add("Producto");
+        if (tarja.TransportistaId <= 0) missing.Add("Transportista");
+        if (tarja.OperadorId <= 0) missing.Add("Operador");
+        if (tarja.VehiculoId <= 0) missing.Add("Vehículo");
+        if (tarja.Embarques is null || tarja.Embarques.Count == 0) missing.Add("Contenido de Tarja");
+        if (string.IsNullOrWhiteSpace(tarja.Sello)) missing.Add("Sello");
+
+        if (missing.Count == 0) return true;
+
+        validationMessages.Add(new BlazorBootstrap.ToastMessage
+        {
+            Type = BlazorBootstrap.ToastType.Warning,
+            Title = "Campos requeridos",
+            Message = "Los siguientes campos son requeridos: " + string.Join(", ", missing) + "."
+        });
+        StateHasChanged();
+        return false;
+    }
+
     private async Task DoSave()
     {
+        if (!ValidateRequiredFields()) return;
         await editer.DoSave();
     }
 
@@ -945,6 +1109,16 @@
                 SetToolbarState(AdvWrksTabber.TabType.edit);
                 await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = tarja, tabType = AdvWrksTabber.TabType.edit });
                 break;
+            case "send":
+            case "validate":
+            case "inspect":
+                wfAction = button.ButtonId;
+                wfTitle = wfAction == "send" ? "Enviar Tarja" : wfAction == "validate" ? "Validar Tarja" : "Inspección de Tarja";
+                wfAcceptText = wfAction == "send" ? "Enviar" : wfAction == "validate" ? "Validar" : "Inspeccionado";
+                wfAllowReject = wfAction != "send";
+                StateHasChanged();
+                await workflowOffCanvas.ShowAsync();
+                break;
             case "cancel":
                 await CancelEditAsync();
                 SetToolbarState(AdvWrksTabber.TabType.list);
@@ -984,7 +1158,72 @@
             UpdateButton("edit", true);
             UpdateButton("cancel", true);
         }
+
+        UpdateWorkflowButtons();
     }
+
+    private WorkflowRoles CurrentRoles => new(roleName);
+
+    private record WorkflowRoles(string Role)
+    {
+        public bool IsAdmin => Role is "ADMINISTRATOR" or "ADMINISTRADOR" or "ADMISTRATOR";
+        public bool Is(params string[] roles) => IsAdmin || roles.Contains(Role);
+    }
+
+    private void UpdateWorkflowButtons()
+    {
+        var viewing = toolbarButtons.FirstOrDefault(b => b.ButtonId == "edit")?.IsEnabled == true && tarja?.Id != null;
+        var r = CurrentRoles;
+        UpdateButton("send", viewing && tarja!.Status == TarjaEstados.Inicializando && r.Is("TARJADOR", "DOCUMENTADOR", "INVENTARIO_ADMINISTRADOR"));
+        UpdateButton("validate", viewing && tarja!.Status == TarjaEstados.Validacion && r.Is("DOCUMENTADOR", "INVENTARIO_ADMINISTRADOR"));
+        UpdateButton("inspect", viewing && tarja!.Status == TarjaEstados.Inspeccion && r.Is("SUPERVISOR_ALMACEN", "INVENTARIO_ADMINISTRADOR"));
+    }
+
+    private async Task OnWorkflowAccepted((string Observaciones, bool Rejected) result)
+    {
+        TarjaEstados target;
+        string[] roles;
+        switch (wfAction)
+        {
+            case "send": target = TarjaEstados.Validacion; roles = ["DOCUMENTADOR"]; break;
+            case "validate":
+                target = result.Rejected ? TarjaEstados.Inicializando : TarjaEstados.Inspeccion;
+                roles = result.Rejected ? ["TARJADOR"] : ["INVENTARIO_ADMINISTRADOR", "SUPERVISOR_ALMACEN"];
+                break;
+            default:
+                target = result.Rejected ? TarjaEstados.Validacion : TarjaEstados.Aplicada;
+                roles = result.Rejected ? ["DOCUMENTADOR"] : ["SUPERVISOR_ALMACEN"];
+                break;
+        }
+
+        tarja.Observaciones = "\r\n" + result.Observaciones + tarja.Observaciones;
+        if (wfAction == "send" && tarja.FechaHoraTermino == default) tarja.FechaHoraTermino = DateTime.Now;
+        tarja.SetStage(tarja.Stages.First(s => s.Status == target));
+
+        var title = $"Tarja {tarja.Nombre}: {target}";
+        var body = $"La tarja {tarja.Nombre} cambió a estado {target}. {result.Observaciones}";
+        List<Usuario> users = new();
+        try { users = (await UsuariosService.GetAllRecordsAsync() ?? new()).ToList(); } catch { }
+        foreach (var role in roles)
+        {
+            try { await NotificationManagement.SendNotificationToUserAsync(new NotificationProperties { ToRole = role, Title = title, Message = body }); } catch { }
+            var to = users.Where(u => string.Equals(u.Rol?.Name, role, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(u.Email)).Select(u => u.Email!).ToList();
+            if (to.Count > 0)
+            {
+                try { await emailService.SendEmailAsync(new MessageProperties { To = to, Subject = title, Content = body }); } catch { }
+            }
+        }
+
+        SetToolbarState(AdvWrksTabber.TabType.list);
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = tarja, tabType = AdvWrksTabber.TabType.list });
+    }
+
+    private TarjaWorkflowOffCanvas workflowOffCanvas = default!;
+    private string roleName = string.Empty;
+    private string wfAction = string.Empty;
+    private string wfTitle = string.Empty;
+    private string wfAcceptText = "Enviar";
+    private bool wfAllowReject;
 
     private void UpdateButton(string buttonId, bool isEnabled)
     {
@@ -1112,31 +1351,14 @@
         if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
         {
             selectedProductoId = null;
-            selectedClasificacionId = null;
             tarja.Producto = null;
-            tarja.Clasificacion = null;
-            clasificaciones = new List<Clasificacion>();
             return;
         }
 
         selectedProductoId = id;
         var productoSeleccionado = productos?.FirstOrDefault(p => p.Id == id);
         tarja.Producto = productoSeleccionado ?? new Producto { Id = id };
-        clasificaciones = productoSeleccionado?.Clasificaciones?.ToList() ?? new List<Clasificacion>();
-
-        if (clasificaciones.Count > 0)
-        {
-            var firstClasificacion = clasificaciones[0];
-            selectedClasificacionId = firstClasificacion.Id;
-            tarja.Clasificacion = firstClasificacion;
-        }
-        else
-        {
-            selectedClasificacionId = null;
-            tarja.Clasificacion = null;
-        }
     }
-
     private bool IsSelectedProducto(int? id) => selectedProductoId.HasValue && selectedProductoId.Value == id;
 
     private void OnClasificacionChanged(ChangeEventArgs args)
@@ -1151,6 +1373,11 @@
         selectedClasificacionId = id;
         var clasificacionSeleccionada = clasificaciones?.FirstOrDefault(c => c.Id == id);
         tarja.Clasificacion = clasificacionSeleccionada ?? new Clasificacion { Id = id };
+        if (selectedProductoId is not null && !ProductosFiltrados.Any(p => p.Id == selectedProductoId))
+        {
+            selectedProductoId = null;
+            tarja.Producto = null;
+        }
     }
 
     private bool IsSelectedClasificacion(int? id) => selectedClasificacionId.HasValue && selectedClasificacionId.Value == id;

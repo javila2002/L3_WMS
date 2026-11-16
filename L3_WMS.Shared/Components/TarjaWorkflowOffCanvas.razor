@@ -1,0 +1,102 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<Offcanvas @ref="offcanvas" Title="@Title" Placement="Placement.End">
+    <BodyTemplate>
+        <div class="d-flex flex-column gap-3" style="min-height:70vh">
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Folio de Tarja</label>
+                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@Folio" readonly />
+            </div>
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Tipo de Operación</label>
+                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@TipoOperacion" readonly />
+            </div>
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Clasificación</label>
+                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@Clasificacion" readonly />
+            </div>
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Producto</label>
+                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@Producto" readonly />
+            </div>
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Peso Total</label>
+                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@PesoTotal" readonly />
+            </div>
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Bultos Totales</label>
+                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@BultosTotales" readonly />
+            </div>
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Observaciones (obligatorio)</label>
+                <textarea class="form-control form-control-sm Inputs_Offcanvas @(notesInvalid ? "is-invalid" : string.Empty)" rows="4" @bind="observaciones" @bind:event="oninput"></textarea>
+            </div>
+            <div class="d-flex flex-column gap-2">
+                <button type="button" class="btn btn-primary w-100" disabled="@isBusy" @onclick="() => AcceptAsync(false)">@AcceptText</button>
+                @if (AllowReject)
+                {
+                    <button type="button" class="btn btn-danger w-100" disabled="@isBusy" @onclick="() => AcceptAsync(true)">Rechazar</button>
+                }
+                <button type="button" class="btn btn-secondary w-100" disabled="@isBusy" @onclick="CancelAsync">Cancelar</button>
+            </div>
+        </div>
+    </BodyTemplate>
+</Offcanvas>
+
+@code {
+    private Offcanvas offcanvas = default!;
+    private List<ToastMessage> messages = new();
+    private string observaciones = string.Empty;
+    private bool notesInvalid;
+    private bool isBusy;
+
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string AcceptText { get; set; } = "Enviar";
+    [Parameter] public bool AllowReject { get; set; }
+    [Parameter] public string Folio { get; set; } = string.Empty;
+    [Parameter] public string TipoOperacion { get; set; } = string.Empty;
+    [Parameter] public string Clasificacion { get; set; } = string.Empty;
+    [Parameter] public string Producto { get; set; } = string.Empty;
+    [Parameter] public string PesoTotal { get; set; } = string.Empty;
+    [Parameter] public string BultosTotales { get; set; } = string.Empty;
+    [Parameter] public EventCallback<(string Observaciones, bool Rejected)> OnAccept { get; set; }
+
+    public async Task ShowAsync()
+    {
+        observaciones = string.Empty;
+        notesInvalid = false;
+        isBusy = false;
+        await offcanvas.ShowAsync();
+    }
+
+    private async Task AcceptAsync(bool rejected)
+    {
+        if (string.IsNullOrWhiteSpace(observaciones))
+        {
+            notesInvalid = true;
+            messages.Add(new ToastMessage
+            {
+                Type = ToastType.Warning,
+                Title = "Observaciones requeridas",
+                HelpText = $"{DateTime.Now:t}",
+                Message = "Captura las observaciones."
+            });
+            return;
+        }
+        isBusy = true;
+        try
+        {
+            await OnAccept.InvokeAsync((observaciones.Trim(), rejected));
+        }
+        finally
+        {
+            isBusy = false;
+        }
+        await offcanvas.HideAsync();
+    }
+
+    private async Task CancelAsync() => await offcanvas.HideAsync();
+}

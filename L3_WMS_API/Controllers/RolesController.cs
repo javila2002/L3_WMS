@@ -40,7 +40,12 @@ namespace L3_WMS_API.Controllers
                             Id = p.Id,
                             ModuleName = p.ModuleName,
                             PrivilegeName = p.PrivilegeName,
-                            Description = p.Description
+                            Description = p.Description,
+                            ModuleType = p.ModuleType,
+                            CanExecute = p.CanExecute,
+                            CanCreate = p.CanCreate,
+                            CanModify = p.CanModify,
+                            CanDelete = p.CanDelete
                         }).ToList()
                 })
                 .ToListAsync();
@@ -291,7 +296,12 @@ namespace L3_WMS_API.Controllers
                         Id = p.Id,
                         ModuleName = p.ModuleName,
                         PrivilegeName = p.PrivilegeName,
-                        Description = p.Description
+                        Description = p.Description,
+                        ModuleType = p.ModuleType,
+                        CanExecute = p.CanExecute,
+                        CanCreate = p.CanCreate,
+                        CanModify = p.CanModify,
+                        CanDelete = p.CanDelete
                     }).ToList()
                 });
 

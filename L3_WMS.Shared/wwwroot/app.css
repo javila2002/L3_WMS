@@ -148,6 +148,27 @@ body {
 }
 
 
+.Title_Text_OffCanvas {
+    font-size: .80rem;
+    font-weight: bold;
+    display: flex;
+    color: #333333;
+    height: 28px;
+    line-height: 28px;
+    margin-top: 2px;
+    margin-bottom: 2px;
+    margin-left: 0px;
+    margin-right: 0px;
+    text-indent: 8px;
+}
+.Inputs_Offcanvas {
+    background-color: #f0f5f6;
+    border: 1px solid #9fb7bc;
+    font-size: .78em;
+    color: #383839;
+    font-weight: 400;
+}
+
 
 /* Left side with logistics image */
 .left-panel {
@@ -1212,7 +1233,7 @@ div[id^="DivWrapperADVWrks"] {
     padding: 0px !important;
     margin: 0px !important;
     min-width: 95px !important;
-    width: 95px !important;
+    width: 115px !important;
 }
 
 
@@ -1262,5 +1283,10 @@ div[id^="DivWrapperADVWrks"] {
     /* padding:8px; */
     width: 111px;
 
+}
+
+
+.offcanvas, .offcanvas-lg, .offcanvas-md, .offcanvas-sm, .offcanvas-xl, .offcanvas-xxl {
+    --bs-offcanvas-width: 500px;
 }
 

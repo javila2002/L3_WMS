@@ -1,0 +1,72 @@
+﻿@using BlazorBootstrap
+@using L3_WMS_Models
+@using L3_WMS.Shared.Services
+
+@inject IVehiculosService VehiculosService
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<Offcanvas @ref="offcanvas" Title="Nuevo Veh�culo" Placement="Placement.End">
+    <BodyTemplate>
+        <div class="d-flex flex-column gap-3" style="min-height:70vh">
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Descripci�n</label>
+                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" @bind="vehiculo.Nombre" @bind:event="oninput" />
+            </div>
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Placas</label>
+                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" @bind="vehiculo.Placas" @bind:event="oninput" />
+            </div>
+            <div class="d-flex flex-column gap-2">
+                <button type="button" class="btn btn-primary w-100" disabled="@isBusy" @onclick="AddAsync">Agregar</button>
+                <button type="button" class="btn btn-secondary w-100" disabled="@isBusy" @onclick="CancelAsync">Cancelar</button>
+            </div>
+        </div>
+    </BodyTemplate>
+</Offcanvas>
+
+@code {
+    private Offcanvas offcanvas = default!;
+    private List<ToastMessage> messages = new();
+    private Vehiculo vehiculo = new();
+    private bool isBusy;
+
+    [Parameter] public int? TransportistaId { get; set; }
+    [Parameter] public EventCallback<Vehiculo> OnSaved { get; set; }
+
+    public async Task ShowAsync()
+    {
+        vehiculo = new Vehiculo();
+        isBusy = false;
+        await offcanvas.ShowAsync();
+    }
+
+    private async Task AddAsync()
+    {
+        if (string.IsNullOrWhiteSpace(vehiculo.Nombre) || string.IsNullOrWhiteSpace(vehiculo.Placas))
+        {
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Campos requeridos", HelpText = $"{DateTime.Now:t}", Message = "Descripci�n y placas son requeridas." });
+            return;
+        }
+
+        isBusy = true;
+        try
+        {
+            vehiculo.TransportistaId = TransportistaId;
+            var saved = await VehiculosService.SaveRecordAsync(vehiculo);
+            if (saved is null)
+            {
+                messages.Add(new ToastMessage { Type = ToastType.Danger, Title = "Error", HelpText = $"{DateTime.Now:t}", Message = "No se pudo guardar el veh�culo." });
+                return;
+            }
+            await OnSaved.InvokeAsync(saved);
+            await offcanvas.HideAsync();
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task CancelAsync() => await offcanvas.HideAsync();
+}

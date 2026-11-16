@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -109,7 +109,15 @@ namespace L3_WMS_API.Controllers
                 return BadRequest();
             }
 
-            _context.Entry(producto).State = EntityState.Modified;
+            var clasificacionIds = (producto.Clasificaciones ?? new()).Where(c => c.Id != null).Select(c => c.Id!.Value).ToList();
+            var existente = await _context.Productos.Include(p => p.Clasificaciones).FirstOrDefaultAsync(p => p.Id == id);
+            if (existente == null)
+            {
+                return NotFound();
+            }
+
+            _context.Entry(existente).CurrentValues.SetValues(producto);
+            existente.Clasificaciones = await _context.Clasificaciones.Where(c => clasificacionIds.Contains(c.Id!.Value)).ToListAsync();
 
             try
             {
@@ -135,6 +143,24 @@ namespace L3_WMS_API.Controllers
         [HttpPost]
         public async Task<ActionResult<Producto>> PostProducto(Producto producto)
         {
+            var clasificacionIds = (producto.Clasificaciones ?? new()).Where(c => c.Id != null).Select(c => c.Id!.Value).ToList();
+
+            if (producto.Id is not null)
+            {
+                var existente = await _context.Productos.Include(p => p.Clasificaciones).FirstOrDefaultAsync(p => p.Id == producto.Id);
+                if (existente is not null)
+                {
+                    _context.Entry(existente).CurrentValues.SetValues(producto);
+                    if (clasificacionIds.Count > 0)
+                    {
+                        existente.Clasificaciones = await _context.Clasificaciones.Where(c => clasificacionIds.Contains(c.Id!.Value)).ToListAsync();
+                    }
+                    await _context.SaveChangesAsync();
+                    return CreatedAtAction("GetProducto", new { id = existente.Id }, existente);
+                }
+            }
+
+            producto.Clasificaciones = await _context.Clasificaciones.Where(c => clasificacionIds.Contains(c.Id!.Value)).ToListAsync();
             _context.Productos.Add(producto);
             await _context.SaveChangesAsync();
 

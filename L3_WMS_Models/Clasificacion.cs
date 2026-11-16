@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
@@ -19,9 +19,7 @@ namespace L3_WMS_Models
 
 
         [JsonIgnore]
-        public  int? ProductoId { get; set; } = null!;
-        [JsonIgnore]
-        public Producto? Producto { get; set; } = null!;
+        public List<Producto>? Productos { get; set; } = new();
 
 
     }

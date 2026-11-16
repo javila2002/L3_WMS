@@ -10,6 +10,7 @@
 @using Microsoft.JSInterop
 
 @inject IProductosService ProductosService;
+@inject IClasificacionService ClasificacionService;
 @inject IJSRuntime JSRuntime
 
 <PageTitle>Logistica 3 -Administracion de Productos</PageTitle>
@@ -45,6 +46,13 @@
                         <p>Nombre Corto:</p>
                         <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.NombreCorto</span>
                     </div>
+
+                    <div class="aw-field">
+                        <p>Clasificación:</p>
+                        <select class="form-control aw-imageconfig aw-imageconfig-user_area" disabled>
+                            <option>@(context.Clasificaciones?.FirstOrDefault()?.Nombre ?? "-- Sin clasificación --")</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div id="section" class="aw-section">
@@ -76,30 +84,6 @@
                         </div>
                     </div>
                 </div>
-
-                <div id="section" class="aw-section">
-                    <div class="aw-section-view-title ">
-                        <p>Clasificaciones</p>
-                    </div>
-
-                    <div class="aw-field">
-                        <AdvWrksListHierarchy TItem="Producto"
-                                              TChildItem="Clasificacion"
-                                              Parent="producto"
-                                              State="ListState.ReadOnly"
-                                              CRender="typeof(Clasificaciones)"
-                                              ModalContent="ClasificacionesModalContent"
-                                              HeaderIconCssClass="aw-imageconfig-embark"
-                                              HeaderTitle="Clasificaciones"
-                                              HeaderButtonText="Definir Clasificación">
-                            <ChildContent Context="ctxClasificacion">
-                                <div id="dv-clasificacion" class="w-100 aw-imageconfig aw-imageconfig-user_main p-0">
-                                    <p class="aw-field" style="text-indent:40px">Clasificación - (@ctxClasificacion.Item.Nombre)</p>
-                                </div>
-                            </ChildContent>
-                        </AdvWrksListHierarchy>
-                    </div>
-                </div>
             </AdvWrksViewer>
         </ContentView>
 
@@ -123,6 +107,17 @@
                                    class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
                                    @bind-Value="@context.NombreCorto"></TextInput>
                     </div>
+
+                        <div class="aw-field">
+                            <p>Clasificación:</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-user_area" @bind="selectedClasificacionId">
+                                <option value="">-- Selecciona clasificación --</option>
+                                @foreach (var c in clasificacionesCatalogo)
+                                {
+                                    <option value="@c.Id">@c.Nombre</option>
+                                }
+                            </select>
+                        </div>
                 </div>
 
                 <div id="section" class="aw-section">
@@ -165,31 +160,6 @@
                         </div>
                     </div>
                 </div>
-
-                <div id="section" class="aw-section">
-                    <div class="aw-section-view-title">
-                        <p>Clasificaciones</p>
-                    </div>
-
-                    <div class="aw-field">
-                        <AdvWrksListHierarchy TItem="Producto"
-                                              TChildItem="Clasificacion"
-                                              @ref="AdvListClasification"
-                                              Parent="producto"
-                                              State="ListState.Updating"
-                                              CRender="typeof(Clasificaciones)"
-                                              ModalContent="ClasificacionesModalContent"
-                                              HeaderIconCssClass="aw-imageconfig-embark"
-                                              HeaderTitle="Clasificaciones"
-                                              HeaderButtonText="Definir Clasificación">
-                            <ChildContent Context="ctxClasificacion">
-                                <div id="dv-clasificacion" class="w-100 aw-imageconfig aw-imageconfig-user_main p-0">
-                                    <p class="aw-field" style="text-indent:40px">Clasificación - (@ctxClasificacion.Item.Nombre)</p>
-                                </div>
-                            </ChildContent>
-                        </AdvWrksListHierarchy>
-                    </div>
-                </div>
             </AdvWrksEditer>
         </ContentEdit>
     </AdvWrksTabber>
@@ -203,6 +173,8 @@
     private AdvWrksEditer<Producto> editer = default!;
     private AdvWrksListHierarchy<Producto, Clasificacion>? AdvListClasification = default!;
     private Boolean isEditing = false;
+    private List<Clasificacion> clasificacionesCatalogo = new();
+    private int? selectedClasificacionId;
 
     private RenderFragment<Clasificacion> ClasificacionesModalContent => clasificaciones => @<Clasificaciones />;
 
@@ -224,9 +196,10 @@
         new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
     ];
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         SetToolbarState(AdvWrksTabber.TabType.list);
+        try { clasificacionesCatalogo = await ClasificacionService.GetAllRecordsAsync(); } catch { }
     }
 
     private async Task SelectedProducto(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<Producto> args)
@@ -239,12 +212,14 @@
     protected void DataProductChanged(Producto LoadedProducto)
     {
         producto = LoadedProducto;
+        selectedClasificacionId = producto.Clasificaciones?.FirstOrDefault()?.Id;
     }
 
     protected async Task newProducto()
     {
         isEditing = false;
         producto = new Producto();
+        selectedClasificacionId = null;
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = producto, tabType = AdvWrksTabber.TabType.edit });
     }
 
@@ -255,6 +230,11 @@
 
     private async Task DoSave()
     {
+        if (selectedClasificacionId is not null)
+        {
+            var sel = clasificacionesCatalogo.FirstOrDefault(c => c.Id == selectedClasificacionId);
+            producto.Clasificaciones = sel is null ? new List<Clasificacion>() : new List<Clasificacion> { sel };
+        }
         await editer.DoSave();
     }
 

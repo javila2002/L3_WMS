@@ -20,10 +20,13 @@
         @if (Mode is ShowMode.Complete or ShowMode.Top)
         {
             <div class="profile">
-                <div class="profile-avatar"></div>
+                <div class="profile-avatar" @onclick="NavigateToHome" role="button" tabindex="0" style="cursor: pointer;" title="Ir a Inicio"></div>
                 <div class="profile-info">
-                    <div class="nav-text text_color_azul_claro adjust_login_text">@userName</div>
-                    <div class="profile-role">@roleName</div>
+                    <div class="nav-text text_color_azul_claro adjust_login_text">@userName?.ToUpper()</div>
+                    @if (!string.IsNullOrWhiteSpace(roleName))
+                    {
+                        <div class="profile-role">@roleName.ToUpper()</div>
+                    }
                 </div>
             </div>
         }
@@ -64,9 +67,7 @@
         {
             if (await userSession.IsUserLoggedIn())
             {
-                userName = await userSession.GetUserName();
-                roleName = await userSession.GetRoleName();
-                StateHasChanged();
+                await RefreshUserAsync();
 
                 if (InitializeNotifications)
                 {
@@ -79,6 +80,18 @@
                // await LogoutUser();
             }
         }
+    }
+
+    public async Task RefreshUserAsync()
+    {
+        userName = await userSession.GetUserName();
+        roleName = await userSession.GetRoleName();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void NavigateToHome()
+    {
+        Navigation.NavigateTo("/Home");
     }
 
     private async Task StartNotificationsProcess()

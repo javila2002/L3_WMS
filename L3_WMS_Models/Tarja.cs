@@ -48,11 +48,11 @@ namespace L3_WMS_Models
         public Producto? Producto { get; set; }
 
 
-        [Required(ErrorMessage = "Selecciona la Clasificación asociado a la Tarja")]
+        [Required(ErrorMessage = "Selecciona la Clasificaciï¿½n asociado a la Tarja")]
         public int ClasificacionId { get; set; }
         public Clasificacion? Clasificacion { get; set; }
 
-        [Required(ErrorMessage = "Selecciona el cliente dueño del producto")]
+        [Required(ErrorMessage = "Selecciona el cliente dueï¿½o del producto")]
         public int CompaniaId { get; set; }
         public Compania? Compania { get; set; }
 
@@ -60,6 +60,15 @@ namespace L3_WMS_Models
         public virtual List<Embarque> Embarques { get; set; } = default!;
 
         public string Sello { get; set; } = string.Empty;
+
+        public int CantidadBultos { get; set; }
+
+
+        public float PesoTotal { get; set; }
+
+        public string OrdenCompra { get; set; } = string.Empty;
+
+        public string Contenedor { get; set; } = string.Empty;
 
         public string Observaciones { get; set; } = string.Empty;
 
@@ -72,12 +81,14 @@ namespace L3_WMS_Models
         private static readonly List<Stage<TarjaEstados>> StagesDefinition =
         [
             new Stage<TarjaEstados> { Id = 1, Descripcion = "Capturada", Status = TarjaEstados.Capturada, StageType = StageType.Incio },
-            new Stage<TarjaEstados> { Id = 2, Descripcion = "Validación", Status = TarjaEstados.Validacion, StageType = StageType.Fase },
+            new Stage<TarjaEstados> { Id = 2, Descripcion = "Validaciï¿½n", Status = TarjaEstados.Validacion, StageType = StageType.Fase },
             new Stage<TarjaEstados> { Id = 3, Descripcion = "Aplicada", Status = TarjaEstados.Aplicada, StageType = StageType.Fase },
             new Stage<TarjaEstados> { Id = 4, Descripcion = "Detenido", Status = TarjaEstados.Detenido, StageType = StageType.Fase },
             new Stage<TarjaEstados> { Id = 5, Descripcion = "Verificada", Status = TarjaEstados.Verificada, StageType = StageType.Fase },
             new Stage<TarjaEstados> { Id = 6, Descripcion = "Revaluada", Status = TarjaEstados.Revaluada, StageType = StageType.Fase },
-            new Stage<TarjaEstados> { Id = 7, Descripcion = "Cancelada", Status = TarjaEstados.Cancelada, StageType = StageType.Final }
+            new Stage<TarjaEstados> { Id = 7, Descripcion = "Cancelada", Status = TarjaEstados.Cancelada, StageType = StageType.Final },
+            new Stage<TarjaEstados> { Id = 8, Descripcion = "Inspeccion", Status = TarjaEstados.Inspeccion, StageType = StageType.Fase },
+            new Stage<TarjaEstados> { Id = 9, Descripcion = "Inicializada", Status = TarjaEstados.Inicializando, StageType = StageType.Fase }
         ];
 
         [NotMapped]
@@ -121,6 +132,7 @@ namespace L3_WMS_Models
         Detenido,
         Verificada,
         Revaluada,
-        Cancelada
+        Cancelada,
+        Inspeccion
     }
 }

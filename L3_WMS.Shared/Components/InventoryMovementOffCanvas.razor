@@ -1,0 +1,165 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<Offcanvas @ref="offcanvas" Title="Movimiento del Inventario" Placement="Placement.End">
+    <BodyTemplate>
+        <div class="d-flex flex-column align-items-center justify-content-center gap-3" style="min-height:70vh;display:@(isBusy ? "flex" : "none") !important">
+            <div class="spinner-border text-warning" role="status"></div>
+            <span class="fw-bold text-center">Ejecutando transacción...</span>
+        </div>
+        <div class="d-flex flex-column gap-3" style="min-height:70vh;display:@(isBusy ? "none" : "flex") !important">
+
+            <div>
+
+                <p style="
+        font-size: .75rem;
+        margin-left: 11px;
+        text-align: justify;
+        margin-bottom: 1px!important;
+        margin-top: 1px!Important;
+        margin-left: 11px; 
+        text-align:justify">
+                    Esta operación actualizará las existencias actuales del artículo en inventario. Por favor, revisa los datos capturados antes de confirmar, ya que los cambios se aplicarán de forma inmediata.
+                </p>
+            </div>
+
+
+            <div class="d-flex align-items-center gap-2 p-2 border rounded bg-light">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 64 64">
+                    <path fill="#ffa602" d="M28.667,7.723l-16,7.138C9.823,16.164,8,19.006,8,22.134v18.828c0,3.079,1.767,5.885,4.545,7.215l16,7.042c2.185,1.046,4.726,1.046,6.911,0l16-7.042C54.233,46.846,56,44.04,56,40.961V22.134c0-3.128-1.823-5.969-4.667-7.273l-16-7.138C33.217,6.753,30.783,6.753,28.667,7.723z"></path>
+                    <path fill="#ffc75e" d="M54.308,17.208c-0.772-0.985-1.791-1.804-2.975-2.347l-16-7.138c-2.116-0.97-4.55-0.97-6.667,0l-16,7.138c-1.455,0.667-2.636,1.739-3.45,3.043l20.72,8.449c1.26,0.514,2.676,0.492,3.919-0.061L54.308,17.208z"></path>
+                    <path fill="#ffeba8" d="M41.569,10.505L18.675,20.809c-0.703,0.332-1.149,1.042-1.145,1.82l0.128,27.802l6.264,2.757l-0.136-27.986c-0.006-0.774,0.435-1.483,1.133-1.819l22.464-10.284L41.569,10.505z"></path>
+                    <line x1="17.112" x2="23.112" y1="16.708" y2="14.011" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="3"></line>
+                </svg>
+                <div class="d-flex flex-column">
+                    <span class="fw-bold">@itemName</span>
+                    <small class="text-muted">Embarque: @itemEmbarque | Identificador: @itemIdentificador | Código: @itemCodigo | Lote: @itemLote</small>
+                </div>
+            </div>
+
+            
+
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Movimiento</label>
+                <select class="form-control form-control-sm Inputs_Offcanvas" @bind="transaction.Movimiento">
+                    @foreach (var movimiento in Enum.GetValues<Movimiento>())
+                    {
+                        <option value="@movimiento">@movimiento</option>
+                    }
+                </select>
+            </div>
+
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Cantidad actual: @currentQuantity</label>
+                <input type="number" min="1" class="form-control form-control-sm Inputs_Offcanvas @(quantityInvalid ? "is-invalid" : string.Empty)" @bind="transaction.Cantidad" @bind:event="oninput" />
+                <small class="text-muted">Cantidad resultante: @ResultingQuantity</small>
+            </div>
+
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Observaciones</label>
+                <textarea class="form-control form-control-sm Inputs_Offcanvas @(notesInvalid ? "is-invalid" : string.Empty)" rows="4" @bind="transaction.Observaciones" @bind:event="oninput"></textarea>
+            </div>
+
+            <div class="d-flex flex-column gap-2">
+                <button type="button" class="btn btn-primary w-100" @onclick="AcceptAsync">Aceptar</button>
+                <button type="button" class="btn btn-secondary w-100" @onclick="CancelAsync">Cancelar</button>
+            </div>
+        </div>
+    </BodyTemplate>
+</Offcanvas>
+
+@code {
+    private Offcanvas offcanvas = default!;
+    private InventoryItemTransaction transaction = new();
+    private int currentQuantity;
+    private string itemName = string.Empty;
+    private string itemEmbarque = "-";
+    private string itemIdentificador = "-";
+    private string itemCodigo = "-";
+    private string itemLote = "-";
+    private bool quantityInvalid;
+    private bool notesInvalid;
+    private bool isBusy;
+    private List<ToastMessage> messages = new();
+
+    private int ResultingQuantity => transaction.Movimiento == Movimiento.Entrada
+        ? currentQuantity + transaction.Cantidad
+        : currentQuantity - transaction.Cantidad;
+
+    [Parameter]
+    public EventCallback<InventoryItemTransaction> OnAccept { get; set; }
+
+    public async Task ShowAsync(InventarioItem? item, Usuario currentUser)
+    {
+        currentQuantity = item?.Estancia?.Cantidad ?? 0;
+        itemName = item?.Producto?.Nombre ?? item?.Nombre ?? "Sin item seleccionado";
+        itemEmbarque = item?.Identificador?.Embarque ?? "-";
+        itemIdentificador = item?.Identificador?.Nombre ?? "-";
+        itemCodigo = item?.Identificador?.Codigo ?? "-";
+        itemLote = item?.Identificador?.Lote ?? "-";
+        quantityInvalid = false;
+        notesInvalid = false;
+        isBusy = false;
+        transaction = new InventoryItemTransaction
+        {
+            InventarioItemId = item?.Id,
+            CreadaPorId = currentUser.Id,
+            CreadaPor = null,
+            Origen = Origen.Manual,
+            CreadaFecha = DateTime.Now
+        };
+        await offcanvas.ShowAsync();
+    }
+
+    private async Task AcceptAsync()
+    {
+        var errors = new List<string>();
+        quantityInvalid = transaction.Cantidad <= 0;
+        notesInvalid = string.IsNullOrWhiteSpace(transaction.Observaciones);
+
+        if (quantityInvalid)
+        {
+            errors.Add("La cantidad es obligatoria y debe ser mayor a 0.");
+        }
+        if (notesInvalid)
+        {
+            errors.Add("Las observaciones son obligatorias.");
+        }
+        if (!quantityInvalid && ResultingQuantity < 0)
+        {
+            quantityInvalid = true;
+            errors.Add("La cantidad resultante no puede ser negativa.");
+        }
+
+        if (errors.Count > 0)
+        {
+            messages.Add(new ToastMessage
+            {
+                Type = ToastType.Warning,
+                Title = "Campos obligatorios",
+                HelpText = $"{DateTime.Now:t}",
+                Message = string.Join(" ", errors)
+            });
+            return;
+        }
+
+        isBusy = true;
+        StateHasChanged();
+        try
+        {
+            await OnAccept.InvokeAsync(transaction);
+        }
+        finally
+        {
+            isBusy = false;
+        }
+        await offcanvas.HideAsync();
+    }
+
+    private async Task CancelAsync()
+    {
+        await offcanvas.HideAsync();
+    }
+}

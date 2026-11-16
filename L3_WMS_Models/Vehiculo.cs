@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
@@ -36,7 +36,6 @@ namespace L3_WMS_Models
         //public string Color { get; set; } = string.Empty;
         //public string NumeroEconomico { get; set; } = string.Empty;
 
-        [JsonIgnore]
         public int? TransportistaId { get; set; } = null!;
         [JsonIgnore]
         public Transportista? Transportista { get; set; } = null!;

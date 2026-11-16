@@ -142,6 +142,18 @@ namespace L3_WMS_API.Controllers
             //}
 
             _context.InventarioItems.Add(inventarioItem);
+
+            _context.InventoryItemTransactions.Add(new InventoryItemTransaction
+            {
+                InventarioItem = inventarioItem,
+                Nombre = inventarioItem.Nombre,
+                CreadaFecha = DateTime.Now,
+                Movimiento = Movimiento.Entrada,
+                Origen = Origen.Manual,
+                Cantidad = inventarioItem.Estancia?.Cantidad ?? 0,
+                Observaciones = "Entrada Manual"
+            });
+
             await _context.SaveChangesAsync();
 
             return CreatedAtAction("GetInventarioItem", new { id = inventarioItem.Id }, inventarioItem);

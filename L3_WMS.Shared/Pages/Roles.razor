@@ -1,0 +1,452 @@
+@page "/roles"
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS.Shared.Components;
+@using L3_WMS.Shared.Components.Helpers;
+@using BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using Microsoft.JSInterop
+
+@inject IRoleManagementService RoleManagementService;
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Logistica 3 - Administracion de Roles</PageTitle>
+
+<div class="d-flex container-fluid container-responsive p-1 track3 flex-column adjus-page-container">
+    <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
+
+    <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected">
+        <ContentList>
+            <ADVWrksGrid NameGrid="GrdRoles"
+                         Entity="new Role()"
+                         Service="RoleManagementService"
+                         Columns="@columnsDefinition"
+                         TItem="Role"
+                         OnRowSelection="@SelectedRole">
+            </ADVWrksGrid>
+        </ContentList>
+
+        <ContentView>
+            <AdvWrksViewer TItem="Role" Data="role" @ref="@viewer" DataChanged="@DataRoleChanged">
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Detalle del Rol</p>
+                    </div>
+                    <div class="aw-field">
+                        <p>Nombre del Rol:</p>
+                        <span class="aw-imageconfig aw-imageconfig-description">@context.Name</span>
+                    </div>
+                    <div class="aw-field">
+                        <p>Rol del Sistema:</p>
+                        <span class="aw-imageconfig aw-imageconfig-user_admin">@(context.SystemRole ? "Sí" : "No")</span>
+                    </div>
+                </div>
+
+                <div id="section-privs" class="aw-section mt-3">
+                    <div class="aw-section-view-title">
+                        <p>Privilegios</p>
+                    </div>
+                    @if (context.Privileges != null && context.Privileges.Count > 0)
+                    {
+                        <div class="roles-priv-table-wrapper">
+                            <table class="roles-priv-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Módulo</th>
+                                        <th>Tipo</th>
+                                        <th>Descripción</th>
+                                        <th class="text-center">Ejecutar</th>
+                                        <th class="text-center">Eliminar</th>
+                                        <th class="text-center">Modificar</th>
+                                        <th class="text-center">Crear</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var priv in context.Privileges)
+                                    {
+                                        <tr>
+                                            <td style="font-weight: 500; color: #103352;">@priv.PrivilegeName</td>
+                                            <td>@priv.ModuleName</td>
+                                            <td><span class="badge bg-light text-dark border">@priv.ModuleType</span></td>
+                                            <td style="color: #666;">@priv.Description</td>
+                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanExecute" disabled /></td>
+                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanDelete" disabled /></td>
+                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanModify" disabled /></td>
+                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanCreate" disabled /></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted">-- Sin privilegios asignados --</div>
+                    }
+                </div>
+            </AdvWrksViewer>
+        </ContentView>
+
+        <ContentEdit>
+            <AdvWrksEditer @ref="editer" TItem="Role" Data="role" Service="RoleManagementService"
+                           OnOverrideService="SaveRoleAsync" OnSuccessfulSave="OnSaveSuccessful">
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Información del Rol</p>
+                    </div>
+
+                    <div class="aw-field">
+                        <p>Nombre:</p>
+                        <TextInput Placeholder="Ej: Administrador" class="aw-imageconfig aw-imageconfig-description" @bind-Value="@context.Name"></TextInput>
+                    </div>
+                </div>
+
+                <div id="section-privs-edit" class="aw-section mt-3">
+                    <div class="aw-section-view-title">
+                        <p>Privilegios</p>
+                    </div>
+                    <div class="d-flex flex-row-reverse w-100">
+                        <button type="button" class="roles-priv-add-btn" @onclick="OpenAddPrivilegeModal">Agregar Privilegio</button>
+                    </div>
+                    <div class="roles-priv-table-wrapper">
+                        <table class="roles-priv-table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Módulo</th>
+                                    <th>Tipo</th>
+                                    <th>Descripción</th>
+                                    <th class="text-center">Ejecutar</th>
+                                    <th class="text-center">Eliminar</th>
+                                    <th class="text-center">Modificar</th>
+                                    <th class="text-center">Crear</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (context.Privileges == null || !context.Privileges.Any())
+                                {
+                                    <tr>
+                                        <td colspan="9" class="text-start" style="padding-left: 12px;">-- Sin registros --</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var priv in context.Privileges)
+                                    {
+                                        <tr>
+                                            <td style="font-weight: 500; color: #103352;">@priv.PrivilegeName</td>
+                                            <td>@priv.ModuleName</td>
+                                            <td><span class="badge bg-light text-dark border">@priv.ModuleType</span></td>
+                                            <td style="color: #666;">@priv.Description</td>
+                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanExecute" disabled /></td>
+                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanDelete" disabled /></td>
+                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanModify" disabled /></td>
+                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanCreate" disabled /></td>
+                                            <td class="text-center">
+                                                <button type="button" class="roles-priv-remove-btn" title="Quitar" @onclick="() => RemovePrivilege(priv)">x</button>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </AdvWrksEditer>
+        </ContentEdit>
+    </AdvWrksTabber>
+</div>
+
+<Modal @ref="addPrivilegeModal" IsVerticallyCentered="true" HeaderCssClass="roles-modal-header">
+    <HeaderTemplate>
+        <h1 class="m-0 roles-modal-title">Agregar Privilegio</h1>
+    </HeaderTemplate>
+    <BodyTemplate>
+        <div class="p-3">
+            <div class="mb-3">
+                <div class="aw-section-view-title"><p>Selecciona Privilegio:</p></div>
+                <select class="form-control" @bind="selectedPrivilegeId">
+                    <option value="0">-- Seleccionar --</option>
+                    @foreach (var p in AvailablePrivileges)
+                    {
+                        <option value="@p.Id">@p.ModuleName - @p.PrivilegeName</option>
+                    }
+                </select>
+            </div>
+            <div class="d-flex gap-2 flex-row-reverse">
+                <button type="button" class="roles-priv-add-btn" @onclick="AddSelectedPrivilege">Agregar</button>
+                <button type="button" class="roles-priv-add-btn" @onclick="CloseAddPrivilegeModal">Cancelar</button>
+            </div>
+        </div>
+    </BodyTemplate>
+</Modal>
+
+<AdvWorksModal @ref="deleteModal" />
+
+<style>
+    .roles-priv-table-wrapper { overflow-x: auto; width: 100%; margin-top: 8px; }
+    .roles-priv-table { width: 100%; border-collapse: collapse; font-size: 0.82em; margin-top: 8px; }
+    .roles-priv-table th { background-color: #F1F2F4; color: #103352; padding: 8px 10px; text-align: left; font-weight: bold; white-space: nowrap; border-bottom: 2px solid #E1E1E1; }
+    .roles-priv-table td { padding: 8px; border-bottom: 1px solid #E1E1E1; vertical-align: middle; color: #333; background-color: #fff; }
+    .roles-priv-table tr:nth-child(even) td { background-color: #F9F9F9; }
+    .roles-priv-add-btn { background-color: #FD734B; color: #fff; border: none; border-radius: 8px; padding: 6px 16px; font-size: 0.85em; font-weight: bold; cursor: pointer; }
+    .roles-priv-add-btn:hover { background-color: #e25e36; }
+    .roles-priv-remove-btn { background-color: #D11A45; color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-size: 0.8em; }
+    .roles-modal-header { background: #844F00 !important; justify-content: space-between; }
+    .roles-modal-title { font-size: .95em; color: #FFFFFF; }
+    .form-check-input:checked { background-color: #844F00 !important; border-color: #844F00 !important; }
+</style>
+
+@code {
+    private Role role = new();
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksViewer<Role> viewer = default!;
+    private AdvWrksEditer<Role> editer = default!;
+    private Boolean isEditing = false;
+    private bool IsSystemRole => role?.SystemRole == true;
+
+    private Modal addPrivilegeModal = default!;
+    private AdvWorksModal deleteModal = default!;
+    private List<Privilege> catalogPrivileges = new();
+    private int selectedPrivilegeId = 0;
+    private List<int?> originalPrivilegeIds = new();
+
+    private IEnumerable<Privilege> AvailablePrivileges =>
+        catalogPrivileges.Where(c => role.Privileges == null || !role.Privileges.Any(p => p.Id == c.Id));
+
+    private List<KeyValuePair<String, String>> columnsDefinition = new()
+    {
+        new KeyValuePair<String,string>("Folio","Id"),
+        new KeyValuePair<String,string>("Nombre","Name"),
+        new KeyValuePair<String,string>("Rol del Sistema","SystemRole")
+    };
+
+    private List<ToolbarButton> toolbarButtons =
+    [
+        new ToolbarButton { ButtonId = "add", Text = "Agregar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-AddIcon", IsEnabled = true },
+        new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-DeleteIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-EditIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
+    ];
+
+    protected override void OnInitialized()
+    {
+        SetToolbarState(AdvWrksTabber.TabType.list);
+    }
+
+    private async Task SelectedRole(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<Role> args)
+    {
+        role = args.Item;
+        role.Privileges ??= new List<Privilege>();
+
+        SetToolbarState(AdvWrksTabber.TabType.view);
+        await viewer.SetData(role);
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = role, tabType = AdvWrksTabber.TabType.view });
+    }
+
+    protected void DataRoleChanged(Role loadedRole)
+    {
+        role = loadedRole;
+    }
+
+    private async Task NewRole()
+    {
+        isEditing = false;
+        role = new Role { Privileges = new List<Privilege>() };
+        originalPrivilegeIds = new();
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = role, tabType = AdvWrksTabber.TabType.edit });
+    }
+
+    private async Task OpenAddPrivilegeModal()
+    {
+        if (catalogPrivileges.Count == 0)
+        {
+            catalogPrivileges = await RoleManagementService.GetAllPrivilegesAsync() ?? new();
+        }
+
+        selectedPrivilegeId = 0;
+        await addPrivilegeModal.ShowAsync();
+    }
+
+    private async Task CloseAddPrivilegeModal()
+    {
+        await addPrivilegeModal.HideAsync();
+    }
+
+    private async Task AddSelectedPrivilege()
+    {
+        var privilege = catalogPrivileges.FirstOrDefault(p => p.Id == selectedPrivilegeId);
+        if (privilege is null)
+        {
+            await JSRuntime.InvokeVoidAsync("alert", "Debes seleccionar un privilegio válido.");
+            return;
+        }
+
+        role.Privileges ??= new List<Privilege>();
+        role.Privileges.Add(privilege);
+        await CloseAddPrivilegeModal();
+        StateHasChanged();
+    }
+
+    private void RemovePrivilege(Privilege priv)
+    {
+        role.Privileges?.Remove(priv);
+        StateHasChanged();
+    }
+
+    private async Task SaveRoleAsync(TrayFetchArgs args)
+    {
+        var privilegeIds = role.Privileges?.Select(p => p.Id).ToList() ?? new List<int?>();
+
+        // The API stores privileges through dedicated endpoints; send the role without its graph.
+        var plainRole = new Role { Id = role.Id, Name = role.Name, Nombre = role.Name, SystemRole = false };
+
+        if (!isEditing)
+        {
+            var newId = await RoleManagementService.SaveNewRoleAsync(plainRole, privilegeIds);
+            if (newId is not null)
+            {
+                role.Id = newId;
+                args.value = role;
+            }
+            return;
+        }
+
+        plainRole.SystemRole = role.SystemRole;
+        if (!await RoleManagementService.UpdateRoleAsync(plainRole))
+        {
+            return;
+        }
+
+        foreach (var id in privilegeIds.Except(originalPrivilegeIds))
+        {
+            await RoleManagementService.AddPrivilegeToRole(role.Id, id);
+        }
+
+        foreach (var id in originalPrivilegeIds.Except(privilegeIds))
+        {
+            await RoleManagementService.RemovePrivilegeFromRole(role.Id, id);
+        }
+
+        args.value = role;
+    }
+
+    private async Task PerformDeleteAsync()
+    {
+        if (IsSystemRole)
+        {
+            return;
+        }
+
+        var confirm = await deleteModal.ConfirmAsync("Confirmar Eliminación", "¿Está seguro de que desea eliminar este Rol?");
+        if (!confirm)
+        {
+            return;
+        }
+
+        if (await RoleManagementService.DeleteRoleAsync(role.Id))
+        {
+            await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = role, tabType = AdvWrksTabber.TabType.list });
+            SetToolbarState(AdvWrksTabber.TabType.list);
+        }
+        else
+        {
+            await JSRuntime.InvokeVoidAsync("alert", "No se pudo eliminar el Rol.");
+        }
+    }
+
+    public Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        SetToolbarState(args.tabType);
+        return Task.CompletedTask;
+    }
+
+    private async Task OnSaveSuccessful()
+    {
+        isEditing = false;
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = role, tabType = AdvWrksTabber.TabType.list });
+        SetToolbarState(AdvWrksTabber.TabType.list);
+    }
+
+    private async Task CancelEditAsync()
+    {
+        isEditing = false;
+        SetToolbarState(AdvWrksTabber.TabType.list);
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = role, tabType = AdvWrksTabber.TabType.list });
+    }
+
+    private async Task OnToolbarButtonClicked(ToolbarButton button)
+    {
+        switch (button.ButtonId)
+        {
+            case "add":
+                await NewRole();
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                break;
+            case "delete":
+                await PerformDeleteAsync();
+                break;
+            case "update":
+                await editer.DoSave();
+                break;
+            case "edit":
+                if (!IsSystemRole)
+                {
+                    isEditing = true;
+                    originalPrivilegeIds = role.Privileges?.Select(p => p.Id).ToList() ?? new();
+                    SetToolbarState(AdvWrksTabber.TabType.edit);
+                    await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = role, tabType = AdvWrksTabber.TabType.edit });
+                }
+                break;
+            case "cancel":
+                await CancelEditAsync();
+                break;
+        }
+    }
+
+    private void SetToolbarState(AdvWrksTabber.TabType modeTab)
+    {
+        if (modeTab == AdvWrksTabber.TabType.edit)
+        {
+            UpdateButton("add", false);
+            UpdateButton("delete", false);
+            UpdateButton("update", true);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", true);
+            return;
+        }
+
+        if (modeTab == AdvWrksTabber.TabType.list)
+        {
+            UpdateButton("add", true);
+            UpdateButton("delete", false);
+            UpdateButton("update", false);
+            UpdateButton("edit", false);
+            UpdateButton("cancel", false);
+            return;
+        }
+
+        if (modeTab == AdvWrksTabber.TabType.view)
+        {
+            UpdateButton("add", true);
+            UpdateButton("delete", !IsSystemRole);
+            UpdateButton("update", false);
+            UpdateButton("edit", !IsSystemRole);
+            UpdateButton("cancel", true);
+        }
+    }
+
+    private void UpdateButton(string buttonId, bool isEnabled)
+    {
+        var button = toolbarButtons.FirstOrDefault(b => b.ButtonId == buttonId);
+        if (button is not null)
+        {
+            button.IsEnabled = isEnabled;
+            StateHasChanged();
+        }
+    }
+}
