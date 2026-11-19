@@ -40,7 +40,7 @@
                     </div>
                     <div class="aw-field">
                         <p>Nombre:</p>
-                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Nombre</span>
+                        <span class="aw-imageconfig aw-imageconfig-text">@context.Nombre</span>
                     </div>
                 </div>
             </AdvWrksViewer>
@@ -50,11 +50,11 @@
             <AdvWrksEditer @ref="editer" TItem="ItemEstado" Data="estado"  Service="ItemEstadoService" OnSuccessfulSave="SuccessfulSave">
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>Configuración del Estado</p>
+                        <p>ConfiguraciÃ³n del Estado</p>
                     </div>
                     <div class="aw-field">
                         <p>Nombre:</p>
-                        <TextInput Placeholder="Nombre del estado" class="aw-imageconfig aw-imageconfig-Producto" @bind-Value="@context.Nombre"></TextInput>
+                        <TextInput Placeholder="Nombre del estado" class="aw-imageconfig aw-imageconfig-text" @bind-Value="@context.Nombre"></TextInput>
                     </div>
                 </div>
             </AdvWrksEditer>
@@ -164,7 +164,7 @@
                 SetToolbarState(AdvWrksTabber.TabType.list);
                 break;
             default:
-                await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {button.ButtonId}");
+                await JSRuntime.InvokeVoidAsync("alert", $"AcciÃ³n no reconocida: {button.ButtonId}");
                 break;
         }
     }

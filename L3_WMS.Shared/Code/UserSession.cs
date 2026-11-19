@@ -1,4 +1,6 @@
-﻿using L3_WMS.Shared.Pages;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using L3_WMS.Shared.Services;
 using L3_WMS_Models;
 
@@ -12,129 +14,198 @@ namespace L3_WMS.Shared.Code
         public const string RoleNameKey = "RoleName";
         public const string PrivilegesKey = "Privileges";
         public const string DeviceTokenKey = "DeviceToken";
+        public const string IsSystemRoleKey = "IsSystemRole";
 
-        [Obsolete("Use Get Function")]
         public bool IsLogged { get; private set; } = false;
-        [Obsolete("Use Get Function")]
         public string UserID { get; private set; } = "";
-        [Obsolete("Use Get Function")]
         public string UserName { get; private set; } = "";
-        [Obsolete("Use Get Function")]
         public string UserEmail { get; private set; } = "";
-        [Obsolete("Use Get Function")]
         public string RoleName { get; private set; } = "";
-        [Obsolete("Use Get Function")]
         public List<string> Privileges { get; private set; } = new List<string>();
-        [Obsolete("Use Get Function")]
         public string DeviceToken { get; private set; } = "";
+        public bool IsSystemRole { get; private set; } = false;
 
         private ISessionManager _sessionManager = null!;
+
+        public UserSession()
+        {
+        }
 
         public UserSession(ISessionManager sessionManager)
         {
             _sessionManager = sessionManager;
         }
 
-        public async Task SaveNewUserSessionAsync(Usuario user)
+        public void SetSessionManager(ISessionManager sessionManager)
         {
-            //Clear all data from previous sessions
-            await EndSessionAsync();
-
-            //Saving data to session
-            await _sessionManager.SetDataAsync(UserIDKey, user.Id.ToString()!);
-            await _sessionManager.SetDataAsync(UserNameKey, user.NombreCompleto);
-            await _sessionManager.SetDataAsync(UserEmailKey, user.Email);
-            await _sessionManager.SetDataAsync(RoleNameKey, user.Rol.Name);
-
-            List<string> privileges = new();
-            foreach (Privilege privilege in user.Rol.Privileges)
-            {
-                privileges.Add($"{privilege.ModuleName}.{privilege.PrivilegeName}");
-            }
-            await _sessionManager.SetDataListAsync(PrivilegesKey, privileges);
-
-            //await LoadSessionAsync();
+            _sessionManager = sessionManager;
         }
 
-        [Obsolete("Read individual properties. No need to load session.")]
+        public async Task SaveNewUserSessionAsync(Usuario user)
+        {
+            // Clear all data from previous sessions
+            await EndSessionAsync();
+
+            if (_sessionManager != null && user != null)
+            {
+                // Saving data to session
+                await _sessionManager.SetDataAsync(UserIDKey, user.Id.ToString());
+                await _sessionManager.SetDataAsync(UserNameKey, user.NombreCompleto ?? "");
+                await _sessionManager.SetDataAsync(UserEmailKey, user.Email ?? "");
+                await _sessionManager.SetDataAsync(RoleNameKey, user?.Rol?.Name ?? "");
+                await _sessionManager.SetDataAsync(IsSystemRoleKey, (user?.Rol?.SystemRole == true).ToString());
+
+                List<string> privileges = new();
+                if (user?.Rol?.SystemRole == true)
+                {
+                    foreach (ModuleName mod in Enum.GetValues(typeof(ModuleName)))
+                    {
+                        privileges.Add($"{mod}.CanCreate");
+                        privileges.Add($"{mod}.CanRead");
+                        privileges.Add($"{mod}.CanExecute");
+                        privileges.Add($"{mod}.CanModify");
+                        privileges.Add($"{mod}.CanDelete");
+                    }
+                }
+                else if (user?.Rol?.Privileges != null)
+                {
+                    foreach (Privilege privilege in user.Rol.Privileges)
+                    {
+                        privileges.Add($"{privilege.ModuleName}.{privilege.Name}");
+                        if (privilege.CanCreate) privileges.Add($"{privilege.ModuleName}.CanCreate");
+                        if (privilege.CanExecute)
+                        {
+                            privileges.Add($"{privilege.ModuleName}.CanExecute");
+                            privileges.Add($"{privilege.ModuleName}.CanRead");
+                        }
+                        if (privilege.CanModify) privileges.Add($"{privilege.ModuleName}.CanModify");
+                        if (privilege.CanDelete) privileges.Add($"{privilege.ModuleName}.CanDelete");
+                    }
+                }
+                await _sessionManager.SetDataListAsync(PrivilegesKey, privileges);
+
+                await LoadSessionAsync();
+            }
+        }
+
         public async Task<bool> LoadSessionAsync()
         {
-            //UserID = await _sessionManager.GetDataAsync(UserIDKey) ?? string.Empty;
-            //UserName = await _sessionManager.GetDataAsync(UserNameKey) ?? string.Empty;
-            //UserEmail = await _sessionManager.GetDataAsync(UserEmailKey) ?? string.Empty;
-            //RoleName = await _sessionManager.GetDataAsync(RoleNameKey) ?? string.Empty;
-            //DeviceToken = await _sessionManager.GetDataAsync(DeviceTokenKey) ?? string.Empty;
-            //Privileges = await _sessionManager.GetDataListAsync(PrivilegesKey);
-            //if (string.IsNullOrWhiteSpace(UserID))
-            //{
-            //    IsLogged = false;
-                
-            //}
-            //else
-            //{
-            //    IsLogged = true;
-            //}
-            //return IsLogged;
-            throw new NotImplementedException();
+            if (_sessionManager == null)
+            {
+                IsLogged = false;
+                return false;
+            }
+
+            UserID = await _sessionManager.GetDataAsync(UserIDKey) ?? string.Empty;
+            UserName = await _sessionManager.GetDataAsync(UserNameKey) ?? string.Empty;
+            UserEmail = await _sessionManager.GetDataAsync(UserEmailKey) ?? string.Empty;
+            RoleName = await _sessionManager.GetDataAsync(RoleNameKey) ?? string.Empty;
+            DeviceToken = await _sessionManager.GetDataAsync(DeviceTokenKey) ?? string.Empty;
+            Privileges = await _sessionManager.GetDataListAsync(PrivilegesKey) ?? new List<string>();
+            var isSys = await _sessionManager.GetDataAsync(IsSystemRoleKey);
+            IsSystemRole = !string.IsNullOrEmpty(isSys) && bool.TryParse(isSys, out var systemVal) && systemVal;
+
+            if (string.IsNullOrWhiteSpace(UserID))
+            {
+                IsLogged = false;
+            }
+            else
+            {
+                IsLogged = true;
+            }
+            return IsLogged;
         }
 
         public async Task SetDeviceToken(string newToken)
         {
-            await _sessionManager.SetDataAsync(DeviceTokenKey, newToken);
+            if (_sessionManager != null)
+            {
+                await _sessionManager.SetDataAsync(DeviceTokenKey, newToken);
+            }
+            DeviceToken = newToken;
         }
 
         public async Task EndSessionAsync()
         {
-            await _sessionManager.DeleteDataAsync(UserIDKey);
-            await _sessionManager.DeleteDataAsync(UserNameKey);
-            await _sessionManager.DeleteDataAsync(UserEmailKey);
-            await _sessionManager.DeleteDataAsync(RoleNameKey);
-            await _sessionManager.DeleteDataAsync(DeviceTokenKey);
-            await _sessionManager.DeleteDataAsync(PrivilegesKey);
+            IsLogged = false;
+            UserID = "";
+            UserName = "";
+            UserEmail = "";
+            RoleName = "";
+            DeviceToken = "";
+            Privileges.Clear();
+            IsSystemRole = false;
+
+            if (_sessionManager != null)
+            {
+                await _sessionManager.DeleteDataAsync(UserIDKey);
+                await _sessionManager.DeleteDataAsync(UserNameKey);
+                await _sessionManager.DeleteDataAsync(UserEmailKey);
+                await _sessionManager.DeleteDataAsync(RoleNameKey);
+                await _sessionManager.DeleteDataAsync(DeviceTokenKey);
+                await _sessionManager.DeleteDataAsync(PrivilegesKey);
+                await _sessionManager.DeleteDataAsync(IsSystemRoleKey);
+            }
         }
 
-        // These properties will always get the up to date value
+        // Backward compatibility helper methods
         public async Task<bool> IsUserLoggedIn()
         {
-            if (string.IsNullOrWhiteSpace(await GetUserID()))
-            {
-                return false;
-
-            }
-            else
-            {
-                return true;
-            }
+            return await LoadSessionAsync();
         }
 
         public async Task<string> GetUserID()
         {
-            return await _sessionManager.GetDataAsync(UserIDKey) ?? string.Empty;
+            if (string.IsNullOrEmpty(UserID) && _sessionManager != null)
+            {
+                UserID = await _sessionManager.GetDataAsync(UserIDKey) ?? string.Empty;
+            }
+            return UserID;
         }
 
         public async Task<string> GetUserName()
         {
-            return await _sessionManager.GetDataAsync(UserNameKey) ?? string.Empty;
+            if (string.IsNullOrEmpty(UserName) && _sessionManager != null)
+            {
+                UserName = await _sessionManager.GetDataAsync(UserNameKey) ?? string.Empty;
+            }
+            return UserName;
         }
 
         public async Task<string> GetUserEmail()
         {
-            return await _sessionManager.GetDataAsync(UserEmailKey) ?? string.Empty;
+            if (string.IsNullOrEmpty(UserEmail) && _sessionManager != null)
+            {
+                UserEmail = await _sessionManager.GetDataAsync(UserEmailKey) ?? string.Empty;
+            }
+            return UserEmail;
         }
 
         public async Task<string> GetRoleName()
         {
-            return await _sessionManager.GetDataAsync(RoleNameKey) ?? string.Empty;
+            if (string.IsNullOrEmpty(RoleName) && _sessionManager != null)
+            {
+                RoleName = await _sessionManager.GetDataAsync(RoleNameKey) ?? string.Empty;
+            }
+            return RoleName;
         }
 
         public async Task<string> GetDeviceToken()
         {
-            return await _sessionManager.GetDataAsync(DeviceTokenKey) ?? string.Empty;
+            if (string.IsNullOrEmpty(DeviceToken) && _sessionManager != null)
+            {
+                DeviceToken = await _sessionManager.GetDataAsync(DeviceTokenKey) ?? string.Empty;
+            }
+            return DeviceToken;
         }
 
         public async Task<List<string>> GetPrivileges()
         {
-            return await _sessionManager.GetDataListAsync(PrivilegesKey);
+            if ((Privileges == null || Privileges.Count == 0) && _sessionManager != null)
+            {
+                Privileges = await _sessionManager.GetDataListAsync(PrivilegesKey) ?? new List<string>();
+            }
+            return Privileges ?? new List<string>();
         }
     }
 }

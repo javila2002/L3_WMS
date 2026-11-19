@@ -27,7 +27,7 @@
 @inject IJSRuntime JSRuntime
 
 
-<PageTitle>Logistica 3 - Administraci髇 de Tarjas</PageTitle>
+<PageTitle>Logistica 3 - Administraci贸n de Tarjas</PageTitle>
 
 <div class="d-flex container-fluid container-responsive p-1 flex-column aw-fill-height">
     <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
@@ -48,27 +48,27 @@
             <AdvWrksViewer TItem="Tarja" Data="tarja" @ref="viewer" DataChanged="@DataTarjaChanged">
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>Informaci髇 General</p>
+                        <p>Informaci贸n General</p>
                     </div>
                     <div class="aw-field">
                         <p>Nombre/Folio:</p>
-                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Nombre</span>
+                        <span class="aw-imageconfig aw-imageconfig-identificador">@context.Nombre</span>
                     </div>
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
-                            <p>Fecha Creaci髇:</p>
+                            <p>Fecha Creaci贸n:</p>
                             <span class="aw-imageconfig aw-imageconfig-user_main">@context.Creada.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
                         </div>
                         <div class="aw-holder-col">
-                            <p>Tipo Operaci髇:</p>
-                            <span class="aw-imageconfig aw-imageconfig-user_tipoUsuario">@context.TarjaTipoOperacion?.Nombre</span>
+                            <p>Tipo Operaci贸n:</p>
+                            <span class="aw-imageconfig aw-imageconfig-operacion">@context.TarjaTipoOperacion?.Nombre</span>
                         </div>
                     </div>
                 </div>
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>Detalles de Operaci髇</p>
+                        <p>Detalles de Operaci贸n</p>
                     </div>
                     <div class="aw-field">
                         <p>Transportista:</p>
@@ -77,11 +77,11 @@
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Fecha/Hora Inicio:</p>
-                            <span class="aw-imageconfig aw-imageconfig-user_main">@context.FechaHoraInicio.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
+                            <span class="aw-imageconfig aw-imageconfig-tiempo">@context.FechaHoraInicio.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
                         </div>
                         <div class="aw-holder-col">
-                            <p>Fecha/Hora T閞mino:</p>
-                            <span class="aw-imageconfig aw-imageconfig-user_main">@context.FechaHoraTermino.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
+                            <p>Fecha/Hora T茅rmino:</p>
+                            <span class="aw-imageconfig aw-imageconfig-tiempo">@context.FechaHoraTermino.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
                         </div>
                     </div>
                 </div>
@@ -96,12 +96,12 @@
                             <span class="aw-imageconfig aw-imageconfig-Producto">@context.Producto?.Nombre</span>
                         </div>
                         <div class="aw-holder-col">
-                            <p>Clasificaci髇:</p>
-                            <span class="aw-imageconfig aw-imageconfig-Clasification">@context.Clasificacion?.Nombre</span>
+                            <p>Clasificaci贸n:</p>
+                            <span class="aw-imageconfig aw-imageconfig-clasificacion">@context.Clasificacion?.Nombre</span>
                         </div>
                     </div>
                     <div class="aw-field">
-                        <p>Estado Mercanc韆:</p>
+                        <p>Estado Mercanc铆a:</p>
                         <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto"></span>
                     </div>
                 </div>
@@ -146,7 +146,7 @@
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>Informaci髇 Adicional</p>
+                        <p>Informaci贸n Adicional</p>
                     </div>
                     <div class="aw-field">
                         <p>Sello:</p>
@@ -165,15 +165,15 @@
                 <div id="section" class="aw-section">
                   
                     <div class="aw-section-view-title">
-                        <p>Informaci髇 General</p>
+                        <p>Informaci贸n General</p>
                     </div>
 
 
 
                     <div class="aw-field">
-                        <p>Tipo Operaci髇:</p>
-                        <select class="form-control aw-imageconfig aw-imageconfig-user_tipoUsuario" @onchange="OnTipoOperacionChangedAsync">
-                            <option value="0">-- Selecciona el tipo de Operaci髇 --</option>
+                        <p>Tipo Operaci贸n:</p>
+                        <select class="form-control aw-imageconfig aw-imageconfig-operacion" @onchange="OnTipoOperacionChangedAsync">
+                            <option value="0">-- Selecciona el tipo de Operaci贸n --</option>
                             @if (tiposOperacion is not null)
                             {
                                 @foreach (var tipo in tiposOperacion)
@@ -189,7 +189,7 @@
                             <div class="aw-field">
                                 <p>Folio:</p>
                                 <TextInput id="tarjaFolioInput"
-                                           class="aw-imageconfig aw-imageconfig-Produto"
+                                           class="aw-imageconfig aw-imageconfig-identificador"
                                            @bind-Value="folioMasked"
                                            Disabled="true"></TextInput>
                             </div>
@@ -198,7 +198,7 @@
                             <div class="aw-field">
                                 <p>Estado:</p>
                                 <TextInput id="tarjaEstadoInput"
-                                           class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                           class="aw-imageconfig aw-imageconfig-estado"
                                            @bind-Value="tarjaStatusText"
                                            Disabled="true"></TextInput>
                             </div>
@@ -209,7 +209,7 @@
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>Operaci髇es de Maniobra</p>
+                        <p>Operaci贸nes de Maniobra</p>
                     </div>
                     <div class="aw-field">
                         <p>Transportista:</p>
@@ -228,7 +228,7 @@
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Operador:</p>
-                            <select class="form-control aw-imageconfig aw-imageconfig-user_company" @onchange="OnOperadorChanged">
+                            <select class="form-control aw-imageconfig aw-imageconfig-person" @onchange="OnOperadorChanged">
                                 <option value="0">-- Selecciona Operador --</option>
                                 @if (operadores is not null)
                                 {
@@ -240,9 +240,9 @@
                             </select>
                         </div>
                         <div class="aw-holder-col">
-                            <p>Veh韈ulo:</p>
-                            <select class="form-control aw-imageconfig aw-imageconfig-user_company" @onchange="OnVehiculoChanged">
-                                <option value="0">-- Selecciona Veh韈ulo --</option>
+                            <p>Veh铆culo:</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-vehiculo" @onchange="OnVehiculoChanged">
+                                <option value="0">-- Selecciona Veh铆culo --</option>
                                 @if (vehiculos is not null)
                                 {
                                     @foreach (var vehiculo in vehiculos)
@@ -264,7 +264,7 @@
              <div id="section" class="aw-section">
 
                     <div class="aw-section-view-title">
-                        <p>Fechas de Mani骲ra</p>
+                        <p>Fechas de Mani贸bra</p>
                     </div>
              
                     <div class="aw-holder-row">
@@ -272,15 +272,15 @@
                          <div class="aw-holder-col">
                             <p>Fecha/Hora Inicio:</p>
                             <TextInput id="tarjaFechaInicioInput"
-                                       class="aw-imageconfig aw-imageconfig-user_main"
+                                       class="aw-imageconfig aw-imageconfig-tiempo"
                                        @bind-Value="fechaHoraInicioText"
                                        Disabled="true"></TextInput>
                          </div>
                          
                          <div class="aw-holder-col">
-                                   <p>Fecha/Hora T閞mino:</p>
+                                   <p>Fecha/Hora T茅rmino:</p>
                         <TextInput id="tarjaFechaTerminoInput"
-                                   class="aw-imageconfig aw-imageconfig-user_main"
+                                   class="aw-imageconfig aw-imageconfig-tiempo"
                                    @bind-Value="fechaHoraTerminoText"
                                    Disabled="true"></TextInput>
                           </div>
@@ -314,9 +314,9 @@
                             </select>
                         </div>
                         <div class="aw-holder-col">
-                            <p>Clasificaci髇:</p>
-                            <select class="form-control aw-imageconfig aw-imageconfig-Clasification" @onchange="OnClasificacionChanged">
-                                <option value="0">-- Selecciona Clasificaci髇 --</option>
+                            <p>Clasificaci贸n:</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-clasificacion" @onchange="OnClasificacionChanged">
+                                <option value="0">-- Selecciona Clasificaci贸n --</option>
                                 @if (clasificaciones is not null)
                                 {
                                     @foreach (var clasificacion in clasificaciones)
@@ -365,7 +365,7 @@
                                                     disabled="@(ctxEmbarque.Item?.CargoItems is null || ctxEmbarque.Item.CargoItems.Count == 0)">
                                                 <p class="aw-imageconfig aw-imageconfig-magic_icon_macro toolbar_color_drkorange_text"
                                                    style="text-decoration:underline;cursor:pointer;padding-left:1.05em;background-position-x:0px;opacity:@((ctxEmbarque.Item?.CargoItems is null || ctxEmbarque.Item.CargoItems.Count == 0) ? "0.6" : "1")">
-                                                    Asignar Almac閚
+                                                    Asignar Almac茅n
                                                 </p>
                                             </button>
                                             
@@ -544,11 +544,11 @@
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>Informaci髇 Adicional</p>
+                        <p>Informaci贸n Adicional</p>
                     </div>
                     <div class="aw-field">
                         <p>Sello:</p>
-                        <TextInput Placeholder="N鷐ero de sello" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Sello"></TextInput>
+                        <TextInput Placeholder="N煤mero de sello" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Sello"></TextInput>
                     </div>
                     <div class="aw-field">
                         <p>Observaciones:</p>
@@ -640,7 +640,7 @@
     {
         new KeyValuePair<String,String>("Folio","Id"),
         new KeyValuePair<String,String>("Nombre","Nombre"),
-        new KeyValuePair<String,String>("Tipo Operaci髇","TarjaTipoOperacion.Nombre"),
+        new KeyValuePair<String,String>("Tipo Operaci贸n","TarjaTipoOperacion.Nombre"),
         new KeyValuePair<String,String>("Transportista","Transportista.NombreComercial"),
         new KeyValuePair<String,String>("Producto","Producto.Nombre"),
         new KeyValuePair<String,String>("Fecha Inicio","FechaHoraInicio"),
@@ -950,7 +950,7 @@
                 SetToolbarState(AdvWrksTabber.TabType.list);
                 break;
             default:
-                await JSRuntime.InvokeVoidAsync("alert", $"Acci髇 no reconocida: {button.ButtonId}");
+                await JSRuntime.InvokeVoidAsync("alert", $"Acci贸n no reconocida: {button.ButtonId}");
                 break;
         }
     }

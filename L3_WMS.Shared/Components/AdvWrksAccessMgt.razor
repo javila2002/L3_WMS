@@ -1,4 +1,4 @@
-﻿@using L3_WMS.Shared.Code
+@using L3_WMS.Shared.Code
 @using L3_WMS.Shared.Services
 @using L3_WMS_Models.Helper
 @using L3_WMS_Models.PasswordManagement
@@ -30,11 +30,23 @@
                 <div>
                     <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
                         <label for="textCorreo" class="row m-1 label_color_gris_claro font_style_label_init ">Correo Electrónico:</label>
-                        <InputText Placeholder="i.e.:  josue_avila@gcc.com" type="email" id="textCorreo" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.UserEmail" autocomplete="off"></InputText>
+                        <InputText Placeholder="i.e.:  josue_avila@gcc.com" type="email" id="textCorreo" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-email" @bind-Value="@context.UserEmail"
+                                   @onblur="OnEmailBlurAsync"
+                                   autocomplete="username"
+                                   autocorrect="off"
+                                   autocapitalize="off"
+                                   spellcheck="false" name="@Guid.NewGuid().ToString()"></InputText>
+                        @if (emailNotFound)
+                        {
+                            <span class="text-danger ms-2 mt-1" style="font-size: 0.82rem; font-weight: 500;">
+                                * El correo no existe
+                            </span>
+                        }
                     </div>
+
                     <div class="my-1  flex-column textIpunt_Initial_wrapper d-flex">
                         <label for="textCode" class="row m-1 label_color_gris_claro font_style_label_init">Clave de Acceso:</label>
-                        <InputText id="textCode" type="password" class="row m-1  textIpunt_Initial text_color_azul_profundo aw-imageconfig adjust_icon_code_for_input aw-imageconfig-keycode" @bind-Value="@context.Password" autocomplete="off"></InputText>
+                        <InputText id="textCode" type="password" class="row m-1  textIpunt_Initial text_color_azul_profundo aw-imageconfig adjust_icon_code_for_input aw-imageconfig-keycode" @bind-Value="@context.Password" autocomplete="off" name="@Guid.NewGuid().ToString()"></InputText>
                     </div>
                     <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex flex-lg-row-reverse" @onclick="gotoResetPassword">
                         <p class="text_color_azul_claro font_style_label_init adjust_text_label">Olvide mi clave de accesso</p>
@@ -71,13 +83,13 @@
 
                     <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
                         <label for="textCorreo" class="row m-1 label_color_gris_claro font_style_label_init">Correo electrónico:</label>
-                        <InputText Id="textCorreo" Placeholder="jose.lopez@logistica3.com" Role="TextRole.Email" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Email" autocomplete="off"></InputText>
+                        <InputText Id="textCorreo" Placeholder="jose.lopez@logistica3.com" Role="TextRole.Email" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-email" @bind-Value="@context.Email" autocomplete="off"></InputText>
                     </div>
 
 
                     <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
                         <label for="textTelefono" class="row m-1 label_color_gris_claro font_style_label_init">Teléfono:</label>
-                        <InputText Id="textTelefono" Placeholder="+52 8192256478" Role="TextRole.Telephone" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_telphone" @bind-Value="@context.Phone" autocomplete="off"></InputText>
+                        <InputText Id="textTelefono" Placeholder="+52 8192256478" Role="TextRole.Telephone" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-phone" @bind-Value="@context.Phone" autocomplete="off"></InputText>
                     </div>
                   
 
@@ -105,28 +117,45 @@
             </div>
 
             <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
-                <button id="btnCancelRegistration" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="GoBackInitialState">Cancelar</button>
+                <button id="btnCancelRegistration" style="background-color:#2F4F4F!important" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="GoBackInitialState">Cancelar</button>
             </div>
 
         </ContentView>
         @*  PASSWORD CHANGE REQUEST *@
+     
+        
+        
         <ContentEdit>
             <AdvWrksEditer @ref="PasswrodChanger" TItem="PasswordContainer" Data="pPasswordContainer" OnOverrideService="OnOverrideSrcPasswrodChanger">
                  <div>
                      
                     <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
                         <label for="txtPassword_a" class="row m-1 label_color_gris_claro font_style_label_init ">Nueva clave de acceso:</label>
-                        <InputText id="txtPassword_a" Placeholder="i.e.:  ******" type="password" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Password_a" autocomplete="off"></InputText>
+                        <InputText id="txtPassword_a" Placeholder="i.e.:  ******" type="password" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-keycode" @bind-Value="@context.Password_a" autocomplete="off"></InputText>
                     </div>
                 
                     <div class="my-1  flex-column textIpunt_Initial_wrapper d-flex">
                         <label for="txtPassword_b" class="row m-1 label_color_gris_claro font_style_label_init">Confirma clave de acceso:</label>
-                        <InputText id="txtPassword_b" Placeholder="i.e.:  ******" type="password" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Password_b" autocomplete="off"></InputText>
+                        <InputText id="txtPassword_b" Placeholder="i.e.:  ******" type="password" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-description" @bind-Value="@context.Password_b" autocomplete="off"></InputText>
                     </div>
          
                  </div>
             </AdvWrksEditer>
+
+            <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
+                <button id="btnSubmitPassword" class="row m-1  Button_Initial azul_profundo_principal font_style_label_init align-self-center" @onclick="DoChangePassword">Cambiar Contraseña</button>
+            </div>
+
+            <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
+                <button id="btnCancelPasswordChange" style="background-color:#2F4F4F!important" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center" @onclick="GoBackInitialState">Cancelar</button>
+            </div>
        </ContentEdit>
+
+
+
+
+
+
         @* NEW LINK TO CHANGE MY PASSWORD REQUEST (FORGOT MY PASSWORD)*@
        <ContentOtherOptions>
             <AdvWrksEditer @ref="SendResetEmailEditer" TItem="EmailContainer" Data="emailData" OnOverrideService="OnOverrideSrcRequestReset">
@@ -134,7 +163,7 @@
 
                 <div class="my-0  flex-column textIpunt_Initial_wrapper d-flex">
                     <label for="textCorreo" class="row m-1 label_color_gris_claro font_style_label_init ">¿Olvidaste tu contraseña? Escribe tu correo aquí:</label>
-                    <InputText Placeholder="i.e.:  josue_avila@gcc.com" type="email" id="textCorreo" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.UserEmail" autocomplete="off"></InputText>
+                    <InputText Placeholder="i.e.:  josue_avila@gcc.com" type="email" id="textCorreo" class="row m-1 d-flex textIpunt_Initial adjust_icon_mail_for_input text_color_azul_profundo aw-imageconfig aw-imageconfig-email" @bind-Value="@context.UserEmail" autocomplete="off"></InputText>
                 </div>
 
 
@@ -144,7 +173,7 @@
             </div>
 
             <div class="my-1  d-flex textIpunt_Initial_wrapper align-content-center justify-content-center">
-                <button id="btnCancelRegistration" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="GoBackInitialState">Cancelar</button>
+                <button id="btnCancelRegistration" style="background-color:#2F4F4F!important" class="row m-1  Button_Initial anranjado_L3_principal font_style_label_init align-self-center  " @onclick="GoBackInitialState">Cancelar</button>
             </div>
         </ContentOtherOptions>
     </AdvWrksTabber>
@@ -152,10 +181,12 @@
 
 @code {
 
+    [Parameter]
     [SupplyParameterFromQuery(Name = "token")]
     public string token { get; set; } = string.Empty;
 
 
+    [Parameter]
     [SupplyParameterFromQuery(Name = "userEmail")]
     public string userEmail { get; set; } = ""; // Default value if not provided
 
@@ -177,6 +208,75 @@
     private Usuario registroUsuario = new();
     private List<Compania>? companias;
 
+    private bool emailNotFound = false;
+    private string lastCheckedEmail = string.Empty;
+    private bool passwordChangeRedirected = false;
+
+
+
+
+
+    private async Task OnEmailBlurAsync()
+    {
+        var email = userPasswordContainer.UserEmail?.Trim();
+
+       if (string.IsNullOrWhiteSpace(email))
+        {
+            emailNotFound = false;
+            lastCheckedEmail = string.Empty;
+            return;
+        }
+
+       
+        // Basic format check to avoid wasteful server hits
+        if (!email.Contains("@") || !email.Contains("."))
+        {
+            emailNotFound = true;
+            return;
+        }
+
+        lastCheckedEmail = email;
+        bool exists = await securityService.CheckEmailExistsAsync(email);
+        emailNotFound = !exists;
+
+        if (exists)
+        {
+            var hasDummyPassword = await securityService.IsDummyPasswordAsync(email);
+
+            if (hasDummyPassword)
+            {
+                if (!passwordChangeRedirected)
+                {
+                    var resetToken = await securityService.RequestPasswordResetAsync(
+                        new UserPasswordData
+                        {
+                            UserEmail = email
+                        });
+
+                    if (string.IsNullOrWhiteSpace(resetToken))
+                    {
+                        return;
+                    }
+
+                    passwordChangeRedirected = true;
+                    userEmail = email;
+                    token = resetToken;
+                    pPasswordContainer = new PasswordContainer();
+
+                    await tabber.SelectTab(
+                        new AdvWrksTabber.AdvWrksTabberEventArs
+                        {
+                            tabType = AdvWrksTabber.TabType.edit
+                        });
+                }
+            }
+        }
+
+
+
+
+    }
+
     protected override async Task OnInitializedAsync()
     {
         companias = await CompaniaService.GetAllRecordsAsync();
@@ -194,6 +294,15 @@
             LoginEditer?.Modal.SetProgressMessages("Validando credenciales de acceso", "Estamos validando tus credenciales de acceso y preparando todo para tu session, espera unos segundos" );
             LoginEditer?.Modal.SetCompletedFailMessages("No fue posible validar tus credenciales", "Revisa tus usuario y clave de acceso; verifica que tengas red de conexión");
 
+            PasswrodChanger?.Modal.SetTitle("Cambio de Contraseña");
+            PasswrodChanger?.Modal.SetProgressMessages("Actualizando clave de acceso", "Estamos procesando el cambio de tu contraseña, espera unos segundos...");
+            PasswrodChanger?.Modal.SetCompletedFailMessages("No fue posible cambiar la contraseña", "El enlace no es válido o los datos son incorrectos. Solicita un nuevo enlace o intenta de nuevo.");
+            PasswrodChanger?.Modal.SetCompletedOkMessages("Contraseña actualizada", "Tu contraseña se ha modificado exitosamente.");
+
+            SendResetEmailEditer?.Modal.SetTitle("Recuperación de Contraseña");
+            SendResetEmailEditer?.Modal.SetProgressMessages("Enviando correo", "Estamos enviando el enlace de recuperación a tu correo electrónico, espera unos segundos...");
+            SendResetEmailEditer?.Modal.SetCompletedOkMessages("Correo enviado", "Hemos enviado el enlace para restablecer tu contraseña a tu correo electrónico.");
+            SendResetEmailEditer?.Modal.SetCompletedFailMessages("Error al enviar", "No fue posible enviar el correo. Verifica tu dirección de correo electrónico.");
 
             if (await IsComingfromTokenValid())
             {
@@ -212,9 +321,11 @@
     {
         if (await userSession.IsUserLoggedIn())
         {
-            Navigation.NavigateTo("/Home");
+            Navigation.NavigateTo($"{Navigation.BaseUri}Home");
         }
     }
+
+
 
     private async Task OnOverrideSrcPasswrodChanger(TrayFetchArgs args)
     {
@@ -222,27 +333,35 @@
 
         if (args.value != null)
         {
-            await GoBackInitialState();
+            // Navigate to root to clear userEmail and token from the URL,
+            // so a subsequent login attempt doesn't re-enter the password-change flow.
+            Navigation.NavigateTo($"{Navigation.BaseUri}", forceLoad: true);
         }
 
     }
 
+
+
+
     private async Task<Boolean> IsComingfromTokenValid(){
 
-        if (token == null || userEmail == null)
+        var cleanToken = token?.Trim().Trim('"');
+        var cleanEmail = userEmail?.Trim().Trim('"');
+
+        if (string.IsNullOrEmpty(cleanToken) || string.IsNullOrEmpty(cleanEmail))
         {
             return false;
         }
 
-        if ((token != String.Empty) && (userEmail != String.Empty) && !(await securityManagementService.IsEmailAllowedForPasswordChangeAsync(pData)))
+        token = cleanToken;
+        userEmail = cleanEmail;
+        pData.UserEmail = cleanEmail;
+        pData.Token = cleanToken;
+        if (await securityManagementService.IsEmailAllowedForPasswordChangeAsync(pData))
         {
             return true;
         }
-        else
-        {
-            return false;
-        }
-        
+        return false;
 
     }
 
@@ -252,7 +371,20 @@
 
         if (args.value != null)
         {
-            Navigation.NavigateTo("/Home");
+            if (_mustChangePassword)
+            {
+                // Password is still default "dummy": force the user to change it
+                string resetToken = await securityService.RequestPasswordResetAsync(
+                    new UserPasswordData() { UserEmail = userPasswordContainer.UserEmail });
+
+                Navigation.NavigateTo(
+                    $"PasswordChange?userEmail={Uri.EscapeDataString(userPasswordContainer.UserEmail)}&token={resetToken}",
+                    forceLoad: true);
+            }
+            else
+            {
+                Navigation.NavigateTo($"{Navigation.BaseUri}Home");
+            }
         }
     }
 
@@ -261,7 +393,10 @@
         args.value = await DoReset();
         if (args.value != null)
         {
-            Navigation.NavigateTo("/Home");
+            await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
+            {
+                tabType = AdvWrksTabber.TabType.list
+            });
         }
     }
 
@@ -321,6 +456,8 @@
         return emailTemplate;
     }
 
+    private bool _mustChangePassword = false;
+
     private async Task<UserPasswordContainer> DoLogin()
     {
 
@@ -333,32 +470,86 @@
         Usuario? user = await securityService.DoLoginAsync(pData);
         if (user == null)
         {
+            _mustChangePassword = false;
             return null!;
         }
         else
         {
-            await userSession!.SaveNewUserSessionAsync(user);
+            // Check if the user logged in with the default "dummy" password
+            _mustChangePassword = userPasswordContainer.Password == "dummy";
+
+            await userSession.SaveNewUserSessionAsync(user);
             return new UserPasswordContainer() { UserEmail = user.Email, Password = user.Password };
         }
     }
 
     private async Task<EmailContainer> DoReset()
     {
+        var cleanEmail = emailData.UserEmail?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(cleanEmail))
+        {
+            if (SendResetEmailEditer?.Modal is not null)
+            {
+                await SendResetEmailEditer.Modal.SetCompletedFailMessages(
+                    "Error al enviar",
+                    "Por favor ingresa tu correo electrónico.");
+            }
+            return null!;
+        }
 
-        string token = await securityService.RequestPasswordResetAsync(new UserPasswordData() { UserEmail = emailData.UserEmail });
+        bool emailExists = await securityService.CheckEmailExistsAsync(cleanEmail);
+        if (!emailExists)
+        {
+            if (SendResetEmailEditer?.Modal is not null)
+            {
+                await SendResetEmailEditer.Modal.SetCompletedFailMessages(
+                    "Correo no registrado",
+                    $"El correo \"{cleanEmail}\" no se encuentra registrado en el sistema.");
+            }
+            return null!;
+        }
+
+        string token = await securityService.RequestPasswordResetAsync(new UserPasswordData() { UserEmail = cleanEmail });
+        token = token?.Trim().Trim('"') ?? string.Empty;
         if (string.IsNullOrWhiteSpace(token))
         {
+            var errorMsg = securityService.LastErrorMessage;
+            if (string.IsNullOrWhiteSpace(errorMsg))
+            {
+                errorMsg = "No fue posible generar el enlace de recuperación. Intenta más tarde.";
+            }
+
+            if (SendResetEmailEditer?.Modal is not null)
+            {
+                await SendResetEmailEditer.Modal.SetCompletedFailMessages(
+                    "Error al solicitar recuperación",
+                    errorMsg);
+            }
             return null!;
         }
         else
         {
+            var resetLink = $"{Navigation.BaseUri}PasswordChange?userEmail={Uri.EscapeDataString(cleanEmail)}&token={Uri.EscapeDataString(token)}";
 
             MessageProperties message = new()
-                {
-                To = new List<string>() { emailData.UserEmail },
-                Content = $"Siga este link para actualizar su password:\n {Navigation.BaseUri}"
-                    + $"PasswordChange?userEmail={emailData.UserEmail}&token={token}"
-                };
+            {
+                To = new List<string>() { cleanEmail },
+                Subject = "Restablecimiento de Contraseña - L3 WMS",
+                IsHtml = true,
+                Content = $@"
+                    <p style=""margin-bottom: 16px;"">Hemos recibido una solicitud para restablecer tu clave de acceso en el <strong>Sistema de Administración Integral de Inventario (L3 WMS)</strong>.</p>
+                    <p style=""margin-bottom: 24px;"">Para continuar con el proceso, haz clic en el siguiente botón:</p>
+                    <div style=""text-align: center; margin: 30px 0;"">
+                        <a href=""{resetLink}"" target=""_blank"" style=""background-color: #103352; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 15px; display: inline-block; box-shadow: 0 4px 6px rgba(16, 51, 82, 0.2);"">
+                            Restablecer Contraseña
+                        </a>
+                    </div>
+                    <p style=""font-size: 13px; color: #64748b; margin-top: 24px;"">O si lo prefieres, puedes abrir directamente el siguiente enlace en tu navegador:</p>
+                    <p style=""font-size: 13px; word-break: break-all; margin-top: 8px;"">
+                        <a href=""{resetLink}"" target=""_blank"" style=""color: #103352; text-decoration: underline;"">{resetLink}</a>
+                    </p>
+                    <p style=""font-size: 12px; color: #94a3b8; margin-top: 24px; border-top: 1px dashed #e2e8f0; padding-top: 12px;"">Si no solicitaste este cambio, puedes ignorar este mensaje de forma segura.</p>"
+            };
             string enviado = await EmailService.SendEmailAsync(message);
 
             if (enviado == string.Empty)
@@ -388,8 +579,20 @@
         await SendResetEmailEditer.DoSave();
     }
 
+    private async Task DoChangePassword()
+    {
+        await PasswrodChanger.DoSave();
+    }
+
     private async Task GoBackInitialState()   
     {
+        passwordChangeRedirected = false;
+        if (!string.IsNullOrEmpty(token) || !string.IsNullOrEmpty(userEmail))
+        {
+            Navigation.NavigateTo(Navigation.BaseUri, forceLoad: true);
+            return;
+        }
+
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
         {
             tabType = AdvWrksTabber.TabType.list
@@ -414,20 +617,101 @@
 
     private async Task<PasswordContainer> ChangePassword()
     {
+        var cleanEmail = userEmail?.Trim().Trim('"') ?? string.Empty;
+        var cleanToken = token?.Trim().Trim('"') ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(cleanEmail))
+        {
+            if (PasswrodChanger?.Modal is not null)
+            {
+                await PasswrodChanger.Modal.SetCompletedFailMessages(
+                    "No fue posible cambiar la contraseña",
+                    "No se encontró el correo electrónico del usuario. Por favor solicita un nuevo enlace de restablecimiento.");
+            }
+            return null!;
+        }
+
+        if (string.IsNullOrWhiteSpace(cleanToken))
+        {
+            if (PasswrodChanger?.Modal is not null)
+            {
+                await PasswrodChanger.Modal.SetCompletedFailMessages(
+                    "No fue posible cambiar la contraseña",
+                    "El token de seguridad no fue proporcionado o ha expirado. Por favor solicita un nuevo enlace de restablecimiento.");
+            }
+            return null!;
+        }
+
+        if (string.IsNullOrWhiteSpace(pPasswordContainer.Password_a))
+        {
+            if (PasswrodChanger?.Modal is not null)
+            {
+                await PasswrodChanger.Modal.SetCompletedFailMessages(
+                    "No fue posible cambiar la contraseña",
+                    "Debes ingresar la nueva clave de acceso.");
+            }
+            return null!;
+        }
+
+        if (pPasswordContainer.Password_a != pPasswordContainer.Password_b)
+        {
+            if (PasswrodChanger?.Modal is not null)
+            {
+                await PasswrodChanger.Modal.SetCompletedFailMessages(
+                    "No fue posible cambiar la contraseña",
+                    "Las claves de acceso ingresadas no coinciden. Por favor verifícalas e intenta nuevamente.");
+            }
+            return null!;
+        }
+
         pData = new()
         {
-            UserEmail = userEmail,
-            Token = token,
+            UserEmail = cleanEmail,
+            Token = cleanToken,
             Password = pPasswordContainer.Password_a
-
         };
 
         if (await securityManagementService.SubmitPasswordChangeAsync(pData))
         {
+            if (PasswrodChanger?.Modal is not null)
+            {
+                await PasswrodChanger.Modal.SetCompletedOkMessages(
+                    "Contraseña actualizada",
+                    "Tu clave de acceso se actualizó correctamente.");
+            }
             return pPasswordContainer;
         }
         else
         {
+            string failReason = securityManagementService.LastErrorMessage;
+
+            if (string.IsNullOrWhiteSpace(failReason))
+            {
+                try
+                {
+                    var isTokenValid = await securityManagementService.IsEmailAllowedForPasswordChangeAsync(pData);
+                    if (!isTokenValid)
+                    {
+                        failReason = "El enlace o token de cambio de contraseña no es válido o ha expirado. Por favor solicita un nuevo enlace de recuperación.";
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(failReason))
+            {
+                failReason = "No fue posible actualizar tu clave en el servidor. Por favor intenta de nuevo.";
+            }
+
+            if (PasswrodChanger?.Modal is not null)
+            {
+                await PasswrodChanger.Modal.SetCompletedFailMessages(
+                    "No fue posible cambiar la contraseña",
+                    failReason);
+            }
+
             return null!;
         }
 

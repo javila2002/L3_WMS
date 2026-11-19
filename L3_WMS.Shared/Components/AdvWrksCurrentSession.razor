@@ -83,8 +83,15 @@
 
     private async Task StartNotificationsProcess()
     {
-        string currentDeviceToken = await NotificationClient.GetDeviceToken();
-        await EnsureNotificationSession(currentDeviceToken);
+        try
+        {
+            string currentDeviceToken = await NotificationClient.GetDeviceToken();
+            await EnsureNotificationSession(currentDeviceToken);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[AdvWrksCurrentSession] Push notification error ignored: {ex.Message}");
+        }
     }
 
     private async Task EnsureNotificationSession(string token)

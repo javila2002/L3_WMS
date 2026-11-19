@@ -1,10 +1,10 @@
-﻿namespace BlazorColumnGridAdvWorks.BlazorBootstrap;
+namespace BlazorColumnGridAdvWorks.BlazorBootstrap;
 
 public class ToastService
 {
     #region Events
 
-    internal event Action<ToastMessage> OnNotify = default!;
+    public event Action<ToastMessage> OnNotify = default!;
 
     #endregion
 

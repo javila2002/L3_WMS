@@ -35,22 +35,22 @@
 
             <div class="aw-section">
                 <div class="aw-section-view-title">
-                    <p>Clasificación</p>
+                    <p>ClasificaciÃ³n</p>
                 </div>
 
                 <div class="aw-field">
                     <p>Nombre:</p>
-                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Nombre</span>
+                    <span class="aw-imageconfig aw-imageconfig-clasificacion">@context.Nombre</span>
                 </div>
 
                 <div class="aw-field">
                     <p>Producto:</p>
-                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.Producto?.Nombre</span>
+                    <span class="aw-imageconfig aw-imageconfig-producto">@context.Producto?.Nombre</span>
                 </div>
 
                 <div class="aw-field">
                     <p>Producto (Id):</p>
-                    <span class="aw-imageconfig aw-imageconfig-user_main">@context.ProductoId</span>
+                    <span class="aw-imageconfig aw-imageconfig-identificador">@context.ProductoId</span>
                 </div>
             </div>
         </AdvWrksViewer>
@@ -68,17 +68,17 @@
 
             <div id="section" class="aw-section">
                 <div class="aw-section-view-title">
-                    <p>Clasificación</p>
+                    <p>ClasificaciÃ³n</p>
                 </div>
 
                 <div class="aw-field">
                     <p>Nombre:</p>
-                    <TextInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.Nombre"></TextInput>
+                    <TextInput class="aw-imageconfig aw-imageconfig-clasificacion" @bind-Value="@context.Nombre"></TextInput>
                 </div>
 
                 <div class="aw-field">
                     <p>Producto (Id):</p>
-                    <NumberInput class="aw-imageconfig aw-imageconfig-user_main" @bind-Value="@context.ProductoId"></NumberInput>
+                    <NumberInput class="aw-imageconfig aw-imageconfig-identificador" @bind-Value="@context.ProductoId"></NumberInput>
                 </div>
             </div>
         </AdvWrksEditer>

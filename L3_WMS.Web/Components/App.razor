@@ -1,4 +1,4 @@
-﻿@inject IConfiguration Configuration
+@inject IConfiguration Configuration
 
 <!DOCTYPE html>
 <html lang="en">
@@ -17,8 +17,8 @@
 
 
 
-    <link rel="stylesheet" href="_content/L3_WMS.Shared/app.css" />
-    <link rel="stylesheet" href="L3_WMS.Web.styles.css" />
+    <link rel="stylesheet" href="_content/L3_WMS.Shared/app.css?v=@(DateTime.UtcNow.Ticks)" />
+    <link rel="stylesheet" href="L3_WMS.Web.styles.css?v=@(DateTime.UtcNow.Ticks)" />
     <link rel="icon" type="image/png" href="_content/L3_WMS.Shared/favicon.png" />
     <HeadOutlet @rendermode="InteractiveServer" />
 </head>

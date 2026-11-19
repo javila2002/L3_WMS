@@ -37,39 +37,39 @@
 
                     <div class="aw-field">
                         <p>Nombre del Embalaje:</p>
-                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Nombre</span>
+                        <span class="aw-imageconfig aw-imageconfig-text">@context.Nombre</span>
                     </div>
 
                     <div class="aw-field">
                         <p>Nombre Corto:</p>
-                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.NombreCorto</span>
+                        <span class="aw-imageconfig aw-imageconfig-text">@context.NombreCorto</span>
                     </div>
                 </div>
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>Especificaciones Técnicas</p>
+                        <p>Especificaciones TÃ©cnicas</p>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
-                            <p>Peso Máximo:</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.PesoMaximo</span>
+                            <p>Peso MÃ¡ximo:</p>
+                            <span class="aw-imageconfig aw-imageconfig-peso">@context.PesoMaximo</span>
                         </div>
                         <div class="aw-holder-col">
                             <p>Alto:</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Alto</span>
+                            <span class="aw-imageconfig aw-imageconfig-ruler">@context.Alto</span>
                         </div>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Ancho:</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Ancho</span>
+                            <span class="aw-imageconfig aw-imageconfig-ruler">@context.Ancho</span>
                         </div>
                         <div class="aw-holder-col">
                             <p>Largo:</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Largo</span>
+                            <span class="aw-imageconfig aw-imageconfig-ruler">@context.Largo</span>
                         </div>
                     </div>
                 </div>
@@ -85,39 +85,39 @@
 
                     <div class="aw-field">
                         <p>Nombre del Embalaje:</p>
-                        <TextInput Placeholder="i.e.: Caja estándar" class="aw-imageconfig aw-imageconfig-Producto" @bind-Value="@context.Nombre"></TextInput>
+                        <TextInput Placeholder="i.e.: Caja estÃ¡ndar" class="aw-imageconfig aw-imageconfig-text" @bind-Value="@context.Nombre"></TextInput>
                     </div>
 
                     <div class="aw-field">
                         <p>Nombre Corto:</p>
-                        <TextInput Placeholder="i.e.: CX-STD" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.NombreCorto"></TextInput>
+                        <TextInput Placeholder="i.e.: CX-STD" class="aw-imageconfig aw-imageconfig-text" @bind-Value="@context.NombreCorto"></TextInput>
                     </div>
                 </div>
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>Especificaciones Técnicas</p>
+                        <p>Especificaciones TÃ©cnicas</p>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
-                            <p>Peso Máximo:</p>
-                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.PesoMaximo"></NumberInput>
+                            <p>Peso MÃ¡ximo:</p>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-peso" @bind-Value="@context.PesoMaximo"></NumberInput>
                         </div>
                         <div class="aw-holder-col">
                             <p>Alto:</p>
-                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Alto"></NumberInput>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-ruler" @bind-Value="@context.Alto"></NumberInput>
                         </div>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Ancho:</p>
-                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Ancho"></NumberInput>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-ruler" @bind-Value="@context.Ancho"></NumberInput>
                         </div>
                         <div class="aw-holder-col">
                             <p>Largo:</p>
-                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Largo"></NumberInput>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-ruler" @bind-Value="@context.Largo"></NumberInput>
                         </div>
                     </div>
                 </div>
@@ -231,7 +231,7 @@
                 SetToolbarState(AdvWrksTabber.TabType.list);
                 break;
             default:
-                await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {button.ButtonId}");
+                await JSRuntime.InvokeVoidAsync("alert", $"AcciÃ³n no reconocida: {button.ButtonId}");
                 break;
         }
     }

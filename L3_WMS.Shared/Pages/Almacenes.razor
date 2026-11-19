@@ -35,12 +35,12 @@
             <AdvWrksViewer TItem="Almacen" Data="almacen" @ref="@viewer" DataChanged="@DataAlmacenChanged">
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>Almacén</p>
+                        <p>AlmacÃ©n</p>
                     </div>
 
                     <div class="aw-field">
                         <p>Nombre:</p>
-                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Nombre</span>
+                        <span class="aw-imageconfig aw-imageconfig-text">@context.Nombre</span>
                     </div>
                 </div>
 
@@ -51,25 +51,25 @@
 
                     <div class="aw-field">
                         <p>Ubicacion:</p>
-                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Ubicacion</span>
+                        <span class="aw-imageconfig aw-imageconfig-pin">@context.Ubicacion</span>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Capacidad (Kilogramos):</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Capacidad</span>
+                            <span class="aw-imageconfig aw-imageconfig-peso">@context.Capacidad</span>
                         </div>
 
                         <div class="aw-holder-col">
                             <p>Compania:</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Compania?.Nombre</span>
+                            <span class="aw-imageconfig aw-imageconfig-compania">@context.Compania?.Nombre</span>
                         </div>
                     </div>
 
 
                     <div id="section" class="aw-section">
                         <div class="aw-section-view-title" style="margin-bottom:15px!important">
-                            <p>Asignación Actual</p>
+                            <p>AsignaciÃ³n Actual</p>
                         </div>
 
                         <div class="progress">
@@ -88,7 +88,7 @@
 
                     <div id="section" class="aw-section">
                         <div class="aw-section-view-title">
-                            <p>Estructura de Almacén</p>
+                            <p>Estructura de AlmacÃ©n</p>
                         </div>
 
                         <div class="aw-field">
@@ -102,11 +102,11 @@
                                                   State="ListState.ReadOnly"
                                                   CRender="typeof(Bahias)"
                                                   ModalContent="BahiaModalContent"
-                                                  HeaderIconCssClass="aw-imageconfig-embark"
-                                                  HeaderTitle="Bahias de Almacén"
-                                                  HeaderButtonText="Definir Bahía">
+                                                  HeaderIconCssClass="aw-imageconfig-bahia"
+                                                  HeaderTitle="Bahias de AlmacÃ©n"
+                                                  HeaderButtonText="Definir BahÃ­a">
                                 <ChildContent Context="ctxBahia">
-                                    <div id="dv-embark" class="w-100 aw-imageconfig-embark aw-imageconfig p-0  ">
+                                    <div id="dv-embark" class="w-100 aw-imageconfig-bahia aw-imageconfig p-0  ">
 
 
                                         <p class="aw-field" style="text-indent:40px">Bahia - (@ctxBahia.Item.Nombre)</p>
@@ -120,7 +120,7 @@
                                                               State="ListState.ReadOnly"
                                                               CRender="typeof(Racks)"
                                                               ModalContent="RacksModalContent"
-                                                              HeaderIconCssClass="aw-imageconfig-embark"
+                                                              HeaderIconCssClass="aw-imageconfig-bahia"
                                                               HeaderTitle="Racks de Bahias"
                                                               HeaderButtonText="Definir Racks ">
                                             <ChildContent Context="ctxRack">
@@ -157,26 +157,26 @@
             <AdvWrksEditer @ref="editer" TItem="Almacen" Data="almacen"  Service="AlmacenesService" OnSuccessfulSave="SuccessfulSave">
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>Configuración del Almacen</p>
+                        <p>ConfiguraciÃ³n del Almacen</p>
                     </div>
 
                     <div class="aw-field">
                         <p>Nombre:</p>
-                        <TextInput Placeholder="i.e.: Almacen Central" class="aw-imageconfig aw-imageconfig-Producto" @bind-Value="@context.Nombre"></TextInput>
+                        <TextInput Placeholder="i.e.: Almacen Central" class="aw-imageconfig aw-imageconfig-text" @bind-Value="@context.Nombre"></TextInput>
                     </div>
 
                     <div class="aw-field">
                         <p>Ubicacion:</p>
-                        <TextInput Placeholder="Ubicacion" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Ubicacion"></TextInput>
+                        <TextInput Placeholder="Ubicacion" class="aw-imageconfig aw-imageconfig-pin" @bind-Value="@context.Ubicacion"></TextInput>
                     </div>
 
                    
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
-                            <p>Compañia:</p>
-                            <select class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="@context.CompaniaId" Placeholder="i.e.: L3">
-                                <option value="0">-- Selecciona la Compañia --</option>
+                            <p>CompaÃ±ia:</p>
+                            <select class=" form-control aw-imageconfig aw-imageconfig-compania" @bind="@context.CompaniaId" Placeholder="i.e.: L3">
+                                <option value="0">-- Selecciona la CompaÃ±ia --</option>
                                 @if (null != companias)
                                 {
                                     @foreach (var compania in companias)
@@ -188,7 +188,7 @@
                         </div>
                         <div class="aw-holder-col">
                             <p>Capacidad(Kilogramos):</p>
-                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Capacidad"></NumberInput>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-peso" @bind-Value="@context.Capacidad"></NumberInput>
                         </div>
                     </div>
 
@@ -196,7 +196,7 @@
 
                     <div id="section" class="aw-section">
                             <div class="aw-section-view-title">
-                                <p>Estructura de Almacén</p>
+                                <p>Estructura de AlmacÃ©n</p>
                             </div>
 
                             <div class="aw-field">
@@ -221,11 +221,11 @@
                                                   State="ListState.Updating"
                                                   CRender="typeof(Bahias)"
                                                   ModalContent="BahiaModalContent"
-                                                  HeaderIconCssClass="aw-imageconfig-embark"
-                                                  HeaderTitle="Bahias de Almacén"
-                                                  HeaderButtonText="Definir Bahía">
+                                                  HeaderIconCssClass="aw-imageconfig-bahia"
+                                                  HeaderTitle="Bahias de AlmacÃ©n"
+                                                  HeaderButtonText="Definir BahÃ­a">
                                                     <ChildContent Context="ctxBahia">
-                                                      <div id="dv-embark" class="w-100 aw-imageconfig-embark aw-imageconfig p-0  ">
+                                                      <div id="dv-embark" class="w-100 aw-imageconfig-bahia aw-imageconfig p-0  ">
 
 
                                                          <p class="aw-field" style="text-indent:40px">Bahia - (@ctxBahia.Item.Nombre)</p>
@@ -250,7 +250,7 @@
                                                                     State="ListState.Updating"
                                                                     CRender="typeof(Racks)"
                                                                     ModalContent="RacksModalContent"
-                                                                    HeaderIconCssClass="aw-imageconfig-embark"
+                                                                    HeaderIconCssClass="aw-imageconfig-rack"
                                                                     HeaderTitle="Racks de Bahias"
                                                                     HeaderButtonText="Definir Racks ">
                                                                     <ChildContent Context="ctxRack">
@@ -312,7 +312,7 @@
         new KeyValuePair<String,string>("Folio","Id"),
         new KeyValuePair<String,string>("Nombre","Nombre"),
         new KeyValuePair<String,string>("Ubicacion","Ubicacion"),
-        new KeyValuePair<String,string>("Compañia","Compania.Nombre"),
+        new KeyValuePair<String,string>("CompaÃ±ia","Compania.Nombre"),
         new KeyValuePair<String,string>("Capacidad","Capacidad")
        
     };
@@ -455,7 +455,7 @@
                 SetToolbarState(AdvWrksTabber.TabType.list);
                 break;
             default:
-                await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {button.ButtonId}");
+                await JSRuntime.InvokeVoidAsync("alert", $"AcciÃ³n no reconocida: {button.ButtonId}");
                 break;
         }
     }

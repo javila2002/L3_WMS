@@ -1,4 +1,4 @@
-﻿using L3_WMS_Models;
+using L3_WMS_Models;
 using L3_WMS_Models.Notifications;
 using L3_WMS_Models.PasswordManagement;
 using L3_WMS_Models.WorkFlowManagement;
@@ -73,7 +73,9 @@ namespace L3_WMS_API.DBContext
          
             modelBuilder.Entity<Role>()
                 .HasMany(r => r.Privileges)
-                .WithMany(p => p.Roles);
+                .WithOne()
+                .HasForeignKey(p => p.RoleId)
+                .OnDelete(DeleteBehavior.Cascade);
 
          
             modelBuilder.Entity<Usuario>()

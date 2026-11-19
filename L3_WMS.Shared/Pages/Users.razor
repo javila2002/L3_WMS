@@ -1,4 +1,4 @@
-﻿@page "/users"
+@page "/users"
 @layout Layout.MainLayout
 @using L3_WMS.Shared.Code
 @using L3_WMS.Shared.Services;
@@ -18,11 +18,20 @@
 @inject EmailService emailService;
 @inject NavigationManager Navigator;
 @inject IJSRuntime JSRuntime
+@inject UserSession userSession
+@inject L3_WMS.Shared.Services.ModuleStateService ModuleState
 
 <PageTitle>Logistica 3 -Administracion de Usuarios</PageTitle>
 
 <div class="d-flex container-fluid container-responsive p-1 track3 flex-column adjus-page-container">
     <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
+
+    <L3WMS_OffCanvas @ref="_canvasResetPassword"
+                     TItem="Usuario"
+                     Title="Resetea tu Password"
+                     CRender="typeof(L3WMS_OFFC_ResetPassword)"
+                     Description="Asigna una nueva clave de acceso a tu cuenta.">
+    </L3WMS_OffCanvas>
 
     <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected" >
         <ContentList>
@@ -43,51 +52,51 @@
                     </div>
                     <div class="aw-field">
                         <p>Nombre completo:</p>
-                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_name">@context.NombreCompleto</span>
+                        <span id="ProdName" class="aw-imageconfig aw-imageconfig-text">@context.NombreCompleto</span>
                     </div>
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Correo electrónico:</p>
-                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_main ">@context.Email</span>
+                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-email">@context.Email</span>
                         </div>
                         <div class="aw-holder-col">
                             <p>Teléfono:</p>
-                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_telphone">@context.Telefono</span>
+                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-phone">@context.Telefono</span>
                         </div>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Area:</p>
-                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_area">   @context?.Area?.Nombre</span>
+                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-area">   @context?.Area?.Nombre</span>
                         </div>
                         <div class="aw-holder-col">
                             <p>Tipo de usuário:</p>
-                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_tipoUsuario">@context?.TipoUsuario</span>
+                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-identificacion">@context?.TipoUsuario</span>
                         </div>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Numero de empleado:</p>
-                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_NoEmpleado">@context?.NumeroEmpleado</span>
+                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-numbers">@context?.NumeroEmpleado</span>
                         </div>
                         <div class="aw-holder-col">
                             <p>Role:</p>
-                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_role">   @context?.Rol?.Name</span>
+                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-role">   @context?.Rol?.Name</span>
                         </div>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Compañia:</p>
-                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_company">
+                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-compania">
                                 @context?.Compania?.Nombre
                             </span>
                         </div>
                         <div class="aw-holder-col">
                             <p>Estatus:</p>
-                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-user_status">@context?.Estado</span>
+                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-estado">@context?.Estado</span>
                         </div>
                     </div>
                 </div>
@@ -124,17 +133,17 @@
 
                     <div class="aw-field">
                         <p>Nombre completo:</p>
-                        <TextInput Placeholder="i.e.: Roberto Hernandez"  class="aw-imageconfig aw-imageconfig-user_name" @bind-Value="@context.NombreCompleto"></TextInput>
+                        <TextInput Placeholder="i.e.: Roberto Hernandez"  class="aw-imageconfig aw-imageconfig-text" @bind-Value="@context.NombreCompleto"></TextInput>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Correo electrónico:</p>
-                            <TextInput Placeholder="jose.lopez@logistica3.com" Role="TextRole.Email" class="aw-imageconfig aw-imageconfig-user_main " @bind-Value="@context.Email"></TextInput>
+                            <TextInput Placeholder="jose.lopez@logistica3.com" Role="TextRole.Email" class="aw-imageconfig aw-imageconfig-email" @bind-Value="@context.Email"></TextInput>
                         </div>
                         <div class="aw-holder-col">
                             <p>Teléfono:</p>
-                            <TextInput Placeholder="+52 8192256478" Role="TextRole.Telephone" class="aw-imageconfig aw-imageconfig-user_telphone" @bind-Value="@context.Telefono"></TextInput>
+                            <TextInput Placeholder="+52 8192256478" Role="TextRole.Telephone" class="aw-imageconfig aw-imageconfig-phone" @bind-Value="@context.Telefono"></TextInput>
                         </div>
                     </div>
 
@@ -142,7 +151,7 @@
                         <div class="aw-holder-col">
                             <p>Area:</p>
                             
-                            <select class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="@context.AreaId" Placeholder="i.e.: Operaciones">                            
+                            <select class=" form-control aw-imageconfig aw-imageconfig-area" @bind="@context.AreaId" Placeholder="i.e.: Operaciones">                            
                                 <option value="0">-- Selecciona Area --</option>
                                 @if (areas != null)
                                 {
@@ -156,7 +165,7 @@
                         </div>
                         <div class="aw-holder-col">
                             <p>Tipo de usuário:</p>
-                            <select class=" form-control aw-imageconfig aw-imageconfig-user_tipoUsuario" @bind="@context.TipoUsuario">
+                            <select class=" form-control aw-imageconfig aw-imageconfig-identificacion" @bind="@context.TipoUsuario">
                                 @foreach (var tuser in Enum.GetValues(typeof(TipoUsuario)))
                                 {
                                     <option value="@tuser">@tuser</option>
@@ -168,12 +177,12 @@
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>No de Empleado:</p>
-                            <TextInput Placeholder="25" class="aw-imageconfig aw-imageconfig-user_main " @bind-Value="@context.NumeroEmpleado"></TextInput>
+                            <TextInput Placeholder="25" class="aw-imageconfig aw-imageconfig-numbers" @bind-Value="@context.NumeroEmpleado"></TextInput>
                         </div>
                         <div class="aw-holder-col">
                             <p>Role:</p>
                             
-                            <select class=" form-control aw-imageconfig aw-imageconfig-user_role" @bind="@context.RolId">
+                            <select class=" form-control aw-imageconfig aw-imageconfig-role" @bind="@context.RolId">
                             <option value="0">-- Selecciona Role --</option>
                                 @if (roles != null)
                                 {
@@ -189,7 +198,7 @@
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Compañia:</p>
-                            <select class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="context.CompaniaId" Placeholder="i.e.: Operaciones">
+                            <select class=" form-control aw-imageconfig aw-imageconfig-compania" @bind="context.CompaniaId" Placeholder="i.e.: Operaciones">
                             <option value="0">-- Selecciona la Compañia --</option>
                                 @if (companias != null)
                                 {
@@ -203,7 +212,7 @@
 
                         <div class="aw-holder-col">
                             <p>Estatus:</p>
-                            <select disabled="true" class=" form-control aw-imageconfig aw-imageconfig-user_area" @bind="context.Estado" >                            
+                            <select disabled="true" class=" form-control aw-imageconfig aw-imageconfig-estado" @bind="context.Estado" >                            
                                 @foreach (var testado in Enum.GetValues(typeof(EstadoUsuario)))
                                 {
                                     <option value="@testado">@testado</option>
@@ -224,6 +233,9 @@
     private AdvWrksViewer<Usuario> viewer = default!;
     private AdvWrksEditer<Usuario> editer = default!;
     private Boolean isEditing = false;
+
+    private L3WMS_OffCanvas<Usuario> _canvasResetPassword = default!;
+    private string currentUserEmail = string.Empty;
 
     private List<Area>? areas;
     private List<Compania>? companias;
@@ -250,16 +262,54 @@
         new ToolbarButton { ButtonId = "delete", Text = "Eliminar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-DeleteIcon", IsEnabled = false },
         new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
         new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-EditIcon", IsEnabled = false },
-        new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
+        new ToolbarButton { ButtonId = "cancel", Text = "Cancelar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "password", Text = "Contraseña", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-PasswordIcon", IsEnabled = false }
     ];
 
     protected override void OnInitialized()
     {
+        ModuleState.Title = "Administración de Usuarios";
+        ModuleState.Description = "Modulo de creación de usuarios del sistema internos y externos para el acceso a la aplicación";
+        ModuleState.IconClassName = "title_image_users";
+
         SetToolbarState(AdvWrksTabber.TabType.list);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            currentUserEmail = await userSession.GetUserEmail();
+        }
+    }
+
+    // Solo el propio usuario puede cambiar su contraseña desde el catálogo (igual que en ATP_WOF).
+    private bool CanChangePassword =>
+        !string.IsNullOrWhiteSpace(usuario?.Email)
+        && !string.IsNullOrWhiteSpace(currentUserEmail)
+        && string.Equals(usuario.Email, currentUserEmail, StringComparison.OrdinalIgnoreCase);
+
+    private async Task OpenResetPasswordAsync()
+    {
+        if (usuario is null || !CanChangePassword || _canvasResetPassword is null)
+        {
+            return;
+        }
+
+        await _canvasResetPassword.SetDataItem(usuario);
+        await _canvasResetPassword.ShowModalAsync();
+
+        // Inicializa el componente interno directamente en el formulario de cambio de contraseña
+        var inner = _canvasResetPassword.GetInnerComponent<L3WMS_OFFC_ResetPassword>();
+        if (inner is not null)
+        {
+            await inner.SetInstanceAsync(userEmail: usuario.Email);
+        }
     }
 
     private async Task SelectedUsuario(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<Usuario> args)
     {
+        usuario = (Usuario)args.Item;
         SetToolbarState(AdvWrksTabber.TabType.view);
         await viewer.SetData((Usuario)args.Item);
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = args.Item, tabType = AdvWrksTabber.TabType.view });
@@ -372,6 +422,9 @@
                 await CancelEditAsync();
                 SetToolbarState(AdvWrksTabber.TabType.list);
                 break;
+            case "password":
+                await OpenResetPasswordAsync();
+                break;
             default:
                 await JSRuntime.InvokeVoidAsync("alert", $"Acción no reconocida: {button.ButtonId}");
                 break;
@@ -387,6 +440,7 @@
             UpdateButton("update", true);
             UpdateButton("edit", false);
             UpdateButton("cancel", true);
+            UpdateButton("password", false);
             return;
         }
 
@@ -397,6 +451,7 @@
             UpdateButton("update", false);
             UpdateButton("edit", false);
             UpdateButton("cancel", false);
+            UpdateButton("password", false);
         }
 
         if (Modetab == AdvWrksTabber.TabType.view)
@@ -406,6 +461,7 @@
             UpdateButton("update", false);
             UpdateButton("edit", true);
             UpdateButton("cancel", true);
+            UpdateButton("password", CanChangePassword);
         }
     }
 

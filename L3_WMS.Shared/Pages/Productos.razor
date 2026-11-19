@@ -1,4 +1,4 @@
-﻿@page "/productos"
+@page "/productos"
 @layout Layout.MainLayout
 @using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
@@ -38,12 +38,12 @@
 
                     <div class="aw-field">
                         <p>Nombre completo:</p>
-                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Nombre</span>
+                        <span class="aw-imageconfig aw-imageconfig-text">@context.Nombre</span>
                     </div>
 
                     <div class="aw-field">
                         <p>Nombre Corto:</p>
-                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.NombreCorto</span>
+                        <span class="aw-imageconfig aw-imageconfig-text">@context.NombreCorto</span>
                     </div>
                 </div>
 
@@ -55,24 +55,24 @@
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Tarifa:</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Tarifa</span>
+                            <span class="aw-imageconfig aw-imageconfig-tarifa">@context.Tarifa</span>
                         </div>
 
                         <div class="aw-holder-col">
                             <p>Modo Tarifa:</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.ProductoModoTarifa</span>
+                            <span class="aw-imageconfig aw-imageconfig-modo-tarifa">@context.ProductoModoTarifa</span>
                         </div>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Días:</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Dias</span>
+                            <span class="aw-imageconfig aw-imageconfig-calendar">@context.Dias</span>
                         </div>
 
                         <div class="aw-holder-col">
                             <p>Gracia:</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Gracia</span>
+                            <span class="aw-imageconfig aw-imageconfig-calendar">@context.Gracia</span>
                         </div>
                     </div>
                 </div>
@@ -89,11 +89,11 @@
                                               State="ListState.ReadOnly"
                                               CRender="typeof(Clasificaciones)"
                                               ModalContent="ClasificacionesModalContent"
-                                              HeaderIconCssClass="aw-imageconfig-embark"
+                                              HeaderIconCssClass="aw-imageconfig-clasificacion"
                                               HeaderTitle="Clasificaciones"
                                               HeaderButtonText="Definir Clasificación">
                             <ChildContent Context="ctxClasificacion">
-                                <div id="dv-clasificacion" class="w-100 aw-imageconfig aw-imageconfig-user_main p-0">
+                                <div id="dv-clasificacion" class="w-100 aw-imageconfig aw-imageconfig-clasificacion p-0">
                                     <p class="aw-field" style="text-indent:40px">Clasificación - (@ctxClasificacion.Item.Nombre)</p>
                                 </div>
                             </ChildContent>
@@ -113,14 +113,14 @@
                     <div class="aw-field">
                         <p>Nombre:</p>
                         <TextInput Placeholder="i.e.: Componentes Químicos"
-                                   class="aw-imageconfig aw-imageconfig-Producto"
+                                   class="aw-imageconfig aw-imageconfig-text"
                                    @bind-Value="@context.Nombre"></TextInput>
                     </div>
 
                     <div class="aw-field">
                         <p>Nombre Corto:</p>
                         <TextInput Placeholder="PET"
-                                   class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                   class="aw-imageconfig aw-imageconfig-text"
                                    @bind-Value="@context.NombreCorto"></TextInput>
                     </div>
                 </div>
@@ -134,13 +134,13 @@
                         <div class="aw-holder-col">
                             <p>Tarifa:</p>
                             <NumberInput Placeholder="0"
-                                         class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                         class="aw-imageconfig aw-imageconfig-tarifa"
                                          @bind-Value="@context.Tarifa"></NumberInput>
                         </div>
 
                         <div class="aw-holder-col">
                             <p>Modo Tarifa:</p>
-                            <select class="form-control aw-imageconfig aw-imageconfig-user_area" @bind="@context.ProductoModoTarifa">
+                            <select class="form-control aw-imageconfig aw-imageconfig-modo-tarifa" @bind="@context.ProductoModoTarifa">
                                 @foreach (var modoTarifa in Enum.GetValues<ProductoModoTarifa>())
                                 {
                                     <option value="@modoTarifa">@modoTarifa</option>
@@ -153,14 +153,14 @@
                         <div class="aw-holder-col">
                             <p>Días del Ciclo:</p>
                             <NumberInput Placeholder="30"
-                                         class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                         class="aw-imageconfig aw-imageconfig-calendar"
                                          @bind-Value="@context.Dias"></NumberInput>
                         </div>
 
                         <div class="aw-holder-col">
                             <p>Días de Gracia:</p>
                             <NumberInput Placeholder="30"
-                                         class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
+                                         class="aw-imageconfig aw-imageconfig-calendar"
                                          @bind-Value="@context.Gracia"></NumberInput>
                         </div>
                     </div>
@@ -179,11 +179,11 @@
                                               State="ListState.Updating"
                                               CRender="typeof(Clasificaciones)"
                                               ModalContent="ClasificacionesModalContent"
-                                              HeaderIconCssClass="aw-imageconfig-embark"
+                                              HeaderIconCssClass="aw-imageconfig-clasificacion"
                                               HeaderTitle="Clasificaciones"
                                               HeaderButtonText="Definir Clasificación">
                             <ChildContent Context="ctxClasificacion">
-                                <div id="dv-clasificacion" class="w-100 aw-imageconfig aw-imageconfig-user_main p-0">
+                                <div id="dv-clasificacion" class="w-100 aw-imageconfig aw-imageconfig-clasificacion p-0">
                                     <p class="aw-field" style="text-indent:40px">Clasificación - (@ctxClasificacion.Item.Nombre)</p>
                                 </div>
                             </ChildContent>

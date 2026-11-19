@@ -33,21 +33,20 @@
     width: 25px;
     height: 25px;
     cursor: pointer;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%236b778a' viewBox='0 0 24 24'%3E%3Cpath d='M7 2h2v2h6V2h2v2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2zm13 8H4v10h16V10z'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-size: contain;
-    background-position: center;
+    background-image: url("img/calendar_icon.svg") !important;
+    background-repeat: no-repeat !important;
+    background-size: 18px 18px !important;
+    background-position: center !important;
     z-index: 2;
 }
 
 ::deep input[id^="txtDateFacade_"] {
-    background-repeat: no-repeat;
-    background-position: 7px 5px;
-    background-image: url("img/user_name.png") !important;
+    background-image: none !important;
     height: 29px !important;
     border: none !important;
     width: 95%;
     text-transform: capitalize;
+    text-indent: 10px !important;
 }
 
 .advwrks-dtp-empty {

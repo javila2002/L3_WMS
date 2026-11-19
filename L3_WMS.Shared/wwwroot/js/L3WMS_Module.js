@@ -170,4 +170,36 @@ window.downloadFileFromStream = async (fileName, contentStreamReference) => {
     URL.revokeObjectURL(url);
 }
 
-    
+// ---- Off-canvas helpers (L3WMS_OffCanvas component) ----
+window.l3Wms = window.l3Wms || {};
+window.l3Wms.hiddenHandlers = window.l3Wms.hiddenHandlers || {};
+
+window.l3Wms.triggerElementClick = (element) => {
+    if (element) {
+        element.click();
+    }
+};
+
+window.l3Wms.registerOffCanvasHidden = (offCanvasId, dotNetRef) => {
+    const offCanvasElement = document.getElementById(offCanvasId);
+    if (!offCanvasElement) return;
+
+    if (window.l3Wms.hiddenHandlers[offCanvasId]) return;
+
+    const handler = () => {
+        dotNetRef.invokeMethodAsync('HandleOffCanvasHiddenAsync');
+    };
+
+    offCanvasElement.addEventListener('hidden.bs.offcanvas', handler);
+    window.l3Wms.hiddenHandlers[offCanvasId] = handler;
+};
+
+window.l3Wms.unregisterOffCanvasHidden = (offCanvasId) => {
+    const offCanvasElement = document.getElementById(offCanvasId);
+    const handler = window.l3Wms.hiddenHandlers[offCanvasId];
+
+    if (!offCanvasElement || !handler) return;
+
+    offCanvasElement.removeEventListener('hidden.bs.offcanvas', handler);
+    delete window.l3Wms.hiddenHandlers[offCanvasId];
+};

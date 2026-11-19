@@ -37,7 +37,16 @@ namespace L3_WMS.Shared.Code
                 message.Subject = messageProperties.Subject;
 
                 BodyBuilder messageBody = new();
-                messageBody.TextBody = messageProperties.Content;
+                if (messageProperties.IsHtml)
+                {
+                    messageBody.HtmlBody = messageProperties.Content;
+                    messageBody.TextBody = System.Text.RegularExpressions.Regex
+                        .Replace(messageProperties.Content, "<.*?>", string.Empty).Trim();
+                }
+                else
+                {
+                    messageBody.TextBody = messageProperties.Content;
+                }
 
                 message.Body = messageBody.ToMessageBody();
 
