@@ -21,7 +21,12 @@ namespace L3_WMS_API.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Espacio>>> GetAll()
         {
-            return await _context.Set<Espacio>().AsNoTracking().ToListAsync();
+            return await _context.Set<Espacio>()
+                .AsNoTracking()
+                .Include(e => e.Almacen)
+                .Include(e => e.Bahia)
+                .Include(e => e.Rack)
+                .ToListAsync();
         }
 
         [HttpGet("disponibles")]

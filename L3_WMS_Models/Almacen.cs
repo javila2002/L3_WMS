@@ -29,9 +29,16 @@ namespace L3_WMS_Models
         [Range(1, int.MaxValue, ErrorMessage = "Asigna la capacidad en toneladas para el Almacén")]
         public int Capacidad { get; set; }
 
-        
-        public List<Bahia>? Bahias { get; set; } = new List<Bahia>()!;
+        [Range(0, int.MaxValue, ErrorMessage = "La cantidad de bahías no puede ser negativa")]
+        public int CantidadBahias { get; set; }
 
+        [Range(0, int.MaxValue, ErrorMessage = "La cantidad de racks por bahía no puede ser negativa")]
+        public int CantidadRacksPorBahia { get; set; }
+
+        [NotMapped]
+        public int TotalEspacios => CantidadBahias * (CantidadRacksPorBahia > 0 ? CantidadRacksPorBahia : 1);
+
+        public List<Bahia>? Bahias { get; set; } = new List<Bahia>()!;
 
 
     }

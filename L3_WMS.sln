@@ -21,22 +21,17 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Agent", "Agent", "{04A309E8
 	ProjectSection(SolutionItems) = preProject
 		..\ATP_WOF\BE_Entity_Cretion.md = ..\ATP_WOF\BE_Entity_Cretion.md
 		Creacion de Tarja Flujo.md = Creacion de Tarja Flujo.md
+		Definicion_de_espacios_disponibles_en_almacen.md = Definicion_de_espacios_disponibles_en_almacen.md
 		..\ATP_WOF\FE_Model_Creation.md = ..\ATP_WOF\FE_Model_Creation.md
 		inst_Agent_BP_f_Model.md = inst_Agent_BP_f_Model.md
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlazorColumnGridAdvWorks", "BlazorColumGridAdvWorks\BlazorColumnGridAdvWorks.csproj", "{93F759F2-7DB4-B272-5930-C663055802CF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ATP_WOF.API", "..\ATP_WOF\ATP_WOF.API\ATP_WOF.API.csproj", "{29B3F959-D54D-D790-9B7E-2F3BBF497767}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
 	ProjectSection(SolutionItems) = preProject
 		..\ATP_WOF\ATP_WOF.Web\ATP_WOF.Web.csproj = ..\ATP_WOF\ATP_WOF.Web\ATP_WOF.Web.csproj
 	EndProjectSection
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ATP_WOF.Shared", "..\ATP_WOF\ATP_WOF.Shared\ATP_WOF.Shared.csproj", "{AB38D51D-6F92-F9EE-3CD3-3821E4B81F34}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ATP_WOF.Model", "..\ATP_WOF\ATP_WOF.Model\ATP_WOF.Model.csproj", "{4F0E893E-F322-F4D5-E705-48A86A3D75CC}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -46,6 +41,7 @@ Global
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{3274AA77-4107-4C37-9F55-073FB38E8C71}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{3274AA77-4107-4C37-9F55-073FB38E8C71}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3274AA77-4107-4C37-9F55-073FB38E8C71}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
 		{3274AA77-4107-4C37-9F55-073FB38E8C71}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3274AA77-4107-4C37-9F55-073FB38E8C71}.Release|Any CPU.Build.0 = Release|Any CPU
 		{1A7EA118-70A5-4FD8-BFAB-59B70E35CCCF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
@@ -68,18 +64,6 @@ Global
 		{93F759F2-7DB4-B272-5930-C663055802CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{93F759F2-7DB4-B272-5930-C663055802CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{93F759F2-7DB4-B272-5930-C663055802CF}.Release|Any CPU.Build.0 = Release|Any CPU
-		{29B3F959-D54D-D790-9B7E-2F3BBF497767}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{29B3F959-D54D-D790-9B7E-2F3BBF497767}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{29B3F959-D54D-D790-9B7E-2F3BBF497767}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{29B3F959-D54D-D790-9B7E-2F3BBF497767}.Release|Any CPU.Build.0 = Release|Any CPU
-		{AB38D51D-6F92-F9EE-3CD3-3821E4B81F34}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{AB38D51D-6F92-F9EE-3CD3-3821E4B81F34}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{AB38D51D-6F92-F9EE-3CD3-3821E4B81F34}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{AB38D51D-6F92-F9EE-3CD3-3821E4B81F34}.Release|Any CPU.Build.0 = Release|Any CPU
-		{4F0E893E-F322-F4D5-E705-48A86A3D75CC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4F0E893E-F322-F4D5-E705-48A86A3D75CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4F0E893E-F322-F4D5-E705-48A86A3D75CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4F0E893E-F322-F4D5-E705-48A86A3D75CC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

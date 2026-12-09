@@ -39,6 +39,7 @@ builder.Services.AddScoped<IProductosService, ProductosService>();
 builder.Services.AddScoped<IItemEstadoService, ItemEstadoService>();
 builder.Services.AddScoped<IClasificacionService, ClasificacionService>();
 builder.Services.AddScoped<IAlmacenesService, AlmacenesService>();
+builder.Services.AddScoped<ISettingsService, SettingsService>();
 builder.Services.AddScoped<IEmbalajesService, EmbalajesService>();
 builder.Services.AddScoped<IInventarioItemsService, InventarioItemsService>();
 builder.Services.AddScoped<ISecurityManagementService, SecurityManagementService>();

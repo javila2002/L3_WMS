@@ -1,0 +1,79 @@
+@page "/espacios"
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Services
+@using L3_WMS.Shared.Components
+@using L3_WMS.Shared.Components.Helpers
+@using L3_WMS_Models
+
+@inject IAlmacenesService AlmacenesService
+@inject IEspaciosService EspaciosService
+
+<PageTitle>Logistica 3 - Espacios</PageTitle>
+
+<div class="d-flex container-fluid container-responsive p-1 flex-column aw-fill-height">
+    <div id="section" class="aw-section">
+        <div class="aw-section-view-title">
+            <p>Espacios</p>
+        </div>
+
+        <div class="aw-field">
+            <p>Almacén:</p>
+            <select class="form-select" value="@selectedAlmacenId" @onchange="OnAlmacenChanged">
+                <option value="">-- Selecciona un almacén --</option>
+                @foreach (var a in almacenes)
+                {
+                    <option value="@a.Id">@a.Nombre</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    @if (selectedAlmacenId is not null)
+    {
+        <AdvWrksListHierarchy TItem="EspaciosGrupo"
+                              TChildItem="Espacio"
+                              Parent="grupo"
+                              State="ListState.ReadOnly"
+                              HeaderIconCssClass="aw-imageconfig-embark"
+                             
+                              HeaderTitle="Espacios del ALlmacén">
+            <ChildContent Context="ctxEspacio">
+                <div class="w-100 aw-imageconfig-embark aw-imageconfig p-0">
+                    <p class="aw-field" style="text-indent:40px">
+                        @ctxEspacio.Item.Nombre - @ctxEspacio.Item.Estado
+                    </p>
+                </div>
+            </ChildContent>
+        </AdvWrksListHierarchy>
+    }
+</div>
+
+@code {
+    public class EspaciosGrupo
+    {
+        public List<Espacio> Items { get; set; } = new();
+    }
+
+    private List<Almacen> almacenes = new();
+    private EspaciosGrupo grupo = new();
+    private int? selectedAlmacenId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        almacenes = await AlmacenesService.GetAllRecordsAsync() ?? new();
+    }
+
+    private async Task OnAlmacenChanged(ChangeEventArgs e)
+    {
+        selectedAlmacenId = int.TryParse(e.Value?.ToString(), out var id) ? id : null;
+        var newGrupo = new EspaciosGrupo();
+
+        if (selectedAlmacenId is not null)
+        {
+            var todos = await EspaciosService.GetAllRecordsAsync();
+            newGrupo.Items = todos.Where(x => x.Almacen?.Id == selectedAlmacenId).ToList();
+        }
+
+        grupo = newGrupo;
+    }
+}

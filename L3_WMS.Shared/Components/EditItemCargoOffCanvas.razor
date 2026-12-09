@@ -1,0 +1,179 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+@using L3_WMS.Shared.Services
+
+@inject IItemEstadoService ItemEstadoService
+@inject IAlmacenesService AlmacenesService
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<Offcanvas @ref="offcanvas" Title="Editar Bulto" Placement="Placement.End">
+    <BodyTemplate>
+        <div class="d-flex flex-column gap-3" style="min-height:70vh">
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Bulto</label>
+                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@Descripcion" readonly />
+            </div>
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Peso</label>
+                <input type="number" step="any" min="0" class="form-control form-control-sm Inputs_Offcanvas" @bind="peso" @bind:event="oninput" />
+            </div>
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Estado</label>
+                <select class="form-select form-select-sm Inputs_Offcanvas" @onchange="OnEstadoChanged">
+                    <option value="0">-- Selecciona Estado --</option>
+                    @foreach (var estado in estados)
+                    {
+                        <option value="@estado.Id" selected="@(estado.Id == estadoId)">@estado.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Almacén</label>
+                <select class="form-select form-select-sm Inputs_Offcanvas" @onchange="OnAlmacenChanged">
+                    <option value="0">-- Sin asignar --</option>
+                    @foreach (var almacen in almacenes)
+                    {
+                        <option value="@almacen.Id" selected="@(almacen.Id == almacenId)">@almacen.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Bahía</label>
+                <select class="form-select form-select-sm Inputs_Offcanvas" disabled="@(almacenId is null)" @onchange="OnBahiaChanged">
+                    <option value="0">-- Sin asignar --</option>
+                    @foreach (var bahia in BahiasDisponibles)
+                    {
+                        <option value="@bahia.Id" selected="@(bahia.Id == bahiaId)">@bahia.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label Title_Text_OffCanvas">Rack</label>
+                <select class="form-select form-select-sm Inputs_Offcanvas" disabled="@(bahiaId is null)" @onchange="OnRackChanged">
+                    <option value="0">-- Sin asignar --</option>
+                    @foreach (var rack in RacksDisponibles)
+                    {
+                        <option value="@rack.Id" selected="@(rack.Id == rackId)">@rack.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="d-flex flex-column gap-2">
+                <button type="button" class="btn btn-primary w-100" @onclick="AcceptAsync">Aceptar</button>
+                <button type="button" class="btn btn-secondary w-100" @onclick="CancelAsync">Cancelar</button>
+            </div>
+        </div>
+    </BodyTemplate>
+</Offcanvas>
+
+@code {
+    private Offcanvas offcanvas = default!;
+    private List<ToastMessage> messages = new();
+    private List<ItemEstado> estados = new();
+    private List<Almacen> almacenes = new();
+    private CargoItem? item;
+
+    private float peso;
+    private int? estadoId;
+    private int? almacenId;
+    private int? bahiaId;
+    private int? rackId;
+
+    [Parameter] public EventCallback<CargoItem> OnSaved { get; set; }
+
+    private string Descripcion => item is null
+        ? string.Empty
+        : $"{item.Identificador?.Embalaje?.NombreCorto} - {item.Identificador?.Codigo}  (Lote {item.Identificador?.Lote})";
+
+    private IEnumerable<Bahia> BahiasDisponibles
+        => almacenes.FirstOrDefault(a => a.Id == almacenId)?.Bahias ?? new List<Bahia>();
+
+    private IEnumerable<Rack> RacksDisponibles
+        => BahiasDisponibles.FirstOrDefault(b => b.Id == bahiaId)?.Racks ?? new List<Rack>();
+
+    public async Task ShowAsync(CargoItem cargoItem)
+    {
+        item = cargoItem;
+        estados = await ItemEstadoService.GetAllRecordsAsync() ?? new List<ItemEstado>();
+        almacenes = await AlmacenesService.GetAllRecordsAsync() ?? new List<Almacen>();
+
+        peso = cargoItem.Identificador?.Peso ?? 0;
+        estadoId = cargoItem.EstadoId ?? cargoItem.Estado?.Id;
+        almacenId = cargoItem.Localizacion?.AlmacenId ?? cargoItem.Localizacion?.Almacen?.Id;
+        bahiaId = cargoItem.Localizacion?.BahiaId ?? cargoItem.Localizacion?.Bahia?.Id;
+        rackId = cargoItem.Localizacion?.RackId ?? cargoItem.Localizacion?.Rack?.Id;
+
+        await offcanvas.ShowAsync();
+    }
+
+    private static int? ParseId(ChangeEventArgs args)
+        => int.TryParse(args.Value?.ToString(), out var id) && id != 0 ? id : null;
+
+    private void OnEstadoChanged(ChangeEventArgs args) => estadoId = ParseId(args);
+
+    private void OnAlmacenChanged(ChangeEventArgs args)
+    {
+        almacenId = ParseId(args);
+        bahiaId = null;
+        rackId = null;
+    }
+
+    private void OnBahiaChanged(ChangeEventArgs args)
+    {
+        bahiaId = ParseId(args);
+        rackId = null;
+    }
+
+    private void OnRackChanged(ChangeEventArgs args) => rackId = ParseId(args);
+
+    private async Task AcceptAsync()
+    {
+        if (item is null) return;
+
+        if (peso <= 0)
+        {
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Campos requeridos", HelpText = $"{DateTime.Now:t}", Message = "El peso debe ser mayor a 0." });
+            return;
+        }
+        if (estadoId is null)
+        {
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Campos requeridos", HelpText = $"{DateTime.Now:t}", Message = "El estado es requerido." });
+            return;
+        }
+        if (bahiaId is not null && almacenId is null)
+        {
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Asignación incompleta", HelpText = $"{DateTime.Now:t}", Message = "Selecciona un almacén." });
+            return;
+        }
+
+        item.Identificador ??= new Identificador();
+        item.Identificador.Peso = peso;
+
+        var estado = estados.FirstOrDefault(e => e.Id == estadoId);
+        item.EstadoId = estadoId;
+        item.Estado = estado;
+
+        if (almacenId is null)
+        {
+            item.Localizacion = null;
+        }
+        else
+        {
+            var almacen = almacenes.FirstOrDefault(a => a.Id == almacenId);
+            var bahia = BahiasDisponibles.FirstOrDefault(b => b.Id == bahiaId);
+            var rack = RacksDisponibles.FirstOrDefault(r => r.Id == rackId);
+            item.Localizacion ??= new Localizacion();
+            item.Localizacion.AlmacenId = almacenId;
+            item.Localizacion.Almacen = almacen;
+            item.Localizacion.BahiaId = bahiaId;
+            item.Localizacion.Bahia = bahia;
+            item.Localizacion.RackId = rackId;
+            item.Localizacion.Rack = rack;
+        }
+
+        await OnSaved.InvokeAsync(item);
+        await offcanvas.HideAsync();
+    }
+
+    private async Task CancelAsync() => await offcanvas.HideAsync();
+}

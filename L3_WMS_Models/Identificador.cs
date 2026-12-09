@@ -30,6 +30,8 @@ namespace L3_WMS_Models
 
         public string Lote { get; set; } = string.Empty;
 
+        public float Peso { get; set; }
+
 
         //#region "Utilizaremos esta defnicion del padre para el CARGOITEM Parent ,eventualmente cambiaremos el InventoryITem Tmabien"
             

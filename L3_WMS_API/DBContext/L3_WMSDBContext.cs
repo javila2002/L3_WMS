@@ -55,6 +55,7 @@ namespace L3_WMS_API.DBContext
         public DbSet<Identificador> Identificadores { get; set; } = default!;
         public DbSet<TarjaTipoOperacion> TarjaTipoOperaciones { get; set; } = default!;
         public DbSet<Espacio> Espacios { get; set; } = default!;
+        public DbSet<Settings> Settings { get; set; } = default!;
 
         public L3_WMSDBContext(DbContextOptions<L3_WMSDBContext> options) : base(options)
         {

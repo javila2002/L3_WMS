@@ -1,4 +1,4 @@
-@using System.ComponentModel.DataAnnotations
+ï»¿@using System.ComponentModel.DataAnnotations
 @using L3_WMS_Models
 @using L3_WMS.Shared.Services;
 @using L3_WMS.Shared.Components;
@@ -18,7 +18,7 @@
        HeaderCssClass="advwrks-list-modal-header"
        OnShown="HandleModalShownAsync">
     <HeaderTemplate>
-        <h1 class="m-0 advwrks-list-modal-title">Macro Volúmenes</h1>
+        <h1 class="m-0 advwrks-list-modal-title">Macro Volï¿½menes</h1>
     </HeaderTemplate>
     <BodyTemplate>
 
@@ -48,7 +48,7 @@
                                OnOverrideService="HandleOverrideServiceAsync">
                     <div id="section" class="aw-section">
                         <div class="aw-section-view-title">
-                            <p>Identificación</p>
+                            <p>Identificaciï¿½n de Bultos </p>
                         </div>
 
 
@@ -114,7 +114,8 @@
                                 <p>Peso</p>
                                 <InputNumber Placeholder="Peso"
                                            class="aw-imageconfig aw-imageconfig-NombreCortoProducto"
-                                           @bind-Value="formModel.Embalaje!.PesoMaximo"></InputNumber>
+                                           style = "width:100%"
+                                           @bind-Value="formModel.Peso"></InputNumber>
                             </div>
 
                         </div>
@@ -220,6 +221,7 @@
             selectedEmbalajeId = null;
             formModel.EmbalajeId = null;
             formModel.Embalaje = null;
+            formModel.Peso = null;
             return;
         }
 
@@ -227,6 +229,7 @@
         var embalajeSeleccionado = embalajes.FirstOrDefault(e => e.Id == id);
         formModel.EmbalajeId = id;
         formModel.Embalaje = embalajeSeleccionado ?? new Embalaje { Id = id };
+        formModel.Peso = formModel.Embalaje.PesoMaximo > 0 ? formModel.Embalaje.PesoMaximo : null;
     }
 
     private void OnEstadoChanged(ChangeEventArgs args)
@@ -272,7 +275,7 @@
         var desde = formModel.IdentificadorDesde ?? 0;
         var hasta = formModel.IdentificadorHasta ?? 0;
 
-        for (var current = desde; current <= hasta; current++)
+for (var current = desde; current <= hasta; current++)
         {
             items.Add(new CargoItem
             {
@@ -283,6 +286,7 @@
                 {
                     Codigo = current.ToString(),
                     Lote = formModel.Lote,
+                    Peso = formModel.Peso ?? 0,
                     EmbalajeId = formModel.EmbalajeId,
                     Embalaje = formModel.Embalaje
                 }
@@ -339,7 +343,12 @@
         [Range(1, int.MaxValue, ErrorMessage = "Identificador Hasta debe ser mayor a 0.")]
         public int? IdentificadorHasta { get; set; } = 1;
 
+        [Required(ErrorMessage = "Lote es requerido.")]
         public string Lote { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Peso es requerido.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Peso debe ser mayor a 0.")]
+        public int? Peso { get; set; }
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
@@ -347,13 +356,6 @@
             {
                 yield return new ValidationResult(
                     "Identificador Hasta debe ser mayor o igual que Desde.",
-                    new[] { nameof(IdentificadorHasta) });
-            }
-
-            if (IdentificadorDesde == 1 && IdentificadorHasta != 1)
-            {
-                yield return new ValidationResult(
-                    "Si Identificador Desde es 1, Identificador Hasta debe ser igual a 1.",
                     new[] { nameof(IdentificadorHasta) });
             }
         }
