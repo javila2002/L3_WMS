@@ -1,0 +1,198 @@
+@typeparam TItem
+@implements IAsyncDisposable
+
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+@inject IJSRuntime JSRuntime
+
+<div id="@_offCanvasId">
+    <a class="btn btn-primary" data-bs-toggle="offcanvas" href="#@basename" role="button" aria-controls="@basename" style="display:none" @ref="_offCanvasTrigger">
+    </a>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="@basename" aria-labelledby="@($"{_offCanvasId}Label")">
+
+        <div class="offcanvas-header" style="align-items:unset!Important">
+
+            <div style="height:26px;width: 16px;background-repeat:no-repeat" class="aw-imageconfig-offCanvas_Vigneta"></div>
+
+            <div class="container-fluid w-100 d-flex align-items-center">
+
+                <div id="title_circle">
+                    <p class="text_color_azul_profundo my-0">@Title</p>
+                    <p style="height:fit-content; margin-top:2px;line-height:19px;text-align:justify;margin-top:6px!Important" class="text_color_azul_claro my-0">@Description</p>
+                </div>
+
+            </div>
+
+            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close" @ref="_offCanvasCloseButton"></button>
+
+        </div>
+
+        <div style="
+            border: 1px solid #0066cc57;
+            margin-left: 15px;
+            margin-right: 15px;"></div>
+
+        <div class="offcanvas-body">
+            @if (CRender is not null)
+            {
+                <DynamicComponent Type="@CRender" @ref="_componentRef" Parameters="@CRenderParams" />
+            }
+        </div>
+    </div>
+
+</div>
+
+@code {
+    private DynamicComponent? _componentRef;
+    private ElementReference _offCanvasTrigger;
+    private ElementReference _offCanvasCloseButton;
+    private DotNetObjectReference<L3WMS_OffCanvas<TItem>>? _dotNetRef;
+    private bool _hiddenHandlerRegistered;
+    private bool _skipHiddenChildCleanup;
+
+    [Parameter]
+    public Dictionary<string, object>? CRenderParams { get; set; }
+
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<TItem>> OnProcess { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    [Parameter]
+    public Type? CRender { get; set; }
+
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string IconClassName { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Description { get; set; } = string.Empty;
+
+    private TItem? data;
+
+    private string basename = $"OFC{Guid.NewGuid()}";
+    private readonly string _offCanvasId = $"offcanvasRight{Guid.NewGuid():N}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !_hiddenHandlerRegistered)
+        {
+            _dotNetRef = DotNetObjectReference.Create(this);
+            await JSRuntime.InvokeVoidAsync("l3Wms.registerOffCanvasHidden", basename, _dotNetRef);
+            _hiddenHandlerRegistered = true;
+        }
+    }
+
+    public async Task ShowModalAsync()
+    {
+        _skipHiddenChildCleanup = false;
+        await TriggerOffCanvasAsync();
+
+        if (data != null && _componentRef != default!)
+        {
+            if (_componentRef.Instance is IAdwWrksListNotifiable<TItem> notifiable && data is not null)
+            {
+                await notifiable.SetInstance(data, AdvWrksListModalStatus.ISReading);
+                try
+                {
+                    notifiable.OnIHaveChanged = EventCallback.Factory.Create<ContentResponseEventArgs<TItem>>(this, HandleChildStateChanged);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error setting OnIHaveChanged: {ex.Message}");
+                }
+            }
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Devuelve el componente interno renderizado dinámicamente, si coincide con el tipo T.
+    /// Útil para llamar métodos públicos en el componente interno desde el padre.
+    /// </summary>
+    public T? GetInnerComponent<T>() where T : class
+        => _componentRef?.Instance as T;
+
+    public Task SetDataItem(TItem? itemData = default)
+    {
+        data = itemData;
+        return Task.CompletedTask;
+    }
+
+    public async Task TriggerOffCanvasAsync()
+    {
+        await JSRuntime.InvokeVoidAsync("l3Wms.triggerElementClick", _offCanvasTrigger);
+    }
+
+    public async Task CloseOffCanvasAsync()
+    {
+        await JSRuntime.InvokeVoidAsync("l3Wms.triggerElementClick", _offCanvasCloseButton);
+    }
+
+    [JSInvokable]
+    public async Task HandleOffCanvasHiddenAsync()
+    {
+        if (_skipHiddenChildCleanup)
+        {
+            _skipHiddenChildCleanup = false;
+            return;
+        }
+
+        if (_componentRef?.Instance is not null)
+        {
+            var closeMethod = _componentRef.Instance.GetType().GetMethod("HandleOffCanvasClosedAsync");
+            if (closeMethod is not null)
+            {
+                var result = closeMethod.Invoke(_componentRef.Instance, null);
+                if (result is Task task)
+                {
+                    await task;
+                }
+            }
+        }
+
+        if (OnCancel.HasDelegate)
+        {
+            await OnCancel.InvokeAsync();
+        }
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleChildStateChanged(ContentResponseEventArgs<TItem> args)
+    {
+        var payload = args ?? new ContentResponseEventArgs<TItem>();
+
+        if (payload.ProcessedIntance is null && data is not null)
+        {
+            payload.ProcessedIntance = data;
+        }
+
+        await Task.Delay(2000);
+        _skipHiddenChildCleanup = true;
+        await CloseOffCanvasAsync();
+        await OnProcess.InvokeAsync(payload);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_hiddenHandlerRegistered)
+        {
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("l3Wms.unregisterOffCanvasHidden", basename);
+            }
+            catch
+            {
+            }
+        }
+
+        _dotNetRef?.Dispose();
+    }
+}
+

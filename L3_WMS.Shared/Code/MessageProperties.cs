@@ -14,6 +14,7 @@ namespace L3_WMS.Shared.Code
         public List<string> To { get; set; } = new List<string>();
         public string Subject { get; set; } = string.Empty;
         public string Content { get; set; } = string.Empty;
+        public bool IsHtml { get; set; } = false;
     }
 
     public enum MessageType

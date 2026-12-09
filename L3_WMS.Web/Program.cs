@@ -12,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHttpClient("L3_WMS", client =>
 {
-    client.BaseAddress = new Uri("https://localhost:7259/"); // URL del WebApi
+    client.BaseAddress = new Uri("http://localhost:5170/"); // URL del WebApi
 });
 
 // Registra todos los validadores autom�ticamente
@@ -35,6 +35,7 @@ builder.Services.AddScoped<IUsuariosService, UsuariosService>();
 builder.Services.AddScoped<IAreasService, AreasService>();
 builder.Services.AddScoped<ICompaniaService, CompaniasService>();
 builder.Services.AddScoped<IRoleManagementService, RoleManagementService>();
+builder.Services.AddScoped<IRoleService, RoleManagementService>();
 builder.Services.AddScoped<IProductosService, ProductosService>();
 builder.Services.AddScoped<IItemEstadoService, ItemEstadoService>();
 builder.Services.AddScoped<IClasificacionService, ClasificacionService>();
@@ -63,6 +64,7 @@ builder.Services.AddScoped<IInventoryBatchFileService, InventoryBatchFileService
 //Session variables control
 builder.Services.AddScoped<ISessionManager, SessionManager>();
 builder.Services.AddScoped<UserSession>();
+builder.Services.AddScoped<L3_WMS.Shared.Services.ModuleStateService>();
 
 //builder.Services.AddValidation();
 

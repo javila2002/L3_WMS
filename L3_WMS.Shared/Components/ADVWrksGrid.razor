@@ -118,6 +118,11 @@
         await OnRowSelection.InvokeAsync(args);
     }
 
+    public Task RefreshDataAsync()
+    {
+        return TADVWKSGrid.RefreshDataAsync();
+    }
+
    
 
     private async Task<GridFilter>? GetGridFilter(BlazorColumnGridAdvWorks.BlazorBootstrap.GridDataProviderRequest<TItem> request)

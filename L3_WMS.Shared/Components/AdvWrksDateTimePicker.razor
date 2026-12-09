@@ -1,4 +1,4 @@
-﻿@using BlazorTime
+@using BlazorTime
 @using Microsoft.AspNetCore.Components.Forms
 @using System.Globalization
 @inject IJSRuntime JSRuntime
@@ -6,7 +6,7 @@
 <div class="advwrks-dtp-wrapper">
     <div class="advwrks-dtp-layer advwrks-dtp-ontop">
         <span>
-            <InputText Id="@IdPair" @bind-value="CulturedValue" class="@getVisibility()" Disabled="true"></InputText>
+            <InputText Id="@IdPair" @bind-value="CulturedValue" class="@getVisibility()" style="background-image: none !important; text-indent: 10px !important;" Disabled="true"></InputText>
         </span>
     </div>
     <div class="advwrks-dtp-layer advwrks-dtp-deep" style="width:0px;height:0px;border:none;">

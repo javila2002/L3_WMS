@@ -1,0 +1,117 @@
+@implements IAdwWrksListNotifiable<Role>
+
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+@using L3_WMS.Shared.Services
+
+@inject IRoleService RoleService
+
+<div style="height:31em; border-radius:8px; overflow-y:auto; overflow-x:hidden">
+    <div class="aw-section">
+        <div class="aw-section-view-title">
+            <p>Privilegios del Rol</p>
+        </div>
+
+        <div class="aw-field">
+            <p>Rol:</p>
+            <span class="aw-imageconfig aw-imageconfig-user_role">
+                @Role?.Name
+            </span>
+        </div>
+
+        <div class="aw-field">
+            <p>Privilegios:</p>
+        </div>
+
+        @if (Role?.Privileges is not null && Role.Privileges.Any())
+        {
+            @foreach (var group in Role.Privileges.GroupBy(p => p.ModuleType).OrderBy(g => g.Key))
+            {
+                <div class="mb-3">
+                    <div class="d-flex align-items-center mb-1 text-secondary fw-semibold" style="font-size: 0.9em;">
+                        <i class="@GetModuleTypeIcon(group.Key) me-2"></i>
+                        <span>@group.Key</span>
+                        <span class="badge bg-secondary ms-2">@group.Count()</span>
+                    </div>
+
+                    <ul class="list-group">
+                        @foreach (var privilege in group)
+                        {
+                            <li class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <strong>@privilege.Name</strong>
+                                    <div class="d-flex gap-1">
+                                        <span class="badge bg-secondary">@privilege.ModuleName</span>
+                                        <span class="badge bg-secondary">
+                                            <i class="@GetModuleTypeIcon(privilege.ModuleType) me-1"></i>@privilege.ModuleType
+                                        </span>
+                                    </div>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(privilege.Description))
+                                {
+                                    <small class="text-muted d-block">@privilege.Description</small>
+                                }
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    @if (privilege.CanExecute)
+                                    {
+                                        <span class="badge bg-secondary">Ejecutar</span>
+                                    }
+                                    @if (privilege.CanCreate)
+                                    {
+                                        <span class="badge bg-secondary">Crear</span>
+                                    }
+                                    @if (privilege.CanModify)
+                                    {
+                                        <span class="badge bg-secondary">Modificar</span>
+                                    }
+                                    @if (privilege.CanDelete)
+                                    {
+                                        <span class="badge bg-secondary">Eliminar</span>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-muted">-- Sin privilegios asignados --</div>
+        }
+    </div>
+</div>
+
+@code {
+    private Role Role = new();
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; } = AdvWrksListModalStatus.ISReading;
+
+    public EventCallback<ContentResponseEventArgs<Role>> OnIHaveChanged { get; set; }
+
+    public async Task SetInstance(Role instance, AdvWrksListModalStatus status)
+    {
+        Role = instance ?? new Role();
+        ModalManagerStatus = status;
+
+        if (Role.Id > 0 && (Role.Privileges == null || !Role.Privileges.Any()))
+        {
+            var loadedRole = await RoleService.GetByIdAsync(Role.Id.Value);
+            if (loadedRole != null)
+            {
+                Role = loadedRole;
+            }
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private string GetModuleTypeIcon(ModuleType moduleType) => moduleType switch
+    {
+        ModuleType.Proceso => "bi bi-gear-fill",
+        ModuleType.Catalogo => "bi bi-journal-bookmark-fill",
+        ModuleType.NavMenu => "bi bi-menu-button-wide-fill",
+        _ => "bi bi-shield-lock-fill"
+    };
+}
+

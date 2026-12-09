@@ -1,40 +1,129 @@
-﻿@using L3_WMS.Shared.Code
+@using L3_WMS.Shared.Code
 @using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
 @using L3_WMS.Shared.Components;
 @using L3_WMS_Models.Helper
 @using BlazorBootstrap;
 
-
-
 @inject NavigationManager Navigation
+@inject ISessionManager SessionManager
+@inject L3_WMS.Shared.Services.ModuleStateService ModuleState
+@inject BlazorColumnGridAdvWorks.BlazorBootstrap.ToastService ToastService
+@implements IDisposable
 @inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-        
-    </div>
+<Toasts class="p-3" style="z-index: 20000 !important;" Messages="toastMessages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<div class="page" style="height: 100vh!important" >
+    @if (isLoggedChecked && isLogged)
+    {
+        <div class="sidebar " style="height: 100%!important">
+            <NavMenu />
+        </div>
+    }
 
     <main>
-        <div class="container-responsive advwks-top ">
-          
-            <AdvWrksGeneralTitle
-                              Title="Administración de Usuarios"
-                              Description="Modulo de creación de usuarios del sistema internos y externos para el accesso a la aplicación"
-                              IconClassName="title_image_users">
-            </AdvWrksGeneralTitle>
+        @if (isLoggedChecked && isLogged)
+        {
+            <div class="container-responsive advwks-top ">
+              
+                <AdvWrksGeneralTitle
+                                  Title="@ModuleState.Title"
+                                  Description="@ModuleState.Description"
+                                  IconClassName="@ModuleState.IconClassName">
+                </AdvWrksGeneralTitle>
 
-            <div class="flex-row-reverse">
-              <AdvWrksCurrentSession Mode="ShowMode.Top" />
+                <div class="flex-row-reverse">
+                  <AdvWrksCurrentSession Mode="ShowMode.Top" />
+                </div>
             </div>
-        </div>
+        }
 
         <article class="content px-4">
-            @Body
+            @if (isLoggedChecked)
+            {
+                if (isLogged || Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("PasswordChange", StringComparison.OrdinalIgnoreCase))
+                {
+                    @Body
+                }
+            }
+            else
+            {
+                <div class="w-100 d-flex justify-content-center align-items-center" style="min-height: 60vh;">
+                    <div class="spinner-border text-primary" role="status" style="width: 2.5rem; height: 2.5rem;">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            }
         </article>
     </main>
 </div>
+
+@code {
+    private bool isLogged = false;
+    private bool isLoggedChecked = false;
+    private List<BlazorBootstrap.ToastMessage> toastMessages = new();
+
+    protected override void OnInitialized()
+    {
+        ModuleState.OnStateChanged += StateHasChanged;
+        ToastService.OnNotify += HandleToastNotify;
+    }
+
+    private void HandleToastNotify(BlazorColumnGridAdvWorks.BlazorBootstrap.ToastMessage msg)
+    {
+        toastMessages.Add(new BlazorBootstrap.ToastMessage
+        {
+            Type = (BlazorBootstrap.ToastType)(int)msg.Type,
+            Title = msg.Title,
+            Message = msg.Message,
+            HelpText = msg.HelpText,
+            CustomIconName = msg.CustomIconName,
+            IconName = (BlazorBootstrap.IconName)(int)msg.IconName,
+            AutoHide = msg.AutoHide
+        });
+        InvokeAsync(StateHasChanged);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                var userSession = new UserSession();
+                userSession.SetSessionManager(SessionManager);
+                await userSession.LoadSessionAsync();
+                isLogged = userSession.IsLogged;
+            }
+            catch (Exception)
+            {
+                isLogged = false;
+            }
+            finally
+            {
+                isLoggedChecked = true;
+            }
+
+            if (!isLogged)
+            {
+                var relativeUri = Navigation.ToBaseRelativePath(Navigation.Uri);
+                if (!relativeUri.StartsWith("PasswordChange", StringComparison.OrdinalIgnoreCase))
+                {
+                    Navigation.NavigateTo(Navigation.BaseUri);
+                    return;
+                }
+            }
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public void Dispose()
+    {
+        ModuleState.OnStateChanged -= StateHasChanged;
+        ToastService.OnNotify -= HandleToastNotify;
+    }
+}
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.

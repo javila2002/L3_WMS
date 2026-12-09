@@ -22,6 +22,13 @@ namespace L3_WMS.Web.Services
 
         }
 
+        public async Task<Usuario?> GetUsuario(int? id)
+        {
+            if (id == null) return null;
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/Usuarios/{id}");
+            return await _http.GetFromJsonAsync<Usuario>(fullUri);
+        }
+
         public async Task<List<Usuario>> GetAllRecordsAsync()
         {
 

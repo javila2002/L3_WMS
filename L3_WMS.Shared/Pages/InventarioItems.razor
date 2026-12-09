@@ -20,6 +20,7 @@
 @inject IEmbalajesService EmbalajesService;
 @inject IAlmacenesService AlmacenesService;
 @inject INotificationManagement NotificationManagement
+@inject L3_WMS.Shared.Services.ModuleStateService ModuleState
 @inject IUsuariosService UsuariosService;
 @inject IInventoryTransactionsService InventoryTransactionsService;
 @inject IInventoryBatchFileService InventoryBatchFileService;
@@ -60,12 +61,12 @@
 
                     <div class="aw-field">
                         <p>Producto a Almacenar</p>
-                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Producto?.Nombre</span>
+                        <span class="aw-imageconfig aw-imageconfig-producto">@context.Producto?.Nombre</span>
                     </div>
 
                     <div class="aw-field">
                         <p>Clasificacion</p>
-                        <span class="aw-imageconfig aw-imageconfig-Clasification">@context.Clasificacion?.Nombre</span>
+                        <span class="aw-imageconfig aw-imageconfig-clasificacion">@context.Clasificacion?.Nombre</span>
                     </div>
                 </div>
 
@@ -77,66 +78,66 @@
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Fecha de Ingreso</p>
-                            <span class="aw-imageconfig aw-imageconfig-user_main">@context.Estancia?.FechaIngreso.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
+                            <span class="aw-imageconfig aw-imageconfig-calendar">@context.Estancia?.FechaIngreso.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
                         </div>
                         <div class="aw-holder-col">
                             <p>Fecha de Egreso</p>
-                            <span class="aw-imageconfig aw-imageconfig-user_main">@context.Estancia?.FechaEgreso.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
+                            <span class="aw-imageconfig aw-imageconfig-calendar">@context.Estancia?.FechaEgreso.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
                         </div>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Cantidad</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Estancia?.Cantidad</span>
+                            <span class="aw-imageconfig aw-imageconfig-cantidad">@context.Estancia?.Cantidad</span>
                         </div>
                         <div class="aw-holder-col">
                             <p>Peso</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Estancia?.Peso</span>
+                            <span class="aw-imageconfig aw-imageconfig-peso">@context.Estancia?.Peso</span>
                         </div>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Tiempo Almacenado</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Estancia?.Tiempo</span>
+                            <span class="aw-imageconfig aw-imageconfig-tiempo">@context.Estancia?.Tiempo</span>
                         </div>
                         <div class="aw-holder-col">
                             <p>Estado</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Estancia?.Estado</span>
+                            <span class="aw-imageconfig aw-imageconfig-estado">@context.Estancia?.Estado</span>
                         </div>
                     </div>
 
                     <div class="aw-field">
-                        <p>Cliente</p>
-                        <span class="aw-imageconfig aw-imageconfig-user_company">@context.Compania?.Nombre</span>
+                        <p>Cliente / Due帽o del producto</p>
+                        <span class="aw-imageconfig aw-imageconfig-person">@context.Compania?.Nombre</span>
                     </div>
                 </div>
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>Identificaci髇</p>
+                        <p>Identificaci贸n</p>
                     </div>
 
                     <div class="aw-field">
                         <p>Embalaje</p>
-                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Identificador?.Embalaje?.Nombre</span>
+                        <span class="aw-imageconfig aw-imageconfig-embalaje">@context.Identificador?.Embalaje?.Nombre</span>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Identificador</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Identificador?.Nombre</span>
+                            <span class="aw-imageconfig aw-imageconfig-identificador">@context.Identificador?.Nombre</span>
                         </div>
                         <div class="aw-holder-col">
                             <p>Codigo</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Identificador?.Codigo</span>
+                            <span class="aw-imageconfig aw-imageconfig-tag">@context.Identificador?.Codigo</span>
                         </div>
                     </div>
 
                     <div class="aw-field">
                         <p>Lote</p>
-                        <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Identificador?.Lote</span>
+                        <span class="aw-imageconfig aw-imageconfig-lote">@context.Identificador?.Lote</span>
                     </div>
                 </div>
 
@@ -147,17 +148,17 @@
 
                     <div class="aw-field">
                         <p>Almacen</p>
-                        <span class="aw-imageconfig aw-imageconfig-Producto">@context.Localizacion?.Almacen?.Nombre</span>
+                        <span class="aw-imageconfig aw-imageconfig-almacen">@context.Localizacion?.Almacen?.Nombre</span>
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Bahia</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Localizacion?.Bahia?.Nombre</span>
+                            <span class="aw-imageconfig aw-imageconfig-bahia">@context.Localizacion?.Bahia?.Nombre</span>
                         </div>
                         <div class="aw-holder-col">
                             <p>Rack</p>
-                            <span class="aw-imageconfig aw-imageconfig-NombreCortoProducto">@context.Localizacion?.Rack?.Nombre</span>
+                            <span class="aw-imageconfig aw-imageconfig-rack">@context.Localizacion?.Rack?.Nombre</span>
                         </div>
                     </div>
                 </div>
@@ -185,7 +186,7 @@
 
                     <div class="aw-field">
                         <p>Producto a Almacenar</p>
-                        <select id="scl_inv_prod" class="form-control aw-imageconfig aw-imageconfig-user_area" @onchange="OnProductoChanged">
+                        <select id="scl_inv_prod" class="form-control aw-imageconfig aw-imageconfig-producto" @onchange="OnProductoChanged">
                             <option value="0">-- Selecciona producto --</option>
                             @if (productos is not null)
                             {
@@ -199,7 +200,7 @@
 
                     <div class="aw-field">
                         <p>Clasificacion</p>
-                        <select id="scl_inv_prod_Clas"  class="form-control aw-imageconfig aw-imageconfig-Clasification" @onchange="OnClasificacionChanged">
+                        <select id="scl_inv_prod_Clas"  class="form-control aw-imageconfig aw-imageconfig-clasificacion" @onchange="OnClasificacionChanged">
                             <option value="">-- Selecciona clasificacion --</option>
                             @if (clasificaciones is not null)
                             {
@@ -233,17 +234,14 @@
                         <div class="aw-holder-col">
                             <p>Tiempo Almacenado</p>
                             <NumberInput disabled="true"
-                                         class="aw-imageconfig aw-imageconfig-icono-dias"
+                                         class="aw-imageconfig aw-imageconfig-tiempo"
                                          @bind-Value="@context.Estancia.Tiempo">
                             </NumberInput>
                         </div>
 
                         <div class="aw-holder-col">
                             <p>Peso</p>
-                            <div class="peso-input-wrapper">
-                                <NumberInput Step="0.01" class="aw-imageconfig aw-imageconfig-icono-klgm" @bind-Value="@context.Estancia.Peso"></NumberInput>
-                               
-                            </div>
+                            <NumberInput Step="0.01" class="aw-imageconfig aw-imageconfig-peso" @bind-Value="@context.Estancia.Peso"></NumberInput>
                         </div>
                     </div>
 
@@ -251,13 +249,13 @@
 
                         <div class="aw-holder-col">
                             <p>Cantidad</p>
-                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Estancia.Cantidad"></NumberInput>
+                            <NumberInput Placeholder="0" class="aw-imageconfig aw-imageconfig-cantidad" @bind-Value="@context.Estancia.Cantidad"></NumberInput>
                         </div>
 
                         <div class="aw-holder-col">
                             <p>Estado</p>
 
-                            <select class="form-control aw-imageconfig aw-imageconfig-NombreCortoProducto" @onchange="OnEstadoChanged">
+                            <select class="form-control aw-imageconfig aw-imageconfig-estado" @onchange="OnEstadoChanged">
                                 <option value="">-- Selecciona estado del producto --</option>
                                 @if (estados is not null)
                                 {
@@ -271,9 +269,9 @@
                     </div>
 
                     <div class="aw-field">
-                        <p>Cliente / Due駉 del producto</p>
-                        <select class="form-control aw-imageconfig aw-imageconfig-user_company" @onchange="OnClienteChanged">
-                            <option value="">-- Selecciona cliente/due駉 del producto --</option>
+                        <p>Cliente / Due帽o del producto</p>
+                        <select class="form-control aw-imageconfig aw-imageconfig-person" @onchange="OnClienteChanged">
+                            <option value="">-- Selecciona cliente/due帽o del producto --</option>
                             @if (companias is not null)
                             {
                                 @foreach (var compania in companias)
@@ -287,12 +285,12 @@
 
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>Identificaci髇</p>
+                        <p>Identificaci贸n</p>
                     </div>
 
                     <div class="aw-field">
                         <p>Embalaje</p>
-                        <select class="form-control aw-imageconfig aw-imageconfig-Producto" @onchange="OnEmbalajeChanged">
+                        <select class="form-control aw-imageconfig aw-imageconfig-embalaje" @onchange="OnEmbalajeChanged">
                             <option value="0">-- Selecciona Embalaje --</option>
                             @if (embalajes is not null)
                             {
@@ -307,11 +305,11 @@
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Identificador</p>
-                            <TextInput Placeholder="i.e.: BIC" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@nombreCortoEmbalaje" Disabled="true"></TextInput>
+                            <TextInput Placeholder="i.e.: BIC" class="aw-imageconfig aw-imageconfig-identificador" @bind-Value="@nombreCortoEmbalaje" Disabled="true"></TextInput>
                         </div>
                         <div class="aw-holder-col">
                             <p>Codigo</p>
-                            <TextInput Placeholder="i.e.: HLBU1509039" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Identificador.Codigo"></TextInput>
+                            <TextInput Placeholder="i.e.: HLBU1509039" class="aw-imageconfig aw-imageconfig-tag" @bind-Value="@context.Identificador.Codigo"></TextInput>
                         </div>
                     </div>
 
@@ -320,11 +318,11 @@
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Lote</p>
-                            <TextInput Placeholder="i.e. :230223-T1" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Identificador.Lote"></TextInput>
+                            <TextInput Placeholder="i.e. :230223-T1" class="aw-imageconfig aw-imageconfig-lote" @bind-Value="@context.Identificador.Lote"></TextInput>
                         </div>
                         <div class="aw-holder-col">
                             <p>Embarque:</p>
-                            <TextInput Placeholder="i.e: TPB6D3" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Identificador.Embarque"></TextInput>
+                            <TextInput Placeholder="i.e: TPB6D3" class="aw-imageconfig aw-imageconfig-embarque" @bind-Value="@context.Identificador.Embarque"></TextInput>
                         </div>
                     </div>
                 </div>
@@ -342,7 +340,7 @@
 
                     <div class="aw-field">
                         <p>Almacen</p>
-                        <select class="form-control aw-imageconfig aw-imageconfig-Producto" @onchange="OnAlmacenChanged">
+                        <select class="form-control aw-imageconfig aw-imageconfig-almacen" @onchange="OnAlmacenChanged">
                             <option value="0">-- Selecciona almacen --</option>
                             @if (almacenes is not null)
                             {
@@ -357,7 +355,7 @@
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Bahia</p>
-                            <select class="form-control aw-imageconfig aw-imageconfig-NombreCortoProducto" @onchange="OnBahiaChanged">
+                            <select class="form-control aw-imageconfig aw-imageconfig-bahia" @onchange="OnBahiaChanged">
                                 <option value="0">-- Selecciona bahia --</option>
                                 @if (bahias is not null)
                                 {
@@ -370,7 +368,7 @@
                         </div>
                         <div class="aw-holder-col">
                             <p>Rack</p>
-                            <select class="form-control aw-imageconfig aw-imageconfig-NombreCortoProducto" @onchange="OnRackChanged">
+                            <select class="form-control aw-imageconfig aw-imageconfig-rack" @onchange="OnRackChanged">
                                 <option value="0">-- Selecciona rack --</option>
                                 @if (racks is not null)
                                 {
@@ -460,6 +458,10 @@
 
     protected override void OnInitialized()
     {
+        ModuleState.Title = "Inventario";
+        ModuleState.Description = "Administraci贸n de partidas y art铆culos en inventario";
+        ModuleState.IconClassName = "title_image_inventario";
+
         inventarioItem = EnsureDefaults(new InventarioItem());
         clasificaciones = new List<Clasificacion>();
         SetToolbarState(AdvWrksTabber.TabType.list);
@@ -516,8 +518,8 @@
             await ResolveUsuario();
             await editer?.Modal.SetTitle("Nuevo Ingreso en Inventario")!;
             await editer?.Modal.SetProgressMessages("Guardando nueva ingreso Inventario", "Estamos guardando el nuevo ingreso en el inventario, espera unos segundos")!;
-            await editer?.Modal.SetCompletedFailMessages("No fue posible guardar el ingreso en el inventario", "Revisa tus datos y verifica que tengas red de conexi髇")!;
-            await editer?.Modal.SetCompletedOkMessages("Ingreso en el inventario guardado con 閤ito", "El nuevo ingreso en el inventario se ha guardado correctamente y se vera reflejado en las metricas")!;
+            await editer?.Modal.SetCompletedFailMessages("No fue posible guardar el ingreso en el inventario", "Revisa tus datos y verifica que tengas red de conexi贸n")!;
+            await editer?.Modal.SetCompletedOkMessages("Ingreso en el inventario guardado con 茅xito", "El nuevo ingreso en el inventario se ha guardado correctamente y se vera reflejado en las metricas")!;
 
         }
     }
@@ -536,7 +538,7 @@
         new KeyValuePair<String,String>("Clase","Clasificacion.Nombre"),
         new KeyValuePair<String,String>("Cliente","Compania.Nombre"),
         new KeyValuePair<String,String>("Cantidad","Estancia.Cantidad"),
-          new KeyValuePair<String,String>("Almac閚","Localizacion.Almacen.Nombre"),
+          new KeyValuePair<String,String>("Almac茅n","Localizacion.Almacen.Nombre"),
         new KeyValuePair<String,String>("Bahia","Localizacion.Bahia.Nombre"),
         new KeyValuePair<String,String>("Rack","Lozalizacion.Rack.Nombre"),
 
@@ -815,9 +817,9 @@
     {
         //Add Notification
         NotificationProperties notification = new();
-        notification.Title = "Transacci髇 de Inventario";
-        notification.Message = "Se ha registrado una nueva transacci髇 en el inventario a trav閟 de una ejecuci髇 manual.";
-        notification.ToRole = "Administrator"; // TODO: POSIBLEMENTE DEBER虯MOS TENER UN DICCIONARIO PARA TERMINOS DEFAULT, EN LUGAR DE USAR STRINGS.
+        notification.Title = "Transacci贸n de Inventario";
+        notification.Message = "Se ha registrado una nueva transacci贸n en el inventario a trav茅s de una ejecuci贸n manual.";
+        notification.ToRole = "Administrator"; // TODO: POSIBLEMENTE DEBER脥AMOS TENER UN DICCIONARIO PARA TERMINOS DEFAULT, EN LUGAR DE USAR STRINGS.
         await NotificationManagement.SendNotificationToUserAsync(notification);
 
         AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new()
@@ -968,7 +970,7 @@
     //             SetToolbarState(AdvWrksTabber.TabType.list);
     //             return;
     //         default:
-    //             await JSRuntime.InvokeVoidAsync("alert", $"Acci髇 no reconocida: {args.ButtonId}");
+    //             await JSRuntime.InvokeVoidAsync("alert", $"Acci贸n no reconocida: {args.ButtonId}");
     //             return;
     //     }
     // }
@@ -1009,7 +1011,7 @@
                 SetToolbarState(AdvWrksTabber.TabType.list);
                 break;
             default:
-                await JSRuntime.InvokeVoidAsync("alert", $"Acci髇 no reconocida: {button.ButtonId}");
+                await JSRuntime.InvokeVoidAsync("alert", $"Acci贸n no reconocida: {button.ButtonId}");
                 break;
         }
     }

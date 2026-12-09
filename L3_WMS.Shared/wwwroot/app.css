@@ -679,6 +679,18 @@ div#title_circle p:nth-child(2) {
     background-image: url("img/toolbar_cancel_icon.png");
 }
 
+.aw-imageconfig-PasswordIcon {
+    background-image: url("img/toolbar_password_icon.png");
+}
+
+.aw-imageconfig-offCanvas_FieldIcon_RAuthor {
+    background-image: url("img/offCanvas_FieldIcon_RAuthor_b.png");
+}
+
+.aw-imageconfig-offCanvas_Vigneta {
+    background-image: url("img/offCanvas_Vigneta.png");
+}
+
 
 .aw-imageconfig-EditIcon {
     background-image: url("img/toolbar_edit_icon.png");
@@ -735,7 +747,10 @@ div#title_circle p:nth-child(2) {
 
 
 .aw-imageconfig-NombreCortoProducto {
-    background-image: url("img/Nombre_corto_prod.png");
+    background-image: url("img/tag_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
 }
 
 
@@ -782,14 +797,357 @@ div#title_circle p:nth-child(2) {
  width:30px!important
 }
 
-.aw-imageconfig-icono-klgm {
-    background-image: url("img/kg_icon_b.png");
-    background-position-y: 1px
+.aw-imageconfig-tiempo,
+.aw-imageconfig-icono-dias {
+    background-image: url("img/tiempo_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
 }
 
-.aw-imageconfig-icono-dias {
-    background-image: url("img/dias_icon.png");
-    background-position-y: 1px
+.aw-imageconfig-peso,
+.aw-imageconfig-peso-maximo,
+.aw-imageconfig-icono-peso,
+.aw-imageconfig-icono-klgm {
+    background-image: url("img/peso_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-cantidad,
+.aw-imageconfig-icono-cantidad {
+    background-image: url("img/cantidad_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-estado,
+.aw-imageconfig-estatus,
+.aw-imageconfig-user_status,
+.aw-imageconfig-icono-estado {
+    background-image: url("img/estado_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-embarque,
+.aw-imageconfig-embarques,
+.aw-imageconfig-embark,
+.aw-imageconfig-icono-embarque,
+.aw-imageconfig-icono-embarques {
+    background-image: url("img/embarque_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-lote,
+.aw-imageconfig-icono-lote {
+    background-image: url("img/lote_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-tag,
+.aw-imageconfig-codigo,
+.aw-imageconfig-nombre,
+.aw-imageconfig-nombre-corto {
+    background-image: url("img/tag_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-identificador,
+.aw-imageconfig-folio,
+.aw-imageconfig-rfc,
+.aw-imageconfig-icono-folio,
+.aw-imageconfig-icono-rfc,
+.aw-imageconfig-icono-identificador {
+    background-image: url("img/identificador_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-identificacion,
+.aw-imageconfig-tipo-usuario,
+.aw-imageconfig-tipo_usuario,
+.aw-imageconfig-user_tipoUsuario,
+.aw-imageconfig-icono-tipo-usuario,
+.aw-imageconfig-icono-identificacion {
+    background-image: url("img/identificacion_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-operacion,
+.aw-imageconfig-tipo-operacion,
+.aw-imageconfig-tipo_operacion,
+.aw-imageconfig-operation,
+.aw-imageconfig-icono-operacion,
+.aw-imageconfig-icono-tipo-operacion {
+    background-image: url("img/operation_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-numbers,
+.aw-imageconfig-numbers,
+.aw-imageconfig-numero,
+.aw-imageconfig-no-embarque,
+.aw-imageconfig-numero-empleado,
+.aw-imageconfig-user_noEmpleado,
+.aw-imageconfig-user_NoEmpleado,
+.aw-imageconfig-icono-numbers,
+.aw-imageconfig-icono-numero-empleado {
+    background-image: url("img/numbers_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-area,
+.aw-imageconfig-areas,
+.aw-imageconfig-user_area,
+.aw-imageconfig-icono-area,
+.aw-imageconfig-icono-areas {
+    background-image: url("img/area_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-embalaje,
+.aw-imageconfig-icono-embalaje {
+    background-image: url("img/embalaje_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-person,
+.aw-imageconfig-operador,
+.aw-imageconfig-operadores,
+.aw-imageconfig-icono-operador,
+.aw-imageconfig-icono-operadores,
+.aw-imageconfig-cliente,
+.aw-imageconfig-icono-person {
+    background-image: url("img/person_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-almacen,
+.aw-imageconfig-icono-almacen {
+    background-image: url("img/almacen_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-bahia,
+.aw-imageconfig-bahias,
+.aw-imageconfig-icono-bahia,
+.aw-imageconfig-icono-bahias {
+    background-image: url("img/bahia_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-rack,
+.aw-imageconfig-icono-rack {
+    background-image: url("img/rack_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-clasificacion,
+.aw-imageconfig-Clasificacion,
+.aw-imageconfig-Clasification,
+.aw-imageconfig-icono-clasificacion {
+    background-image: url("img/clasificacion_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-producto,
+.aw-imageconfig-Producto,
+.aw-imageconfig-icono-producto {
+    background-image: url("img/producto_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-role,
+.aw-imageconfig-user_role,
+.aw-imageconfig-icono-role {
+    background-image: url("img/role_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-compania,
+.aw-imageconfig-user_company,
+.aw-imageconfig-icono-compania {
+    background-image: url("img/compania_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-tarifa,
+.aw-imageconfig-icono-tarifa {
+    background-image: url("img/tarifa_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-modo-tarifa,
+.aw-imageconfig-modo_tarifa,
+.aw-imageconfig-icono-modo-tarifa {
+    background-image: url("img/modo_tarifa_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+input[type="email"].aw-imageconfig,
+input[placeholder*="@"].aw-imageconfig,
+.textIpunt_Initial[type="email"],
+.aw-imageconfig-email,
+.aw-imageconfig-correo,
+.aw-imageconfig-mail,
+.aw-imageconfig-icono-email {
+    background-image: url("img/email_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+input[type="tel"].aw-imageconfig,
+input[placeholder*="+52"].aw-imageconfig,
+input[placeholder*="teléfono"].aw-imageconfig,
+.aw-imageconfig-phone,
+.aw-imageconfig-telefono,
+.aw-imageconfig-user_telphone,
+.aw-imageconfig-icono-phone,
+.aw-imageconfig-icono-telefono {
+    background-image: url("img/phone_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-text,
+.aw-imageconfig-texto,
+.aw-imageconfig-descripcion,
+.aw-imageconfig-icono-texto,
+.aw-imageconfig-icono-text {
+    background-image: url("img/text_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-calendar,
+.aw-imageconfig-calendar-icon,
+.aw-imageconfig-calendarv2,
+.aw-imageconfig-calendario,
+.aw-imageconfig-dias-ciclo,
+.aw-imageconfig-dias-gracia,
+.aw-imageconfig-icono-calendar,
+.aw-imageconfig-icono-calendario {
+    background-image: url("img/calendar_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-pin,
+.aw-imageconfig-ubicacion,
+.aw-imageconfig-direccion,
+.aw-imageconfig-icono-pin,
+.aw-imageconfig-icono-ubicacion,
+.aw-imageconfig-icono-direccion {
+    background-image: url("img/pin_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+input[placeholder*="Contacto"].aw-imageconfig,
+.aw-imageconfig-contacts,
+.aw-imageconfig-contacto,
+.aw-imageconfig-icono-contacts,
+.aw-imageconfig-icono-contacto {
+    background-image: url("img/contacts_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-truck,
+.aw-imageconfig-vehiculo,
+.aw-imageconfig-vehiculos,
+.aw-imageconfig-icono-truck,
+.aw-imageconfig-icono-vehiculo,
+.aw-imageconfig-icono-vehiculos {
+    background-image: url("img/truck_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-placas,
+.aw-imageconfig-placa,
+.aw-imageconfig-icono-placas,
+.aw-imageconfig-icono-placa {
+    background-image: url("img/placas_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+.aw-imageconfig-ruler,
+.aw-imageconfig-regla,
+.aw-imageconfig-dimension,
+.aw-imageconfig-dimensiones,
+.aw-imageconfig-alto,
+.aw-imageconfig-largo,
+.aw-imageconfig-ancho,
+.aw-imageconfig-icono-ruler {
+    background-image: url("img/ruler_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
+input[id^="txtDateFacade_"],
+.advwrks-dtp-wrapper input,
+.advwrks-dtp-input {
+    background-image: none !important;
+    text-indent: 10px !important;
+}
+
+.advwrks-dtp-calendar {
+    background-image: url("img/calendar_icon.svg") !important;
+    background-repeat: no-repeat !important;
+    background-size: 18px 18px !important;
+    background-position: center !important;
 }
 
 
@@ -810,6 +1168,10 @@ div#title_circle p:nth-child(2) {
 .title_image_users {
      
     background-image: url("img/title_user_main.png");
+}
+
+.title_image_inventario {
+    background-image: url("img/inventario_menu.png");
 }
 
 

@@ -1,35 +1,48 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace L3_WMS_Models
 {
     public class Privilege : Entity
     {
-        //Id int
-        //Nombre               string
-        //Description          string
-        //Acceder              bool
-        //Crear                bool
-        //Actualzar            bool
-        //Borrar               bool
-
         [Key]
         public override int? Id { get; set; } = null!;
 
-        public override String? EnitityType { get; set; } = "PRIVILEGE"!;
-
-        public override string Nombre { get; set; } = string.Empty;
+        [NotMapped]
+        public override string? EnitityType { get; set; } = "PRIVILEGE"!;
 
         [MaxLength(100)]
-        public string ModuleName { get; set; } = string.Empty;
-        [MaxLength(100)]
-        public string PrivilegeName { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
 
+        public override string Nombre
+        {
+            get => Name;
+            set => Name = value;
+        }
+
+        [NotMapped]
+        public string PrivilegeName
+        {
+            get => Name;
+            set => Name = value;
+        }
+
+        [MaxLength(100)]
+        public ModuleName ModuleName { get; set; } = ModuleName.Inventario;
+        public ModuleType ModuleType { get; set; } = ModuleType.Catalogo;
+
+        [MaxLength(100)]
         public string Description { get; set; } = string.Empty;
+        public bool CanExecute { get; set; } = false;
+        public bool CanCreate { get; set; } = false;
+        public bool CanDelete { get; set; } = false;
+        public bool CanModify { get; set; } = false;
+
+        // Foreign Key to Role (1-to-many relationship)
+        public int? RoleId { get; set; }
+    }
 
         public ModuleType ModuleType { get; set; } = ModuleType.Catalogo;
         public bool CanExecute { get; set; } = false;
@@ -42,8 +55,24 @@ namespace L3_WMS_Models
         //// Navigation Reference - Required to make the relationship
         //public Role Role { get; set; } = null!;
 
-        // Mavigation Property
-        public List<Role> Roles { get; set; } = [];
+    public enum ModuleName
+    {
+        Usuarios = 0,
+        Roles = 1,
+        Productos = 2,
+        Inventario = 3,
+        Almacenes = 4,
+        Embalajes = 5,
+        Estados = 6,
+        Tarjas = 7,
+        Transportistas = 8,
+        Areas = 9,
+        Companias = 10,
+        Bahias = 11,
+        Racks = 12,
+        Operadores = 13,
+        Vehiculos = 14,
+        NavMenu = 15
     }
 
     public enum ModuleType
