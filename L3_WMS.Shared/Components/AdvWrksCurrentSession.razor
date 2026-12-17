@@ -11,6 +11,7 @@
 @inject INotificationManagement NotificationManagement
 @inject INotificationClient NotificationClient
 @inject UserSession userSession
+@inject IUsuariosService UsuariosService
 @inject NavigationManager Navigation
 
 
@@ -85,6 +86,20 @@
     public async Task RefreshUserAsync()
     {
         userName = await userSession.GetUserName();
+        try
+        {
+            if (int.TryParse(await userSession.GetUserID(), out var uid) && uid > 0)
+            {
+                var me = await UsuariosService.GetUsuario(uid);
+                var freshRole = me?.Rol?.Name;
+                if (string.IsNullOrWhiteSpace(freshRole))
+                {
+                    freshRole = (await UsuariosService.GetAllRecordsAsync())?.FirstOrDefault(u => u.Id == uid)?.Rol?.Name;
+                }
+                await userSession.UpdateRoleNameAsync(freshRole);
+            }
+        }
+        catch { }
         roleName = await userSession.GetRoleName();
         await InvokeAsync(StateHasChanged);
     }

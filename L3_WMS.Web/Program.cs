@@ -48,6 +48,7 @@ builder.Services.AddScoped<ITransportistasService, TransportistasService>();
 builder.Services.AddScoped<IOperadoresService, OperadoresService>();
 builder.Services.AddScoped<IVehiculosService, VehiculosService>();
 builder.Services.AddScoped<ITarjaTipoOperacionService, TarjaTipoOperacionService>();
+builder.Services.AddScoped<ITarjaCommentsService, TarjaCommentsService>();
 builder.Services.AddScoped<IFoliosService, FoliosService>();
 //builder.Services.AddScoped<IFileManagementService, FileManagementService>();//Cloud not used for the time being
 builder.Services.AddScoped<IFileManagementOnPremService, FileManagementOnPremService>();

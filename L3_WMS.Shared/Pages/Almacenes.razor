@@ -107,7 +107,7 @@
                         <div class="esp-grid">
                             @foreach (var esp in espaciosAlmacen)
                             {
-                                <div class="esp-cell @EspacioCss(esp.Estado)" title="@esp.Nombre - @esp.Estado"></div>
+                                <div class="esp-cell @EspacioCss(esp.Estado) @(IsEspacioSelected(esp) ? "esp-selected" : string.Empty)" style="cursor:@(esp.Estado == EspacioEstado.Disponible ? "pointer" : "not-allowed")" title="@esp.Nombre - @esp.Estado" @onclick="() => ToggleEspacio(esp)"></div>
                             }
                         </div>
 
@@ -194,6 +194,7 @@
     .esp-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
     .esp-grid { display: grid; width: 100%; grid-template-columns: repeat(auto-fill, minmax(22px, 1fr)); gap: 4px; }
     .esp-cell { aspect-ratio: 1 / 1; border-radius: 3px; }
+    .esp-selected { outline: 3px solid #14256f; outline-offset: 1px; }
     .esp-disponible { background: #4caf50; }
     .esp-reservado { background: #ffc107; }
     .esp-ocupado { background: #e53935; }
@@ -208,7 +209,6 @@
     private AdvWrksEditer<Almacen> editer = default!;
 
     private List<Compania>? companias;
-    private Bahia? selectedBahia;
     private Boolean isEditing = false;
 
 
@@ -236,6 +236,15 @@
     private int espaciosDisponibles = 0;
     private int espaciosTotales = 0;
     private List<Espacio> espaciosAlmacen = new();
+    private HashSet<int> espaciosSeleccionados = new();
+
+    private bool IsEspacioSelected(Espacio e) => e.Id.HasValue && espaciosSeleccionados.Contains(e.Id.Value);
+
+    private void ToggleEspacio(Espacio e)
+    {
+        if (!e.Id.HasValue || e.Estado != EspacioEstado.Disponible) return;
+        if (!espaciosSeleccionados.Remove(e.Id.Value)) espaciosSeleccionados.Add(e.Id.Value);
+    }
 
     private static string EspacioCss(EspacioEstado estado) => estado switch
     {
@@ -270,22 +279,10 @@
         almacen = LoadedAlmacen;
     }
 
-    private async Task BahiaSelected(Bahia bahia)
-    {
-        selectedBahia = bahia;
-      
-    }
-
-    private async Task BahiaSelectedRead(Bahia bahia)
-    {
-        selectedBahia = bahia;
-    }
-
     protected async Task newAlmacen()
     {
         isEditing = false;
         almacen = new Almacen();
-        selectedBahia = default;
         espaciosDisponibles = 0;
         espaciosTotales = 0;
 
@@ -299,28 +296,6 @@
          
             await fillCompanias();
         }
-    }
-
-    private void GetTrayBahia(TrayFetchArgs args)
-    {
-        Bahia newBahia = new Bahia()
-        {
-            Nombre = args?.nombre!,
-            Id = null
-        };
-
-        args!.value = newBahia;
-    }
-
-    private void GetTrayRack(TrayFetchArgs args)
-    {
-        Rack newRack = new Rack()
-        {
-            Nombre = args?.nombre!,
-            Bahia = (Bahia)args?.entity!,
-            Id = null
-        };
-        args!.value = newRack;
     }
 
     private async Task fillCompanias()
@@ -427,6 +402,7 @@
     espaciosDisponibles = 0;
     espaciosTotales = 0;
     espaciosAlmacen = new();
+    espaciosSeleccionados.Clear();
 
     if (target?.Id is null)
     {
@@ -438,39 +414,14 @@
         .Where(e => e.Almacen?.Id == target.Id)
         .OrderBy(e => e.Id)
         .ToList();
+    target.Espacios = espaciosAlmacen;
     espaciosTotales = espaciosAlmacen.Count;
     espaciosDisponibles = espaciosAlmacen.Count(e => e.Estado == EspacioEstado.Disponible);
 }
 
 private int GetEspaciosTotales(Almacen? target)
 {
-        int eTotal = 0;
-        if (target?.Bahias is null)
-        {
-         return 0;
-        }
-        else
-        {
-           
-            foreach (var bahia in target.Bahias)
-            {
-                if (bahia.Racks is not null && bahia.Racks.Count > 0)
-                {
-                    foreach (var rack in bahia.Racks)
-                    {
-                        eTotal ++;
-                    }
-                }
-                else
-                {
-                    eTotal ++;
-                }
-            }
-            return eTotal;
-        
-        }
-
-    
+    return target?.TotalEspacios ?? 0;
 }
 
 private int GetDisponibilidadPorcentaje(Almacen? target)

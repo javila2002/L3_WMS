@@ -1,0 +1,33 @@
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+
+<L3WMS_OffCanvas TItem="TarjaWorkflowResult"
+                 @ref="offCanvas"
+                 Title="Comentarios"
+                 Description="Agrega un comentario a la tarja"
+                 ModelId="@Folio"
+                 ModelName="@TipoOperacion"
+                 CRender="typeof(TarjaCommentOffCanvasContent)"
+                 OnProcess="HandleProcessAsync" />
+
+@code {
+    private L3WMS_OffCanvas<TarjaWorkflowResult> offCanvas = default!;
+
+    [Parameter] public string Folio { get; set; } = string.Empty;
+    [Parameter] public string TipoOperacion { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> OnSaved { get; set; }
+
+    public async Task ShowAsync()
+    {
+        await offCanvas.SetDataItem(new TarjaWorkflowResult());
+        await offCanvas.ShowModalAsync();
+    }
+
+    private async Task HandleProcessAsync(ContentResponseEventArgs<TarjaWorkflowResult> args)
+    {
+        if (args.ProcessedIntance is not null && !string.IsNullOrWhiteSpace(args.ProcessedIntance.Observaciones))
+        {
+            await OnSaved.InvokeAsync(args.ProcessedIntance.Observaciones);
+        }
+    }
+}

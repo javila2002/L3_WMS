@@ -1,72 +1,32 @@
-ï»¿@using BlazorBootstrap
 @using L3_WMS_Models
-@using L3_WMS.Shared.Services
+@using L3_WMS.Shared.Components.Helpers
 
-@inject IVehiculosService VehiculosService
-
-<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
-
-<Offcanvas @ref="offcanvas" Title="Nuevo Vehï¿½culo" Placement="Placement.End">
-    <BodyTemplate>
-        <div class="d-flex flex-column gap-3" style="min-height:70vh">
-            <div>
-                <label class="form-label Title_Text_OffCanvas">Descripciï¿½n</label>
-                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" @bind="vehiculo.Nombre" @bind:event="oninput" />
-            </div>
-            <div>
-                <label class="form-label Title_Text_OffCanvas">Placas</label>
-                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" @bind="vehiculo.Placas" @bind:event="oninput" />
-            </div>
-            <div class="d-flex flex-column gap-2">
-                <button type="button" class="btn btn-primary w-100" disabled="@isBusy" @onclick="AddAsync">Agregar</button>
-                <button type="button" class="btn btn-secondary w-100" disabled="@isBusy" @onclick="CancelAsync">Cancelar</button>
-            </div>
-        </div>
-    </BodyTemplate>
-</Offcanvas>
+<L3WMS_OffCanvas TItem="Vehiculo"
+                 @ref="offCanvas"
+                 Title="Nuevo Vehículo"
+                 Description="Registra el vehículo que se utilizará en esta tarja"
+                 ModelName="Ingresa la descripción y las placas del vehículo"
+                 CRender="typeof(VehiculoOffCanvasContent)"
+                 CRenderParams="@(new Dictionary<string, object> { ["TransportistaId"] = TransportistaId! })"
+                 OnProcess="HandleProcessAsync" />
 
 @code {
-    private Offcanvas offcanvas = default!;
-    private List<ToastMessage> messages = new();
-    private Vehiculo vehiculo = new();
-    private bool isBusy;
+    private L3WMS_OffCanvas<Vehiculo> offCanvas = default!;
 
     [Parameter] public int? TransportistaId { get; set; }
     [Parameter] public EventCallback<Vehiculo> OnSaved { get; set; }
 
     public async Task ShowAsync()
     {
-        vehiculo = new Vehiculo();
-        isBusy = false;
-        await offcanvas.ShowAsync();
+        await offCanvas.SetDataItem(new Vehiculo());
+        await offCanvas.ShowModalAsync();
     }
 
-    private async Task AddAsync()
+    private async Task HandleProcessAsync(ContentResponseEventArgs<Vehiculo> args)
     {
-        if (string.IsNullOrWhiteSpace(vehiculo.Nombre) || string.IsNullOrWhiteSpace(vehiculo.Placas))
+        if (args.ProcessedIntance is not null)
         {
-            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Campos requeridos", HelpText = $"{DateTime.Now:t}", Message = "Descripciï¿½n y placas son requeridas." });
-            return;
-        }
-
-        isBusy = true;
-        try
-        {
-            vehiculo.TransportistaId = TransportistaId;
-            var saved = await VehiculosService.SaveRecordAsync(vehiculo);
-            if (saved is null)
-            {
-                messages.Add(new ToastMessage { Type = ToastType.Danger, Title = "Error", HelpText = $"{DateTime.Now:t}", Message = "No se pudo guardar el vehï¿½culo." });
-                return;
-            }
-            await OnSaved.InvokeAsync(saved);
-            await offcanvas.HideAsync();
-        }
-        finally
-        {
-            isBusy = false;
+            await OnSaved.InvokeAsync(args.ProcessedIntance);
         }
     }
-
-    private async Task CancelAsync() => await offcanvas.HideAsync();
 }

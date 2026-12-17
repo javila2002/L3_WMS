@@ -6,6 +6,7 @@
 @using Microsoft.JSInterop
 
 @using L3_WMS.Shared.Components.AdvWorksDashboards
+@using L3_WMS.Shared.Components
 
 @inject IJSRuntime JSRuntime
 
@@ -14,6 +15,23 @@
 
 <AdvWrksDashboardBase></AdvWrksDashboardBase>
 
-@code {
+<button type="button" class="btn btn-primary" @onclick="ShowOffCanvasAsync">cheofcanvas</button>
 
+<L3WMS_OffCanvas TItem="object" @ref="offCanvas" Title="OffCanvas" Description="Componente L3WMS_OffCanvas"></L3WMS_OffCanvas>
+
+<button type="button" class="btn btn-secondary" @onclick="ShowAdvOffCanvasAsync">advwrksoffcanvas</button>
+
+
+@code {
+    private L3WMS_OffCanvas<object> offCanvas = default!;
+
+    private async Task ShowAdvOffCanvasAsync()
+    {
+        await offCanvas.ShowModalAsync();
+    }
+
+    private async Task ShowOffCanvasAsync()
+    {
+        await offCanvas.ShowModalAsync();
+    }
 }

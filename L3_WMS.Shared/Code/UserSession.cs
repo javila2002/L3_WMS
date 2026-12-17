@@ -190,6 +190,20 @@ namespace L3_WMS.Shared.Code
             return RoleName;
         }
 
+        public async Task UpdateRoleNameAsync(string? roleName)
+        {
+            roleName ??= string.Empty;
+            if (string.IsNullOrWhiteSpace(roleName) || roleName == RoleName)
+            {
+                return;
+            }
+            RoleName = roleName;
+            if (_sessionManager != null)
+            {
+                await _sessionManager.SetDataAsync(RoleNameKey, roleName);
+            }
+        }
+
         public async Task<string> GetDeviceToken()
         {
             if (string.IsNullOrEmpty(DeviceToken) && _sessionManager != null)

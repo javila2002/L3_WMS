@@ -17,6 +17,11 @@ namespace L3_WMS_Models
 
         public string Nomenclatura { get; set; } = string.Empty;
 
+        public static string FormatFolio(string? nomenclatura, int consecutivo)
+            => string.IsNullOrWhiteSpace(nomenclatura)
+                ? consecutivo.ToString("0000")
+                : $"{nomenclatura.Trim()}-{consecutivo:0000}";
+
 
     }
 

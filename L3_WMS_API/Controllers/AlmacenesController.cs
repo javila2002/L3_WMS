@@ -1,4 +1,4 @@
-using L3_WMS_API.DBContext;
+﻿using L3_WMS_API.DBContext;
 using L3_WMS_Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -24,8 +24,6 @@ namespace L3_WMS_API.Controllers
         {
             return await _context?.Almacenes!
                 .Include(a => a.Compania!)
-                .Include(a => a.Bahias!)
-                .ThenInclude (a =>a.Racks)
                 .ToListAsync()!;
         }
 
@@ -100,7 +98,8 @@ namespace L3_WMS_API.Controllers
 
                 if (almacen.Id is not null && await _context.Almacenes.AnyAsync(a => a.Id == almacen.Id))
                 {
-                    await UpdateAlmacenGraphAsync(almacen);
+                    var existente = await _context.Almacenes.FirstAsync(a => a.Id == almacen.Id);
+                    _context.Entry(existente).CurrentValues.SetValues(almacen);
                 }
                 else
                 {
@@ -157,9 +156,7 @@ namespace L3_WMS_API.Controllers
             }
 
             IQueryable<Almacen> query = _context.Almacenes
-                .Include(a => a.Compania!)
-                .Include(a => a.Bahias!)
-                    .ThenInclude(a => a.Racks);
+                .Include(a => a.Compania!);
 
             if (filter is not null && !string.IsNullOrWhiteSpace(filter.Field) && !string.IsNullOrWhiteSpace(filter.Operator))
             {
@@ -199,78 +196,6 @@ namespace L3_WMS_API.Controllers
             return _context.Almacenes.Any(e => e.Id == id);
         }
 
-        private async Task UpdateAlmacenGraphAsync(Almacen almacen)
-        {
-            var existente = await _context.Almacenes
-                .Include(a => a.Bahias!)
-                    .ThenInclude(b => b.Racks)
-                .FirstAsync(a => a.Id == almacen.Id);
-
-            _context.Entry(existente).CurrentValues.SetValues(almacen);
-
-            var bahiasRecibidas = almacen.Bahias ?? new List<Bahia>();
-            existente.Bahias ??= new List<Bahia>();
-
-            foreach (var bahiaExistente in existente.Bahias
-                         .Where(b => !bahiasRecibidas.Any(r => r.Id is not null && r.Id == b.Id)).ToList())
-            {
-                _context.Bahias.Remove(bahiaExistente);
-            }
-
-            foreach (var bahiaRecibida in bahiasRecibidas)
-            {
-                var bahia = bahiaRecibida.Id is null
-                    ? null
-                    : existente.Bahias.FirstOrDefault(b => b.Id == bahiaRecibida.Id);
-
-                if (bahia is null)
-                {
-                    bahiaRecibida.Almacen = null;
-                    bahiaRecibida.AlmacenId = existente.Id!.Value;
-                    foreach (var rackNuevo in bahiaRecibida.Racks ?? new List<Rack>())
-                    {
-                        rackNuevo.Bahia = null;
-                        rackNuevo.BahiaId = null;
-                    }
-                    existente.Bahias.Add(bahiaRecibida);
-                    continue;
-                }
-
-                _context.Entry(bahia).CurrentValues.SetValues(bahiaRecibida);
-                bahia.AlmacenId = existente.Id!.Value;
-
-                var racksRecibidos = bahiaRecibida.Racks ?? new List<Rack>();
-                bahia.Racks ??= new List<Rack>();
-
-                foreach (var rackExistente in bahia.Racks
-                             .Where(r => !racksRecibidos.Any(x => x.Id is not null && x.Id == r.Id)).ToList())
-                {
-                    _context.Racks.Remove(rackExistente);
-                }
-
-                foreach (var rackRecibido in racksRecibidos)
-                {
-                    var rack = rackRecibido.Id is null
-                        ? null
-                        : bahia.Racks.FirstOrDefault(r => r.Id == rackRecibido.Id);
-
-                    if (rack is null)
-                    {
-                        rackRecibido.Bahia = null;
-                        rackRecibido.BahiaId = bahia.Id;
-                        bahia.Racks.Add(rackRecibido);
-                    }
-                    else
-                    {
-                        _context.Entry(rack).CurrentValues.SetValues(rackRecibido);
-                        rack.BahiaId = bahia.Id;
-                    }
-                }
-            }
-
-            almacen.Id = existente.Id;
-        }
-
         private async Task SyncWarehouseRooms()
         {
             try
@@ -292,38 +217,49 @@ namespace L3_WMS_API.Controllers
 
             foreach (var a in almacenes)
             {
-                var total = a.CantidadBahias * (a.CantidadRacksPorBahia > 0 ? a.CantidadRacksPorBahia : 1);
+                var racksPorBahia = a.CantidadRacksPorBahia > 0 ? a.CantidadRacksPorBahia : 1;
+
+                var deseados = new HashSet<(int Bahia, int Rack)>();
+                for (var b = 1; b <= a.CantidadBahias; b++)
+                {
+                    for (var r = 1; r <= racksPorBahia; r++)
+                    {
+                        deseados.Add((b, r));
+                    }
+                }
 
                 var espacios = await _context.Espacios
                     .Where(e => EF.Property<int?>(e, "AlmacenId") == a.Id)
                     .ToListAsync();
 
-                var diferencia = total - espacios.Count;
+                var existentes = espacios.Select(e => (e.BahiaNumero, e.RackNumero)).ToHashSet();
 
-                if (diferencia > 0)
+                foreach (var e in espacios)
                 {
-                    var almacenRef = await _context.Almacenes.FindAsync(a.Id);
-                    for (var i = 0; i < diferencia; i++)
+                    e.Nombre = Espacio.BuildNombre(e.BahiaNumero, e.RackNumero);
+                }
+
+                var almacenRef = await _context.Almacenes.FindAsync(a.Id);
+                foreach (var (bahia, rack) in deseados.Where(d => !existentes.Contains(d)))
+                {
+                    _context.Espacios.Add(new Espacio
                     {
-                        _context.Espacios.Add(new Espacio
-                        {
-                            Almacen = almacenRef,
-                            Estado = EspacioEstado.Disponible
-                        });
-                    }
+                        Almacen = almacenRef,
+                        BahiaNumero = bahia,
+                        RackNumero = rack,
+                        Nombre = Espacio.BuildNombre(bahia, rack),
+                        Estado = EspacioEstado.Disponible
+                    });
                 }
-                else if (diferencia < 0)
-                {
-                    var sobrantes = espacios
-                        .Where(e => e.Estado == EspacioEstado.Disponible)
-                        .OrderByDescending(e => e.Id)
-                        .Take(-diferencia)
-                        .ToList();
-                    _context.Espacios.RemoveRange(sobrantes);
-                }
+
+                var sobrantes = espacios
+                    .Where(e => !deseados.Contains((e.BahiaNumero, e.RackNumero)) && e.Estado == EspacioEstado.Disponible)
+                    .ToList();
+                _context.Espacios.RemoveRange(sobrantes);
             }
 
             await _context.SaveChangesAsync();
         }
     }
 }
+

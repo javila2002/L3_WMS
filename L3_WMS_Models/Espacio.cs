@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace L3_WMS_Models
 {
@@ -6,47 +7,30 @@ namespace L3_WMS_Models
     {
         public override int? Id { get; set; } = null!;
 
-        [NotMapped]
-        public override string Nombre
-        {
-            get
-            {
-                var almacen = Almacen?.Nombre ?? string.Empty;
-                var bahia = Bahia?.Nombre ?? string.Empty;
-                var rack = Rack?.Nombre ?? string.Empty;
-
-                return string.Join(" - ", new[] { almacen, bahia, rack }.Where(s => !string.IsNullOrWhiteSpace(s)));
-            }
-            set { }
-        }
+        // Formato: "R{rack},B{bahia}" por ejemplo "R1,B1"
+        public override string Nombre { get; set; } = string.Empty;
 
         [NotMapped]
         public override string? EnitityType { get; set; } = "ESPACIO";
 
         public Almacen? Almacen { get; set; }
-        public Bahia? Bahia { get; set; }
-        public Rack? Rack { get; set; }
-            
+
+        public int BahiaNumero { get; set; }
+        public int RackNumero { get; set; }
+
         public EspacioEstado Estado { get; set; } = EspacioEstado.Disponible;
 
+        public static string BuildNombre(int bahia, int rack) => $"Bahia - {bahia}, Rack - {rack}";
 
         #region "Definición de quien esta usando el espacio puede ser un Inventory Item o un CargoItem "
-        public int? PearId { get; set; } = null!;
+        public int? AlmacenableId { get; set; }
 
-        private string? pearName = string.Empty;
-        
-        public string? PearName
-        {
-            get => Pear?.EnitityType! ?? pearName!;
-            set => pearName = value;
-        }
+        public string? AlmacenableTipo { get; set; }
 
         [NotMapped]
-        public Entity? Pear { get; set; } = null!;
+        [JsonIgnore]
+        public IAlmacenable? Almacenable { get; set; }
         #endregion
-
-
-
     }
 
     public enum EspacioEstado

@@ -1,4 +1,4 @@
-﻿using System;
+﻿    using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -9,13 +9,16 @@ using System.Threading.Tasks;
 namespace L3_WMS_Models
 {
    // [ValidatableType]
-    public class InventarioItem : Entity
+    public class InventarioItem : Entity, IAlmacenable
     {
 
         public override int? Id { get; set; } = null!;
         public override string Nombre { get; set; } = string.Empty;
         [NotMapped]
         public override String? EnitityType { get; set; } = "INVENTARIOITEM"!;
+
+        [NotMapped]
+        public string Almacenable { get; set; } = "INVENTARIOITEM";
         public int? ProductoId { get; set; } = null!;
         [Required(ErrorMessage = "Selecciona el producto a almacenar")]
         public Producto? Producto { get; set; }
@@ -36,10 +39,16 @@ namespace L3_WMS_Models
         [ForeignKey("IdentificadorId")]
         public Identificador? Identificador{ get; set; }
       
-        [ValidateComplexType]
-        public int? LocalizacionId { get; set; }
-        [ForeignKey("LocalizacionId")]
-        public Localizacion? Localizacion { get; set; }
+        public int? EspacioId { get; set; }
+        [ForeignKey("EspacioId")]
+        public Espacio? Espacio { get; set; }
+
+        [NotMapped]
+        public int? TransaccionEntradaId { get; set; }
+        [NotMapped]
+        public int? TarjaPadreId { get; set; }
+        [NotMapped]
+        public string? TarjaPadre { get; set; }
       
 
       

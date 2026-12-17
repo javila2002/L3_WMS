@@ -1,4 +1,4 @@
-using L3_WMS_Models.WorkFlowManagement;
+﻿using L3_WMS_Models.WorkFlowManagement;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -16,6 +16,9 @@ namespace L3_WMS_Models
         [NotMapped]
         public override string? EnitityType { get; set; } = "TARJA";
         public DateTime Creada { get; set; } = DateTime.Now;
+
+        public int? CreadaPorId { get; set; }
+        public Usuario? CreadaPor { get; set; }
 
         [Required(ErrorMessage = "Selecciona un tipo de operacion")]
         public int TarjaTipoOperacionId { get; set; }
@@ -53,7 +56,7 @@ namespace L3_WMS_Models
         public Clasificacion? Clasificacion { get; set; }
 
         [Required(ErrorMessage = "Selecciona el cliente due�o del producto")]
-        public int CompaniaId { get; set; }
+        public int? CompaniaId { get; set; }
         public Compania? Compania { get; set; }
 
 
@@ -70,10 +73,11 @@ namespace L3_WMS_Models
 
         public string Contenedor { get; set; } = string.Empty;
 
-        public string Observaciones { get; set; } = string.Empty;
-
         // Documents Navigator
         public List<UploadedFile> Documentos { get; set; } = new List<UploadedFile>();
+
+        // Comments Navigator
+        public List<TarjaComments> Comentarios { get; set; } = new List<TarjaComments>();
 
         #region IFLowable Implementation
         public TarjaEstados Status { get; set; } = TarjaEstados.Inicializando;
@@ -88,7 +92,8 @@ namespace L3_WMS_Models
             new Stage<TarjaEstados> { Id = 6, Descripcion = "Revaluada", Status = TarjaEstados.Revaluada, StageType = StageType.Fase },
             new Stage<TarjaEstados> { Id = 7, Descripcion = "Cancelada", Status = TarjaEstados.Cancelada, StageType = StageType.Final },
             new Stage<TarjaEstados> { Id = 8, Descripcion = "Inspeccion", Status = TarjaEstados.Inspeccion, StageType = StageType.Fase },
-            new Stage<TarjaEstados> { Id = 9, Descripcion = "Inicializada", Status = TarjaEstados.Inicializando, StageType = StageType.Fase }
+            new Stage<TarjaEstados> { Id = 9, Descripcion = "Inicializada", Status = TarjaEstados.Inicializando, StageType = StageType.Fase },
+            new Stage<TarjaEstados> { Id = 10, Descripcion = "Inválida", Status = TarjaEstados.Invalida, StageType = StageType.Fase }
         ];
 
         [NotMapped]
@@ -133,6 +138,7 @@ namespace L3_WMS_Models
         Verificada,
         Revaluada,
         Cancelada,
-        Inspeccion
+        Inspeccion,
+        Invalida
     }
 }

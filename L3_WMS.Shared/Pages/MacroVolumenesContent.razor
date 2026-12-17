@@ -1,0 +1,254 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+@using L3_WMS.Shared.Services
+@using L3_WMS.Shared.Components.Helpers
+@implements IAdwWrksListNotifiable<MacroVolumenForm>
+
+@inject IEmbalajesService EmbalajesService
+@inject IItemEstadoService ItemEstadoService
+
+<EditForm EditContext="editContext">
+    <DataAnnotationsValidator />
+
+    <div class="d-flex flex-column gap-3">
+        <div>
+            <label class="form-label Title_Text_OffCanvas">Embalaje</label>
+            <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+                <span class="input-group-text bg-white" style="border-right:none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
+                </span>
+                <select class="form-select form-select-sm Inputs_Offcanvas" @onchange="OnEmbalajeChanged">
+                    <option value="0">-- Selecciona Embalaje --</option>
+                    @if (embalajes is not null)
+                    {
+                        @foreach (var embalaje in embalajes)
+                        {
+                            <option value="@embalaje.Id" selected="@(selectedEmbalajeId == embalaje.Id)">@embalaje.Nombre</option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div>
+            <label class="form-label Title_Text_OffCanvas">Template</label>
+            <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+                <span class="input-group-text bg-white" style="border-right:none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                </span>
+                <input type="text" placeholder="Template" class="form-control form-control-sm Inputs_Offcanvas" value="@TemplateValue" disabled />
+            </div>
+        </div>
+
+        <div>
+            <label class="form-label Title_Text_OffCanvas">Estado</label>
+            <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+                <span class="input-group-text bg-white" style="border-right:none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+                </span>
+                <select class="form-select form-select-sm Inputs_Offcanvas" @onchange="OnEstadoChanged">
+                    <option value="0">-- Selecciona Estado --</option>
+                    @if (estados is not null)
+                    {
+                        @foreach (var estado in estados)
+                        {
+                            <option value="@estado.Id" selected="@(selectedEstadoId == estado.Id)">@estado.Nombre</option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div>
+            <label class="form-label Title_Text_OffCanvas">Identificador Desde</label>
+            <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+                <span class="input-group-text bg-white" style="border-right:none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </span>
+                <InputNumber placeholder="Desde" class="form-control form-control-sm Inputs_Offcanvas" @bind-Value="formModel.IdentificadorDesde" />
+            </div>
+        </div>
+
+        <div>
+            <label class="form-label Title_Text_OffCanvas">Identificador Hasta</label>
+            <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+                <span class="input-group-text bg-white" style="border-right:none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                </span>
+                <InputNumber placeholder="Hasta" class="form-control form-control-sm Inputs_Offcanvas" @bind-Value="formModel.IdentificadorHasta" />
+            </div>
+        </div>
+
+        <div>
+            <label class="form-label Title_Text_OffCanvas">Lote</label>
+            <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+                <span class="input-group-text bg-white" style="border-right:none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
+                </span>
+                <input type="text" placeholder="Lote" class="form-control form-control-sm Inputs_Offcanvas" @bind="formModel.Lote" @bind:event="oninput" />
+            </div>
+        </div>
+
+        <div>
+            <label class="form-label Title_Text_OffCanvas">Peso</label>
+            <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+                <span class="input-group-text bg-white" style="border-right:none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l2 12H4z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+                </span>
+                <InputNumber placeholder="Peso" class="form-control form-control-sm Inputs_Offcanvas" @bind-Value="formModel.Peso" />
+            </div>
+        </div>
+
+        <ValidationSummary />
+    </div>
+</EditForm>
+
+@code {
+    private const string DefaultPattern = "SC-###";
+
+    private List<Embalaje>? embalajes;
+    private List<ItemEstado>? estados;
+    private int? selectedEmbalajeId;
+    private int? selectedEstadoId;
+    private MacroVolumenForm formModel = new();
+    private EditContext editContext = default!;
+
+    [Parameter]
+    public EventCallback<List<CargoItem>> OnGenerated { get; set; }
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; }
+
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<MacroVolumenForm>> OnIHaveChanged { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        ResetForm();
+        embalajes = await EmbalajesService.GetAllRecordsAsync();
+        estados = await ItemEstadoService.GetAllRecordsAsync();
+        SetDefaultEstado();
+    }
+
+    public Task SetInstance(MacroVolumenForm instance, AdvWrksListModalStatus status)
+    {
+        ModalManagerStatus = status;
+        ResetForm();
+        SetDefaultEstado();
+        return InvokeAsync(StateHasChanged);
+    }
+
+    public async Task SubmitAsync()
+    {
+        if (!editContext.Validate())
+        {
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        var items = GenerateCargoItems();
+        if (OnGenerated.HasDelegate)
+        {
+            await OnGenerated.InvokeAsync(items);
+        }
+
+        await OnIHaveChanged.InvokeAsync(new ContentResponseEventArgs<MacroVolumenForm> { ProcessedIntance = formModel });
+    }
+
+    private void ResetForm()
+    {
+        formModel = new MacroVolumenForm { Pattern = DefaultPattern };
+        editContext = new EditContext(formModel);
+        selectedEmbalajeId = null;
+        selectedEstadoId = null;
+    }
+
+    private void SetDefaultEstado()
+    {
+        var estadoDefault = estados?.FirstOrDefault();
+        if (estadoDefault is null)
+        {
+            return;
+        }
+
+        selectedEstadoId = estadoDefault.Id;
+        formModel.EstadoId = estadoDefault.Id;
+        formModel.Estado = estadoDefault;
+    }
+
+    private List<CargoItem> GenerateCargoItems()
+    {
+        var items = new List<CargoItem>();
+        var desde = formModel.IdentificadorDesde ?? 0;
+        var hasta = formModel.IdentificadorHasta ?? 0;
+
+        for (var current = desde; current <= hasta; current++)
+        {
+            items.Add(new CargoItem
+            {
+                Nombre = formModel.Template,
+                Estado = formModel.Estado,
+                EstadoId = formModel.EstadoId,
+                Identificador = new Identificador
+                {
+                    Codigo = current.ToString(),
+                    Lote = formModel.Lote,
+                    Peso = formModel.Peso ?? 0,
+                    EmbalajeId = formModel.EmbalajeId,
+                    Embalaje = formModel.Embalaje
+                }
+            });
+        }
+
+        return items;
+    }
+
+    private void OnEmbalajeChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || embalajes is null || !int.TryParse(args.Value.ToString(), out var id))
+        {
+            return;
+        }
+
+        if (id == 0)
+        {
+            selectedEmbalajeId = null;
+            formModel.EmbalajeId = null;
+            formModel.Embalaje = null;
+            formModel.Peso = null;
+            return;
+        }
+
+        selectedEmbalajeId = id;
+        var embalajeSeleccionado = embalajes.FirstOrDefault(e => e.Id == id);
+        formModel.EmbalajeId = id;
+        formModel.Embalaje = embalajeSeleccionado ?? new Embalaje { Id = id };
+        formModel.Peso = formModel.Embalaje.PesoMaximo > 0 ? formModel.Embalaje.PesoMaximo : null;
+    }
+
+    private void OnEstadoChanged(ChangeEventArgs args)
+    {
+        if (args.Value is null || estados is null || !int.TryParse(args.Value.ToString(), out var id))
+        {
+            return;
+        }
+
+        if (id == 0)
+        {
+            selectedEstadoId = null;
+            formModel.EstadoId = null;
+            formModel.Estado = null;
+            return;
+        }
+
+        selectedEstadoId = id;
+        var estadoSeleccionado = estados.FirstOrDefault(e => e.Id == id);
+        formModel.EstadoId = id;
+        formModel.Estado = estadoSeleccionado ?? new ItemEstado { Id = id };
+    }
+
+    private string TemplateValue
+    {
+        get => formModel.Template;
+        set { }
+    }
+}

@@ -24,8 +24,6 @@ namespace L3_WMS_API.Controllers
             return await _context.Set<Espacio>()
                 .AsNoTracking()
                 .Include(e => e.Almacen)
-                .Include(e => e.Bahia)
-                .Include(e => e.Rack)
                 .ToListAsync();
         }
 
@@ -35,8 +33,6 @@ namespace L3_WMS_API.Controllers
             IQueryable<Espacio> query = _context.Set<Espacio>()
                 .AsNoTracking()!
                 .Include(e => e.Almacen)!
-                .Include(b => b.Bahia)!
-                .Include(r => r.Rack)!
 
                 .Where(e => e.Estado == EspacioEstado.Disponible);
 
@@ -90,25 +86,73 @@ namespace L3_WMS_API.Controllers
         [HttpPost("sync")]
         public async Task<IActionResult> SyncWarehouseRooms()
         {
-            await _context.Database.ExecuteSqlRawAsync("EXEC SyncWareHouseRoom");
+            var almacenes = await _context.Almacenes.AsNoTracking()
+                .Select(a => new { a.Id, a.CantidadBahias, a.CantidadRacksPorBahia })
+                .ToListAsync();
+
+            foreach (var a in almacenes)
+            {
+                var racksPorBahia = a.CantidadRacksPorBahia > 0 ? a.CantidadRacksPorBahia : 1;
+                var existentes = await _context.Espacios
+                    .Where(e => EF.Property<int?>(e, "AlmacenId") == a.Id)
+                    .Select(e => new { e.BahiaNumero, e.RackNumero })
+                    .ToListAsync();
+                var set = existentes.Select(e => (e.BahiaNumero, e.RackNumero)).ToHashSet();
+                var almacenRef = await _context.Almacenes.FindAsync(a.Id);
+
+                for (var b = 1; b <= a.CantidadBahias; b++)
+                {
+                    for (var r = 1; r <= racksPorBahia; r++)
+                    {
+                        if (set.Contains((b, r))) continue;
+                        _context.Espacios.Add(new Espacio
+                        {
+                            Almacen = almacenRef,
+                            BahiaNumero = b,
+                            RackNumero = r,
+                            Nombre = Espacio.BuildNombre(b, r),
+                            Estado = EspacioEstado.Disponible
+                        });
+                    }
+                }
+            }
+
+            foreach (var desactualizado in await _context.Espacios.ToListAsync())
+            {
+                var esperado = Espacio.BuildNombre(desactualizado.BahiaNumero, desactualizado.RackNumero);
+                if (desactualizado.Nombre != esperado)
+                {
+                    desactualizado.Nombre = esperado;
+                }
+            }
+
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
         [HttpPost("update-estado")]
         public async Task<IActionResult> UpdateEspacioEstado(UpdateEspacioEstadoRequest request)
         {
-            await _context.Database.ExecuteSqlRawAsync(
-                "EXEC UpdateEspacioEstado @AlmacenId={0}, @BahiaId={1}, @RackId={2}, @Estado={3}, @PearId={4}, @PearName={5}",
-                request.AlmacenId, request.BahiaId, request.RackId, request.Estado, request.PearId, request.PearName);
+            var espacio = await _context.Espacios.FindAsync(request.EspacioId);
+            if (espacio is null) return NotFound();
+
+            espacio.Estado = request.Estado;
+            espacio.AlmacenableId = request.AlmacenableId;
+            espacio.AlmacenableTipo = request.AlmacenableTipo;
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
         [HttpPost("release")]
         public async Task<IActionResult> ReleaseEspacio(ReleaseEspacioRequest request)
         {
-            await _context.Database.ExecuteSqlRawAsync(
-                "EXEC ReleaseEspacio @AlmacenId={0}, @BahiaId={1}, @RackId={2}",
-                request.AlmacenId, request.BahiaId, request.RackId);
+            var espacio = await _context.Espacios.FindAsync(request.EspacioId);
+            if (espacio is null) return NotFound();
+
+            espacio.Estado = EspacioEstado.Disponible;
+            espacio.AlmacenableId = null;
+            espacio.AlmacenableTipo = null;
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
@@ -150,16 +194,11 @@ namespace L3_WMS_API.Controllers
         }
 
         public sealed record UpdateEspacioEstadoRequest(
-            int AlmacenId,
-            int BahiaId,
-            int RackId,
-            int Estado,
-            int PearId,
-            string PearName);
+            int EspacioId,
+            EspacioEstado Estado,
+            int? AlmacenableId,
+            string? AlmacenableTipo = null);
 
-        public sealed record ReleaseEspacioRequest(
-            int AlmacenId,
-            int BahiaId,
-            int RackId);
+        public sealed record ReleaseEspacioRequest(int EspacioId);
     }
 }

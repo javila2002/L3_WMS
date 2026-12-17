@@ -36,10 +36,11 @@ namespace L3_WMS_Models
         public int CantidadRacksPorBahia { get; set; }
 
         [NotMapped]
+        [System.Text.Json.Serialization.JsonIgnore]
+        public List<Espacio> Espacios { get; set; } = new();
+
+        [NotMapped]
         public int TotalEspacios => CantidadBahias * (CantidadRacksPorBahia > 0 ? CantidadRacksPorBahia : 1);
-
-        public List<Bahia>? Bahias { get; set; } = new List<Bahia>()!;
-
 
     }
 }

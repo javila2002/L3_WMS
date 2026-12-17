@@ -15,7 +15,10 @@ builder.Services.AddDbContext<L3_WMSDBContext>(options =>
     );
 
 builder.Services.AddControllers();
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+    {
+        options.ModelMetadataDetailsProviders.Add(new L3_WMS_API.Helpers.TarjaCreadaPorValidationProvider());
+    })
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;

@@ -1,0 +1,99 @@
+@using BlazorBootstrap
+@using L3_WMS.Shared.Components.Helpers
+@implements IAdwWrksListNotifiable<TarjaWorkflowResult>
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<div class="d-flex flex-column gap-1">
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Folio de Tarja</label>
+        <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@Folio" readonly />
+    </div>
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Tipo de Operación</label>
+        <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@TipoOperacion" readonly />
+    </div>
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Clasificación</label>
+        <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@Clasificacion" readonly />
+    </div>
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Producto</label>
+        <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@Producto" readonly />
+    </div>
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Peso Total</label>
+        <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@PesoTotal" readonly />
+    </div>
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Bultos Totales</label>
+        <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@BultosTotales" readonly />
+    </div>
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Observaciones (obligatorio)</label>
+        <textarea class="form-control form-control-sm Inputs_Offcanvas @(notesInvalid ? "is-invalid" : string.Empty)" rows="3" @bind="observaciones" @bind:event="oninput"></textarea>
+    </div>
+</div>
+
+@code {
+    private List<ToastMessage> messages = new();
+    private string observaciones = string.Empty;
+    private bool notesInvalid;
+    private bool isBusy;
+
+    [Parameter] public string Folio { get; set; } = string.Empty;
+    [Parameter] public string TipoOperacion { get; set; } = string.Empty;
+    [Parameter] public string Clasificacion { get; set; } = string.Empty;
+    [Parameter] public string Producto { get; set; } = string.Empty;
+    [Parameter] public string PesoTotal { get; set; } = string.Empty;
+    [Parameter] public string BultosTotales { get; set; } = string.Empty;
+    [Parameter] public bool AllowReject { get; set; }
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; }
+
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<TarjaWorkflowResult>> OnIHaveChanged { get; set; }
+
+    public Task SetInstance(TarjaWorkflowResult instance, AdvWrksListModalStatus status)
+    {
+        ModalManagerStatus = status;
+        observaciones = string.Empty;
+        notesInvalid = false;
+        isBusy = false;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    public Task SubmitAsync() => SubmitInternalAsync(false);
+
+    public Task SubmitRejectAsync() => SubmitInternalAsync(true);
+
+    private async Task SubmitInternalAsync(bool rejected)
+    {
+        if (isBusy)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(observaciones))
+        {
+            notesInvalid = true;
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Observaciones requeridas", HelpText = $"{DateTime.Now:t}", Message = "Captura las observaciones." });
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        isBusy = true;
+        try
+        {
+            await OnIHaveChanged.InvokeAsync(new ContentResponseEventArgs<TarjaWorkflowResult>
+            {
+                ProcessedIntance = new TarjaWorkflowResult { Observaciones = observaciones.Trim(), Rejected = rejected }
+            });
+        }
+        finally
+        {
+            isBusy = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+}

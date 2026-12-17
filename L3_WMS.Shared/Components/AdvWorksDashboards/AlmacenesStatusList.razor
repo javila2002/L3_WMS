@@ -150,21 +150,6 @@
 
     private int GetEspaciosTotales(Almacen? target)
     {
-        if (target?.Bahias is null) return 0;
-
-        var eTotal = 0;
-        foreach (var bahia in target.Bahias)
-        {
-            if (bahia.Racks is not null && bahia.Racks.Count > 0)
-            {
-                eTotal += bahia.Racks.Count;
-            }
-            else
-            {
-                eTotal++;
-            }
-        }
-
-        return eTotal;
+        return target?.TotalEspacios ?? 0;
     }
 }

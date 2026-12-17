@@ -1,0 +1,200 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+@using L3_WMS.Shared.Services
+@using L3_WMS.Shared.Components.Helpers
+@implements IAdwWrksListNotifiable<CargoItem>
+
+@inject IItemEstadoService ItemEstadoService
+@inject IAlmacenesService AlmacenesService
+@inject IEspaciosService EspaciosService
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<div class="d-flex flex-column gap-3">
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Bulto</label>
+        <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+            <span class="input-group-text bg-white" style="border-right:none;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
+            </span>
+            <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@Descripcion" readonly />
+        </div>
+    </div>
+
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Peso</label>
+        <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+            <span class="input-group-text bg-white" style="border-right:none;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l2 12H4z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+            </span>
+            <input type="number" step="any" min="0" placeholder="Peso" class="form-control form-control-sm Inputs_Offcanvas" @bind="peso" @bind:event="oninput" />
+        </div>
+    </div>
+
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Estado</label>
+        <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+            <span class="input-group-text bg-white" style="border-right:none;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+            </span>
+            <select class="form-select form-select-sm Inputs_Offcanvas" @onchange="OnEstadoChanged">
+                <option value="0">-- Selecciona Estado --</option>
+                @foreach (var estado in estados)
+                {
+                    <option value="@estado.Id" selected="@(estado.Id == estadoId)">@estado.Nombre</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Almacén</label>
+        <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+            <span class="input-group-text bg-white" style="border-right:none;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg>
+            </span>
+            <select class="form-select form-select-sm Inputs_Offcanvas" @onchange="OnAlmacenChanged">
+                <option value="0">-- Sin asignar --</option>
+                @foreach (var almacen in almacenes)
+                {
+                    <option value="@almacen.Id" selected="@(almacen.Id == almacenId)">@almacen.Nombre</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Espacio</label>
+        <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+            <span class="input-group-text bg-white" style="border-right:none;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16"/></svg>
+            </span>
+            <select class="form-select form-select-sm Inputs_Offcanvas" disabled="@(almacenId is null)" @onchange="OnEspacioChanged">
+                <option value="0">-- Sin asignar --</option>
+                @foreach (var espacio in EspaciosDisponibles)
+                {
+                    <option value="@espacio.Id" selected="@(espacio.Id == espacioId)">@espacio.Nombre</option>
+                }
+            </select>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<ToastMessage> messages = new();
+    private List<ItemEstado> estados = new();
+    private List<Almacen> almacenes = new();
+    private List<Espacio> espacios = new();
+    private CargoItem? item;
+
+    private float peso;
+    private int? estadoId;
+    private int? almacenId;
+    private int? espacioId;
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; }
+
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<CargoItem>> OnIHaveChanged { get; set; }
+
+    private string Descripcion => item is null
+        ? string.Empty
+        : $"{item.Identificador?.Embalaje?.NombreCorto} - {item.Identificador?.Codigo}  (Lote {item.Identificador?.Lote})";
+
+    private IEnumerable<Espacio> EspaciosDisponibles
+        => espacios.Where(e => e.Estado == EspacioEstado.Disponible || e.Id == espacioId);
+
+    public async Task SetInstance(CargoItem instance, AdvWrksListModalStatus status)
+    {
+        ModalManagerStatus = status;
+        item = instance;
+
+        estados = await ItemEstadoService.GetAllRecordsAsync() ?? new List<ItemEstado>();
+        almacenes = await AlmacenesService.GetAllRecordsAsync() ?? new List<Almacen>();
+        espacios = new List<Espacio>();
+        almacenId = instance.Localizacion?.AlmacenId ?? instance.Localizacion?.Almacen?.Id;
+        espacioId = instance.Localizacion?.EspacioId ?? instance.Localizacion?.Espacio?.Id;
+        await LoadEspaciosAsync();
+        var actual = instance.Localizacion?.Espacio;
+        if (actual?.Id != null && !espacios.Any(e => e.Id == actual.Id))
+        {
+            espacios.Add(actual);
+        }
+
+        peso = instance.Identificador?.Peso ?? 0;
+        estadoId = instance.EstadoId ?? instance.Estado?.Id;
+        almacenId = instance.Localizacion?.AlmacenId ?? instance.Localizacion?.Almacen?.Id;
+        espacioId = instance.Localizacion?.EspacioId ?? instance.Localizacion?.Espacio?.Id;
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private static int? ParseId(ChangeEventArgs args)
+        => int.TryParse(args.Value?.ToString(), out var id) && id != 0 ? id : null;
+
+    private void OnEstadoChanged(ChangeEventArgs args) => estadoId = ParseId(args);
+
+    private async Task LoadEspaciosAsync()
+    {
+        espacios = almacenId.HasValue
+            ? await EspaciosService.GetDisponiblesAsync(almacenId.Value) ?? new List<Espacio>()
+            : new List<Espacio>();
+    }
+
+    private async Task OnAlmacenChanged(ChangeEventArgs args)
+    {
+        almacenId = ParseId(args);
+        espacioId = null;
+        await LoadEspaciosAsync();
+    }
+
+    private void OnEspacioChanged(ChangeEventArgs args) => espacioId = ParseId(args);
+
+    private void Warn(string title, string message)
+        => messages.Add(new ToastMessage { Type = ToastType.Warning, Title = title, HelpText = $"{DateTime.Now:t}", Message = message });
+
+    public async Task SubmitAsync()
+    {
+        if (item is null) return;
+
+        if (peso <= 0)
+        {
+            Warn("Campos requeridos", "El peso debe ser mayor a 0.");
+            return;
+        }
+        if (estadoId is null)
+        {
+            Warn("Campos requeridos", "El estado es requerido.");
+            return;
+        }
+        if (espacioId is not null && almacenId is null)
+        {
+            Warn("Asignación incompleta", "Selecciona un almacén.");
+            return;
+        }
+
+        item.Identificador ??= new Identificador();
+        item.Identificador.Peso = peso;
+
+        var estado = estados.FirstOrDefault(e => e.Id == estadoId);
+        item.EstadoId = estadoId;
+        item.Estado = estado;
+
+        if (almacenId is null)
+        {
+            item.Localizacion = null;
+        }
+        else
+        {
+            var almacen = almacenes.FirstOrDefault(a => a.Id == almacenId);
+            var espacio = EspaciosDisponibles.FirstOrDefault(e => e.Id == espacioId);
+            item.Localizacion ??= new Localizacion();
+            item.Localizacion.AlmacenId = almacenId;
+            item.Localizacion.Almacen = almacen;
+            item.Localizacion.EspacioId = espacioId;
+            item.Localizacion.Espacio = espacio;
+        }
+
+        await OnIHaveChanged.InvokeAsync(new ContentResponseEventArgs<CargoItem> { ProcessedIntance = item });
+    }
+}

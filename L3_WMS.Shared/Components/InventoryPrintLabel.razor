@@ -54,11 +54,11 @@
                             </div>
                             <div>
                                 <label class="form-label Title_Text_OffCanvas">Almacén</label>
-                                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@current?.Localizacion?.Almacen?.Nombre" readonly />
+                                @current?.Espacio?.Almacen?.Nombre
                             </div>
                             <div>
                                 <label class="form-label Title_Text_OffCanvas">Bahía</label>
-                                <input type="text" class="form-control form-control-sm Inputs_Offcanvas" value="@current?.Localizacion?.Bahia?.Nombre" readonly />
+                                @current?.Espacio?.Nombre
                             </div>
 
                             <div class="d-flex flex-column gap-2">

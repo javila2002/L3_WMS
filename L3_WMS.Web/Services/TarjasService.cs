@@ -10,10 +10,12 @@ namespace L3_WMS.Web.Services
     public class TarjasService : ITarjasService
     {
         private readonly HttpClient _http;
+        private readonly ILogger<TarjasService> _logger;
 
-        public TarjasService(IHttpClientFactory factory)
+        public TarjasService(IHttpClientFactory factory, ILogger<TarjasService> logger)
         {
             _http = factory.CreateClient("L3_WMS");
+            _logger = logger;
         }
 
         public async Task<List<Tarja>> GetAllRecordsAsync()
@@ -43,9 +45,36 @@ namespace L3_WMS.Web.Services
             return response ?? new PagedResult<Tarja>();
         }
 
+        public async Task<bool> AplicarAsync(int id, int? usuarioId)
+        {
+            var query = usuarioId is int uid ? $"?usuarioId={uid}" : string.Empty;
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/Tarjas/{id}/aplicar{query}");
+            var response = await _http.PostAsync(fullUri, null);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Aplicar tarja {Id} fallo: {Body}", id, await response.Content.ReadAsStringAsync());
+            }
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<Tarja?> GetByIdAsync(int id)
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/Tarjas/{id}");
+            return await _http.GetFromJsonAsync<Tarja>(fullUri);
+        }
+
         public async Task<Tarja?> SaveRecordAsync(Tarja tarja)
         {
             Uri fullUri = new Uri(_http.BaseAddress!, $"api/tarjas");
+
+            if (tarja.CreadaPor is not null)
+            {
+                if ((tarja.CreadaPorId is null or <= 0) && tarja.CreadaPor.Id is > 0)
+                {
+                    tarja.CreadaPorId = tarja.CreadaPor.Id;
+                }
+                tarja.CreadaPor = null;
+            }
 
             var content = JsonContent.Create(tarja);
             string jsonString = await content.ReadAsStringAsync();
@@ -59,7 +88,8 @@ namespace L3_WMS.Web.Services
             else
             {
                 string errorMessage = await response.Content.ReadAsStringAsync();
-                return null;
+                _logger.LogError("Error al guardar la Tarja. Status {Status}: {Error}", (int)response.StatusCode, errorMessage);
+                throw new HttpRequestException($"[{(int)response.StatusCode}] {errorMessage}");
             }
         }
 
@@ -69,7 +99,12 @@ namespace L3_WMS.Web.Services
             {
                 return false;
             }
-            
+
+            if (tarja.CreadaPor is not null)
+            {
+                tarja.CreadaPorId ??= tarja.CreadaPor.Id;
+                tarja.CreadaPor = null;
+            }
             var response = await _http.PutAsJsonAsync($"api/tarjas/{tarja.Id}", tarja);
 
 

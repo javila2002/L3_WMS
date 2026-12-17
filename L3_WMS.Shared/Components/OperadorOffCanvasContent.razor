@@ -1,0 +1,79 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+@using L3_WMS.Shared.Services
+@using L3_WMS.Shared.Components.Helpers
+@implements IAdwWrksListNotifiable<Operador>
+
+@inject IOperadoresService OperadoresService
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<div class="d-flex flex-column gap-3">
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Nombre completo</label>
+        <input type="text" placeholder="Nombre completo del operador" class="form-control form-control-sm Inputs_Offcanvas" @bind="operador.NombreCompleto" @bind:event="oninput" />
+    </div>
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Nombre de contacto</label>
+        <input type="text" placeholder="Nombre de contacto" class="form-control form-control-sm Inputs_Offcanvas" @bind="operador.Nombre" @bind:event="oninput" />
+    </div>
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Teléfono</label>
+        <input type="text" placeholder="Teléfono" class="form-control form-control-sm Inputs_Offcanvas" @bind="operador.Telefono" @bind:event="oninput" />
+    </div>
+</div>
+
+@code {
+    private List<ToastMessage> messages = new();
+    private Operador operador = new();
+    private bool isBusy;
+
+    [Parameter] public int? TransportistaId { get; set; }
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; }
+
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<Operador>> OnIHaveChanged { get; set; }
+
+    public Task SetInstance(Operador instance, AdvWrksListModalStatus status)
+    {
+        ModalManagerStatus = status;
+        operador = instance ?? new Operador();
+        isBusy = false;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    public async Task SubmitAsync()
+    {
+        if (isBusy)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(operador.NombreCompleto))
+        {
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Campos requeridos", HelpText = $"{DateTime.Now:t}", Message = "El nombre completo es requerido." });
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        isBusy = true;
+        try
+        {
+            operador.TransportistaId = TransportistaId;
+            var saved = await OperadoresService.SaveRecordAsync(operador);
+            if (saved is null)
+            {
+                messages.Add(new ToastMessage { Type = ToastType.Danger, Title = "Error", HelpText = $"{DateTime.Now:t}", Message = "No se pudo guardar el operador." });
+                return;
+            }
+
+            await OnIHaveChanged.InvokeAsync(new ContentResponseEventArgs<Operador> { ProcessedIntance = saved });
+        }
+        finally
+        {
+            isBusy = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+}

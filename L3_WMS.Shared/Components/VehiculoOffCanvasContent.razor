@@ -1,0 +1,75 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+@using L3_WMS.Shared.Services
+@using L3_WMS.Shared.Components.Helpers
+@implements IAdwWrksListNotifiable<Vehiculo>
+
+@inject IVehiculosService VehiculosService
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<div class="d-flex flex-column gap-3">
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Descripción</label>
+        <input type="text" placeholder="Descripción del vehículo" class="form-control form-control-sm Inputs_Offcanvas" @bind="vehiculo.Nombre" @bind:event="oninput" />
+    </div>
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Placas</label>
+        <input type="text" placeholder="Placas" class="form-control form-control-sm Inputs_Offcanvas" @bind="vehiculo.Placas" @bind:event="oninput" />
+    </div>
+</div>
+
+@code {
+    private List<ToastMessage> messages = new();
+    private Vehiculo vehiculo = new();
+    private bool isBusy;
+
+    [Parameter] public int? TransportistaId { get; set; }
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; }
+
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<Vehiculo>> OnIHaveChanged { get; set; }
+
+    public Task SetInstance(Vehiculo instance, AdvWrksListModalStatus status)
+    {
+        ModalManagerStatus = status;
+        vehiculo = instance ?? new Vehiculo();
+        isBusy = false;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    public async Task SubmitAsync()
+    {
+        if (isBusy)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(vehiculo.Nombre) || string.IsNullOrWhiteSpace(vehiculo.Placas))
+        {
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Campos requeridos", HelpText = $"{DateTime.Now:t}", Message = "Descripción y placas son requeridas." });
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        isBusy = true;
+        try
+        {
+            vehiculo.TransportistaId = TransportistaId;
+            var saved = await VehiculosService.SaveRecordAsync(vehiculo);
+            if (saved is null)
+            {
+                messages.Add(new ToastMessage { Type = ToastType.Danger, Title = "Error", HelpText = $"{DateTime.Now:t}", Message = "No se pudo guardar el vehículo." });
+                return;
+            }
+
+            await OnIHaveChanged.InvokeAsync(new ContentResponseEventArgs<Vehiculo> { ProcessedIntance = saved });
+        }
+        finally
+        {
+            isBusy = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+}

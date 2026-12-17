@@ -16,7 +16,10 @@
 <AdvWorksModal @ref="AdvWorksModal" OnModalStatusChanged="ModelChanged"
                OnModalClosedOk="HandleModalClosedOk"
                OnParentStateChanged="OnStateHasChange"
-               TitleText="Acceso" 
+               TitleText="Acceso"
+               MsgContentProgress="@SavingMessage"
+               MsgContentCompletedOk="@SavedMessage"
+               MsgContentCompletedFail="@FailedMessage"
    />
 
 
@@ -55,6 +58,15 @@
 
     [Parameter]
     public Boolean IsOkDialogOverride { get; set; } = false;
+
+    [Parameter]
+    public string SavingMessage { get; set; } = string.Empty;
+
+    [Parameter]
+    public string SavedMessage { get; set; } = string.Empty;
+
+    [Parameter]
+    public string FailedMessage { get; set; } = string.Empty;
 
     EditForm AdvWrksForm = default!;
 
@@ -217,6 +229,7 @@
         }
         catch (Exception ex)
         {
+            AdvWorksModal.MsgTitleCompletedFail = ex.Message;
             AdvWorksModal.MostrarPogress = false;
             AdvWorksModal.MostrarCompletedFail = true;
             AdvWorksModal.MostrarCompletedOk = false;

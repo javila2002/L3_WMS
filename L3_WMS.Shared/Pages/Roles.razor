@@ -28,16 +28,13 @@
     <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
 
     <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected">
-    <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected" >
         <ContentList>
             <ADVWrksGrid NameGrid="GrdRoles"
                 Entity="new Role()"
-                         Service="RoleManagementService"
                 Service="RoleService"
                 Columns="@columnsDefinition"
                 TItem="Role"
-                         OnRowSelection="@SelectedRole">
-                OnRowSelection = "@SelectedRole"
+                OnRowSelection="@SelectedRole"
                 @ref="grid">
             </ADVWrksGrid>
         </ContentList>
@@ -59,12 +56,10 @@
                     </div>
                 </div>
 
-                @if (context.Privileges != null && context.Privileges.Count > 0)
-                {
-                    <div id="section-privs" class="aw-section mt-3">
-                        <div class="aw-section-view-title">
-                            <p>Privilegios</p>
-                        </div>
+                <div id="section-privs" class="aw-section mt-3">
+                    <div class="aw-section-view-title">
+                        <p>Privilegios</p>
+                    </div>
                     @if (context.Privileges != null && context.Privileges.Count > 0)
                     {
                         <div class="roles-priv-table-wrapper">
@@ -72,9 +67,9 @@
                                 <thead>
                                     <tr>
                                         <th>Nombre</th>
-                                        <th>MÃ³dulo</th>
+                                        <th>Módulo</th>
                                         <th>Tipo</th>
-                                        <th>DescripciÃ³n</th>
+                                        <th>Descripción</th>
                                         <th class="text-center">Ejecutar</th>
                                         <th class="text-center">Eliminar</th>
                                         <th class="text-center">Modificar</th>
@@ -85,15 +80,10 @@
                                     @foreach (var priv in context.Privileges)
                                     {
                                         <tr>
-                                            <td style="font-weight: 500; color: #103352;">@priv.PrivilegeName</td>
                                             <td style="font-weight: 500; color: #103352;">@priv.Name</td>
                                             <td>@priv.ModuleName</td>
                                             <td><span class="badge bg-light text-dark border">@priv.ModuleType</span></td>
                                             <td style="color: #666;">@priv.Description</td>
-                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanExecute" disabled /></td>
-                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanDelete" disabled /></td>
-                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanModify" disabled /></td>
-                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanCreate" disabled /></td>
                                             <td class="text-center">
                                                 <div class="form-check form-switch d-flex justify-content-center">
                                                     <input class="form-check-input" type="checkbox" checked="@priv.CanExecute" disabled />
@@ -119,8 +109,7 @@
                                 </tbody>
                             </table>
                         </div>
-                    </div>
-                }
+                    }
                     else
                     {
                         <div class="text-muted">-- Sin privilegios asignados --</div>
@@ -130,17 +119,14 @@
         </ContentView>
 
         <ContentEdit>
-            <AdvWrksEditer @ref="editer" TItem="Role" Data="role" Service="RoleManagementService"
-                           OnOverrideService="SaveRoleAsync" OnSuccessfulSave="OnSaveSuccessful">
             <AdvWrksEditer @ref="editer" TItem="Role" Data="role" Service="RoleService" OnSuccessfulSave="OnSaveSuccessful">
                 <div id="section" class="aw-section">
                     <div class="aw-section-view-title">
-                        <p>InformaciÃ³n del Rol</p>
+                        <p>Información del Rol</p>
                     </div>
 
                     <div class="aw-field">
                         <p>Nombre:</p>
-                        <TextInput Placeholder="Ej: Administrador" class="aw-imageconfig aw-imageconfig-description" @bind-Value="@context.Name"></TextInput>
                         <TextInput Placeholder="Ej: Administrador" class="aw-imageconfig aw-imageconfig-text" @bind-Value="@context.Name"></TextInput>
                     </div>
 
@@ -156,8 +142,6 @@
                     <div class="aw-section-view-title">
                         <p>Privilegios</p>
                     </div>
-                    <div class="d-flex flex-row-reverse w-100">
-                        <button type="button" class="roles-priv-add-btn" @onclick="OpenAddPrivilegeModal">Agregar Privilegio</button>
                     <div id="AdvWrksHeaderSelector" class="d-flex flex-row w-100">
                         <div class="aw-imageconfig p-0 w-100">
                             <p class="aw-field" style="text-indent:40px"></p>
@@ -173,14 +157,13 @@
                         </div>
                     </div>
                     <div class="roles-priv-table-wrapper">
-                        <table class="roles-priv-table">
                         <table class="roles-priv-table roles-priv-table-edit">
                             <thead>
                                 <tr>
                                     <th>Nombre</th>
-                                    <th>MÃ³dulo</th>
+                                    <th>Módulo</th>
                                     <th>Tipo</th>
-                                    <th>DescripciÃ³n</th>
+                                    <th>Descripción</th>
                                     <th class="text-center">Ejecutar</th>
                                     <th class="text-center">Eliminar</th>
                                     <th class="text-center">Modificar</th>
@@ -192,7 +175,6 @@
                                 @if (context.Privileges == null || !context.Privileges.Any())
                                 {
                                     <tr>
-                                        <td colspan="9" class="text-start" style="padding-left: 12px;">-- Sin registros --</td>
                                         <td colspan="9" class="text-start" style="padding-left: 12px; background-color: transparent !important;">
                                             <div id="onlyreader" class="d-flex flex-row w-100 m-0 p-0" style="height: auto;">
                                                 <p style="line-height: 30px!Important;margin:0px;color:#103352;font-size:.78em!important"> -- Sin registros -- </p>
@@ -205,17 +187,11 @@
                                     @foreach (var priv in context.Privileges)
                                     {
                                         <tr>
-                                            <td style="font-weight: 500; color: #103352;">@priv.PrivilegeName</td>
                                             <td style="font-weight: 500; color: #103352;">@priv.Name</td>
                                             <td>@priv.ModuleName</td>
                                             <td><span class="badge bg-light text-dark border">@priv.ModuleType</span></td>
                                             <td style="color: #666;">@priv.Description</td>
-                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanExecute" disabled /></td>
-                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanDelete" disabled /></td>
-                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanModify" disabled /></td>
-                                            <td class="text-center"><input class="form-check-input" type="checkbox" checked="@priv.CanCreate" disabled /></td>
                                             <td class="text-center">
-                                                <button type="button" class="roles-priv-remove-btn" title="Quitar" @onclick="() => RemovePrivilege(priv)">x</button>
                                                 <div class="form-check form-switch d-flex justify-content-center">
                                                     <input class="form-check-input" type="checkbox" @bind="@priv.CanExecute" />
                                                 </div>
@@ -277,25 +253,17 @@
         <div class="p-3">
             <div class="mb-3">
                 <div class="aw-section-view-title"><p>Selecciona Privilegio:</p></div>
-                <select class="form-control" @bind="selectedPrivilegeId">
-                    <option value="0">-- Seleccionar --</option>
-                    @foreach (var p in AvailablePrivileges)
                 <select class="form-control" value="@selectedTemplateName" @onchange="OnTemplateSelected">
                     <option value="">-- Seleccionar --</option>
                     @foreach (var t in privilegeTemplates)
                     {
-                        <option value="@p.Id">@p.ModuleName - @p.PrivilegeName</option>
                         <option value="@t.Name">@t.Name</option>
                     }
                 </select>
             </div>
-            <div class="d-flex gap-2 flex-row-reverse">
-                <button type="button" class="roles-priv-add-btn" @onclick="AddSelectedPrivilege">Agregar</button>
-                <button type="button" class="roles-priv-add-btn" @onclick="CloseAddPrivilegeModal">Cancelar</button>
             @if (newPrivilege != null && !string.IsNullOrEmpty(newPrivilege.Name))
             {
-                <div class="mb-3 p-3 rounded-3 border bg-light text-secondary" style="font-size: 0.9em; border-color: #e2e8f0 !important;">
-                    <div class="mb-1"><strong>Módulo:</strong> @newPrivilege.ModuleName</div>
+                <div class="mb-3 p-3 rounded-3 border bg-light text-secondary" style="font-size: 0.9em; border-color: #e2e8f0 !important;">                    <div class="mb-1"><strong>Módulo:</strong> @newPrivilege.ModuleName</div>
                     <div class="mb-1"><strong>Tipo:</strong> @newPrivilege.ModuleType</div>
                     <div><strong>Descripción:</strong> @newPrivilege.Description</div>
                 </div>
@@ -326,7 +294,6 @@
     </BodyTemplate>
 </Modal>
 
-<AdvWorksModal @ref="deleteModal" />
 <AdvWorksModal @ref="deleteModal" OnModalClosedOk="OnDeleteCompleted" />
 
 <style>
@@ -433,12 +400,7 @@
     private Privilege newPrivilege = new();
     private string selectedTemplateName = "";
     private AdvWorksModal deleteModal = default!;
-    private List<Privilege> catalogPrivileges = new();
-    private int selectedPrivilegeId = 0;
-    private List<int?> originalPrivilegeIds = new();
 
-    private IEnumerable<Privilege> AvailablePrivileges =>
-        catalogPrivileges.Where(c => role.Privileges == null || !role.Privileges.Any(p => p.Id == c.Id));
     private readonly List<Privilege> privilegeTemplates = new()
     {
         new Privilege { Name = "Usuarios", ModuleName = ModuleName.Usuarios, ModuleType = ModuleType.Catalogo, Description = "Administración de usuarios del sistema" },
@@ -491,7 +453,7 @@
             SetToolbarState(AdvWrksTabber.TabType.list);
 
             editer?.Modal.SetProgressMessages("Guardando Rol", "Guardando los datos del rol en el sistema, por favor espera un momento...");
-            editer?.Modal.SetCompletedFailMessages("Error al guardar", "OcurriÃ³ un problema al guardar el rol. Verifica los datos e intenta nuevamente.");
+            editer?.Modal.SetCompletedFailMessages("Error al guardar", "Ocurrió un problema al guardar el rol. Verifica los datos e intenta nuevamente.");
             await InvokeAsync(StateHasChanged);
         }
         GetOkMessage();
@@ -536,31 +498,19 @@
     }
 
     protected void DataRoleChanged(Role loadedRole)
-    protected void DataRoleChanged(Role LoadedRole)
     {
         role = loadedRole;
-        role = LoadedRole;
     }
 
     private async Task NewRole()
-    protected async Task newRole()
     {
         isEditing = false;
         role = new Role { Privileges = new List<Privilege>() };
-        originalPrivilegeIds = new();
-        role = new Role();
-        role.Privileges = new List<Privilege>();
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = role, tabType = AdvWrksTabber.TabType.edit });
     }
 
     private async Task OpenAddPrivilegeModal()
     {
-        if (catalogPrivileges.Count == 0)
-        {
-            catalogPrivileges = await RoleManagementService.GetAllPrivilegesAsync() ?? new();
-        }
-
-        selectedPrivilegeId = 0;
         selectedTemplateName = "";
         newPrivilege = new Privilege();
         await addPrivilegeModal.ShowAsync();
@@ -571,7 +521,6 @@
         await addPrivilegeModal.HideAsync();
     }
 
-    private async Task AddSelectedPrivilege()
     private void OnTemplateSelected(ChangeEventArgs e)
     {
         selectedTemplateName = e.Value?.ToString() ?? "";
@@ -593,17 +542,13 @@
 
     private async Task SaveNewPrivilege()
     {
-        var privilege = catalogPrivileges.FirstOrDefault(p => p.Id == selectedPrivilegeId);
-        if (privilege is null)
         if (string.IsNullOrWhiteSpace(newPrivilege.Name))
         {
-            await JSRuntime.InvokeVoidAsync("alert", "Debes seleccionar un privilegio válido.");
             ToastService.Notify(new BlazorColumnGridAdvWorks.BlazorBootstrap.ToastMessage { Type = BlazorColumnGridAdvWorks.BlazorBootstrap.ToastType.Warning, Title = "Privilegio inválido", Message = "Debes seleccionar un privilegio válido." });
             return;
         }
 
         role.Privileges ??= new List<Privilege>();
-        role.Privileges.Add(privilege);
         if (role.Privileges.Any(p => p.ModuleName == newPrivilege.ModuleName))
         {
             ToastService.Notify(new BlazorColumnGridAdvWorks.BlazorBootstrap.ToastMessage { Type = BlazorColumnGridAdvWorks.BlazorBootstrap.ToastType.Warning, Title = "Privilegio duplicado", Message = $"El privilegio para '{newPrivilege.ModuleName}' ya ha sido agregado a este rol." });
@@ -621,92 +566,52 @@
         StateHasChanged();
     }
 
-    private async Task SaveRoleAsync(TrayFetchArgs args)
-    {
-        var privilegeIds = role.Privileges?.Select(p => p.Id).ToList() ?? new List<int?>();
-
-        // The API stores privileges through dedicated endpoints; send the role without its graph.
-        var plainRole = new Role { Id = role.Id, Name = role.Name, Nombre = role.Name, SystemRole = false };
-
-        if (!isEditing)
     private async Task PerformDeleteAsync()
     {
-            var newId = await RoleManagementService.SaveNewRoleAsync(plainRole, privilegeIds);
-            if (newId is not null)
         if (IsSystemRole)
         {
-                role.Id = newId;
-                args.value = role;
-            }
             return;
         }
 
-        plainRole.SystemRole = role.SystemRole;
-        if (!await RoleManagementService.UpdateRoleAsync(plainRole))
         var confirm = await deleteModal.ConfirmAsync(
             "Confirmar Eliminación",
             "¿Está seguro de que desea eliminar este Rol?");
 
-        if (confirm)
+        if (!confirm)
         {
             return;
         }
-            deleteModal.setSpinner(new List<bool> { true, true, false, false });
-            await deleteModal.SetProgressMessages("Eliminando", "Por favor espere...");
 
-            var success = role.Id != null && await RoleService.DeleteRecordAsync("Roles", role.Id.Value);
+        deleteModal.setSpinner(new List<bool> { true, true, false, false });
+        await deleteModal.SetProgressMessages("Eliminando", "Por favor espere...");
 
-        foreach (var id in privilegeIds.Except(originalPrivilegeIds))
-            if (success)
-            {
-            await RoleManagementService.AddPrivilegeToRole(role.Id, id);
-        }
-                await deleteModal.SetCompletedOkMessages(
-                    "Eliminado",
-                    "El Rol se ha eliminado correctamente.");
+        var success = role.Id != null && await RoleService.DeleteRecordAsync("Roles", role.Id.Value);
 
-        foreach (var id in originalPrivilegeIds.Except(privilegeIds))
+        if (success)
         {
-            await RoleManagementService.RemovePrivilegeFromRole(role.Id, id);
-                deleteModal.setSpinner(new List<bool> { true, false, true, false });
-            }
-            else
-            {
-                await deleteModal.SetCompletedFailMessages(
-                    "Error",
-                    "No se pudo eliminar el Rol.");
-
-        args.value = role;
-                deleteModal.setSpinner(new List<bool> { true, false, false, true });
-            }
+            await deleteModal.SetCompletedOkMessages(
+                "Eliminado",
+                "El Rol se ha eliminado correctamente.");
+            deleteModal.setSpinner(new List<bool> { true, false, true, false });
+        }
+        else
+        {
+            await deleteModal.SetCompletedFailMessages(
+                "Error",
+                "No se pudo eliminar el Rol.");
+            deleteModal.setSpinner(new List<bool> { true, false, false, true });
         }
     }
 
-    private async Task PerformDeleteAsync()
-    {
-        if (IsSystemRole)
     private async Task OnDeleteCompleted()
     {
-            return;
-        }
-
-        var confirm = await deleteModal.ConfirmAsync("Confirmar Eliminación", "¿Está seguro de que desea eliminar este Rol?");
-        if (!confirm)
         if (grid is not null)
         {
-            return;
             await grid.RefreshDataAsync();
         }
 
-        if (await RoleManagementService.DeleteRoleAsync(role.Id))
-        {
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = role, tabType = AdvWrksTabber.TabType.list });
         SetToolbarState(AdvWrksTabber.TabType.list);
-    }
-        else
-        {
-            await JSRuntime.InvokeVoidAsync("alert", "No se pudo eliminar el Rol.");
-        }
     }
 
     public Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
@@ -744,12 +649,6 @@
         isEditing = false;
         SetToolbarState(AdvWrksTabber.TabType.list);
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = role, tabType = AdvWrksTabber.TabType.list });
-
-        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs
-        {
-            data = role,
-            tabType = AdvWrksTabber.TabType.list
-        });
     }
 
     private async Task OnToolbarButtonClicked(ToolbarButton button)
@@ -757,10 +656,9 @@
         switch (button.ButtonId)
         {
             case "add":
-                await NewRole();
                 if (canCreate)
                 {
-                    await newRole();
+                    await NewRole();
                     SetToolbarState(AdvWrksTabber.TabType.edit);
                 }
                 break;
@@ -773,7 +671,6 @@
                 break;
 
             case "update":
-                await editer.DoSave();
                 if (canModify && (!isEditing || !IsSystemRole))
                 {
                     await DoSave();
@@ -781,11 +678,9 @@
                 break;
 
             case "edit":
-                if (!IsSystemRole)
                 if (canModify && !IsSystemRole)
                 {
                     isEditing = true;
-                    originalPrivilegeIds = role.Privileges?.Select(p => p.Id).ToList() ?? new();
 
                     if (role.Id != null && role.Id > 0)
                     {
@@ -798,13 +693,6 @@
 
                     SetToolbarState(AdvWrksTabber.TabType.edit);
                     await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = role, tabType = AdvWrksTabber.TabType.edit });
-
-                    await tabber.SelectTab(
-                        new AdvWrksTabber.AdvWrksTabberEventArs
-                        {
-                            data = role,
-                            tabType = AdvWrksTabber.TabType.edit
-                        });
                 }
                 break;
 
@@ -817,22 +705,19 @@
                     new BlazorColumnGridAdvWorks.BlazorBootstrap.ToastMessage
                     {
                         Type = BlazorColumnGridAdvWorks.BlazorBootstrap.ToastType.Warning,
-                        Title = "AcciÃ³n no reconocida",
-                        Message = $"El botÃ³n '{button.ButtonId}' no tiene una acciÃ³n asignada."
+                        Title = "Acción no reconocida",
+                        Message = $"El botón '{button.ButtonId}' no tiene una acción asignada."
                     });
                 break;
         }
     }
 
     private void SetToolbarState(AdvWrksTabber.TabType modeTab)
-    private void SetToolbarState(AdvWrksTabber.TabType Modetab)
     {
         if (modeTab == AdvWrksTabber.TabType.edit)
-        if (Modetab == AdvWrksTabber.TabType.edit)
         {
             UpdateButton("add", false);
             UpdateButton("delete", false);
-            UpdateButton("update", true);
             UpdateButton("update", canModify && (!isEditing || !IsSystemRole));
             UpdateButton("edit", false);
             UpdateButton("cancel", true);
@@ -840,9 +725,7 @@
         }
 
         if (modeTab == AdvWrksTabber.TabType.list)
-        if (Modetab == AdvWrksTabber.TabType.list)
         {
-            UpdateButton("add", true);
             UpdateButton("add", canCreate);
             UpdateButton("delete", false);
             UpdateButton("update", false);
@@ -852,14 +735,10 @@
         }
 
         if (modeTab == AdvWrksTabber.TabType.view)
-        if (Modetab == AdvWrksTabber.TabType.view)
         {
-            UpdateButton("add", true);
-            UpdateButton("delete", !IsSystemRole);
             UpdateButton("add", canCreate);
             UpdateButton("delete", canDelete && !IsSystemRole);
             UpdateButton("update", false);
-            UpdateButton("edit", !IsSystemRole);
             UpdateButton("edit", canModify && !IsSystemRole);
             UpdateButton("cancel", true);
             return;

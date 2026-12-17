@@ -31,6 +31,9 @@ namespace L3_WMS_Models
 
         public int Cantidad { get; set; }
 
+        public int? CargoItemId { get; set; }
+        public int? TarjaId { get; set; }
+
         public string Observaciones { get; set; } = string.Empty;
     }
 

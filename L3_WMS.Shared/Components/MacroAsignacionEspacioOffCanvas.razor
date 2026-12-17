@@ -1,0 +1,43 @@
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+
+<L3WMS_OffCanvas TItem="MacroAsignacionResult"
+                 @ref="offCanvas"
+                 Title="Reservar espacio en Almacén"
+                 Description="Selecciona el almacén donde se asignarán los espacios"
+                 AcceptText="Asignar"
+                 CompactFooter="true"
+                 ModelId="@Folio"
+                 ModelName="@TipoOperacion"
+                 CRender="typeof(MacroAsignacionEspacioOffCanvasContent)"
+                 CRenderParams="@BuildParams()"
+                 OnProcess="HandleProcessAsync" />
+
+@code {
+    private L3WMS_OffCanvas<MacroAsignacionResult> offCanvas = default!;
+
+    [Parameter] public string Folio { get; set; } = string.Empty;
+    [Parameter] public string TipoOperacion { get; set; } = string.Empty;
+    [Parameter] public List<CargoItem> Items { get; set; } = new();
+    [Parameter] public EventCallback<List<CargoItem>> OnAssigned { get; set; }
+
+    private Dictionary<string, object> BuildParams() => new()
+    {
+        ["Items"] = Items ?? new List<CargoItem>()
+    };
+
+    public async Task ShowAsync()
+    {
+        await offCanvas.SetDataItem(new MacroAsignacionResult());
+        await InvokeAsync(StateHasChanged);
+        await offCanvas.ShowModalAsync();
+    }
+
+    private async Task HandleProcessAsync(ContentResponseEventArgs<MacroAsignacionResult> args)
+    {
+        if (OnAssigned.HasDelegate)
+        {
+            await OnAssigned.InvokeAsync(Items);
+        }
+    }
+}

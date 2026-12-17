@@ -1,4 +1,4 @@
-@page "/inventarioitems"
+﻿@page "/inventarioitems"
 @layout Layout.MainLayout
 @using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
@@ -19,6 +19,7 @@
 @inject ICompaniaService CompaniaService;
 @inject IEmbalajesService EmbalajesService;
 @inject IAlmacenesService AlmacenesService;
+@inject IEspaciosService EspaciosService;
 @inject INotificationManagement NotificationManagement
 @inject L3_WMS.Shared.Services.ModuleStateService ModuleState
 @inject IUsuariosService UsuariosService;
@@ -148,17 +149,30 @@
 
                     <div class="aw-field">
                         <p>Almacen</p>
-                        <span class="aw-imageconfig aw-imageconfig-almacen">@context.Localizacion?.Almacen?.Nombre</span>
+                        @context.Espacio?.Almacen?.Nombre
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
-                            <p>Bahia</p>
-                            <span class="aw-imageconfig aw-imageconfig-bahia">@context.Localizacion?.Bahia?.Nombre</span>
+                            <p>Espacio</p>
+                            @context.Espacio?.Nombre
+                        </div>
+                    </div>
+                </div>
+
+                <div id="section" class="aw-section">
+                    <div class="aw-section-view-title">
+                        <p>Origen</p>
+                    </div>
+
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Transacción de entrada</p>
+                            <span>@context.TransaccionEntradaId</span>
                         </div>
                         <div class="aw-holder-col">
-                            <p>Rack</p>
-                            <span class="aw-imageconfig aw-imageconfig-rack">@context.Localizacion?.Rack?.Nombre</span>
+                            <p>Tarja padre</p>
+                            <span>@context.TarjaPadre</span>
                         </div>
                     </div>
                 </div>
@@ -352,33 +366,15 @@
                         </select>
                     </div>
 
-                    <div class="aw-holder-row">
-                        <div class="aw-holder-col">
-                            <p>Bahia</p>
-                            <select class="form-control aw-imageconfig aw-imageconfig-bahia" @onchange="OnBahiaChanged">
-                                <option value="0">-- Selecciona bahia --</option>
-                                @if (bahias is not null)
-                                {
-                                    @foreach (var bahia in bahias)
-                                    {
-                                        <option value="@bahia.Id" selected="@IsSelectedBahia(bahia.Id)">@bahia.Nombre</option>
-                                    }
-                                }
-                            </select>
-                        </div>
-                        <div class="aw-holder-col">
-                            <p>Rack</p>
-                            <select class="form-control aw-imageconfig aw-imageconfig-rack" @onchange="OnRackChanged">
-                                <option value="0">-- Selecciona rack --</option>
-                                @if (racks is not null)
-                                {
-                                    @foreach (var rack in racks)
-                                    {
-                                        <option value="@rack.Id" selected="@IsSelectedRack(rack.Id)">@rack.Nombre</option>
-                                    }
-                                }
-                            </select>
-                        </div>
+                    <div class="aw-field">
+                        <p>Espacio</p>
+                        <select class="form-control aw-imageconfig aw-imageconfig-rack" @onchange="OnEspacioChanged">
+                            <option value="0">-- Selecciona espacio --</option>
+                            @foreach (var espacio in espaciosDisponibles)
+                            {
+                                <option value="@espacio.Id" selected="@IsSelectedEspacio(espacio.Id)">@espacio.Nombre</option>
+                            }
+                        </select>
                     </div>
                 </div>
 
@@ -417,15 +413,14 @@
     private List<Compania>? companias;
     private List<Embalaje>? embalajes;
     private List<Almacen>? almacenes;
-    private List<Bahia>? bahias;
-    private List<Rack>? racks;
+    private List<Espacio> espacios = new();
+    private List<Espacio> espaciosDisponibles = new();
     private int? selectedProductoId;
     private int? selectedClasificacionId;
     private int? selectedCompaniaId;
     private int? selectedEmbalajeId;
     private int? selectedAlmacenId;
-    private int? selectedBahiaId;
-    private int? selectedRackId;
+    private int? selectedEspacioId;
 
     private Usuario currentUser = new();
     private bool isAdmin = false;
@@ -481,8 +476,7 @@
         var roleName = await userSession.GetRoleName();
 
 
-        isAdmin = roleName.Equals("Admistrator", StringComparison.OrdinalIgnoreCase)
-               || roleName.Equals("Administrator", StringComparison.OrdinalIgnoreCase);
+        isAdmin = roleName.Equals("Administrador", StringComparison.OrdinalIgnoreCase);
         SetToolbarState(AdvWrksTabber.TabType.list);
     }
 
@@ -532,15 +526,16 @@
         new KeyValuePair<String,String>("Codigo","Identificador.Codigo"),
         new KeyValuePair<String,String>("Ingreso","Estancia.FechaIngreso"),
         new KeyValuePair<String,String>("Lote","Identificador.Lote"),
-        new KeyValuePair<String,String>("Embarque","Identificador.Embarque"),       
+        new KeyValuePair<String,String>("Embarque","Identificador.Embarque"),
+        new KeyValuePair<String,String>("Transacción","TransaccionEntradaId"),
+        new KeyValuePair<String,String>("Tarja Padre","TarjaPadre"),
         new KeyValuePair<String,String>("Peso","Estancia.Peso"),
         new KeyValuePair<String,String>("Producto","Producto.Nombre"),
         new KeyValuePair<String,String>("Clase","Clasificacion.Nombre"),
         new KeyValuePair<String,String>("Cliente","Compania.Nombre"),
         new KeyValuePair<String,String>("Cantidad","Estancia.Cantidad"),
-          new KeyValuePair<String,String>("Almacén","Localizacion.Almacen.Nombre"),
-        new KeyValuePair<String,String>("Bahia","Localizacion.Bahia.Nombre"),
-        new KeyValuePair<String,String>("Rack","Lozalizacion.Rack.Nombre"),
+          new KeyValuePair<String,String>("Almacén","Espacio.Almacen.Nombre"),
+          new KeyValuePair<String,String>("Espacio","Espacio.Nombre"),
 
     };
 
@@ -563,11 +558,9 @@
         selectedCompaniaId = inventarioItem.Compania?.Id;
         selectedEmbalajeId = inventarioItem.Identificador?.Embalaje?.Id;
 
-        selectedAlmacenId = inventarioItem.Localizacion?.Almacen?.Id;
-        selectedBahiaId = inventarioItem.Localizacion?.Bahia?.Id;
-        selectedRackId = inventarioItem.Localizacion?.Rack?.Id;
-        bahias = inventarioItem.Localizacion?.Almacen?.Bahias?.ToList() ?? new List<Bahia>();
-        racks = inventarioItem.Localizacion?.Bahia?.Racks?.ToList() ?? new List<Rack>();
+        selectedAlmacenId = inventarioItem.Espacio?.Almacen?.Id;
+        selectedEspacioId = inventarioItem.Espacio?.Id;
+        espaciosDisponibles = espacios.Where(e => e.Almacen?.Id == selectedAlmacenId && (e.Estado == EspacioEstado.Disponible || e.Id == selectedEspacioId)).ToList();
     }
 
     protected async Task newInventarioItem()
@@ -579,11 +572,9 @@
         selectedCompaniaId = null;
         selectedEmbalajeId = null;
         selectedAlmacenId = null;
-        selectedBahiaId = null;
-        selectedRackId = null;
+        selectedEspacioId = null;
         clasificaciones = new List<Clasificacion>();
-        bahias = new List<Bahia>();
-        racks = new List<Rack>();
+        espaciosDisponibles = new List<Espacio>();
         AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new AdvWrksTabber.AdvWrksTabberEventArs() { data = inventarioItem, tabType = AdvWrksTabber.TabType.edit };
         await tabber.SelectTab(tabberArgs);
     }
@@ -626,6 +617,7 @@
     private async Task fillAlmacenes()
     {
         almacenes = await AlmacenesService.GetAllRecordsAsync();
+        espacios = await EspaciosService.GetAllRecordsAsync();
     }
 
     private void OnProductoChanged(ChangeEventArgs args)
@@ -709,14 +701,9 @@
         return selectedAlmacenId.HasValue && selectedAlmacenId.Value == id;
     }
 
-    private bool IsSelectedBahia(int? id)
+    private bool IsSelectedEspacio(int? id)
     {
-        return selectedBahiaId.HasValue && selectedBahiaId.Value == id;
-    }
-
-    private bool IsSelectedRack(int? id)
-    {
-        return selectedRackId.HasValue && selectedRackId.Value == id;
+        return selectedEspacioId.HasValue && selectedEspacioId.Value == id;
     }
 
     private void OnEstadoChanged(ChangeEventArgs args)
@@ -800,10 +787,6 @@
         item.Estancia ??= new Estancia();
         item.Identificador ??= new Identificador();
         item.Identificador.Embalaje ??= new Embalaje();
-        item.Localizacion ??= new Localizacion();
-        item.Localizacion.Almacen ??= new Almacen();
-        item.Localizacion.Bahia ??= new Bahia();
-        item.Localizacion.Rack ??= new Rack();
         item.Compania ??= new Compania();
         return item;
     }
@@ -819,7 +802,7 @@
         NotificationProperties notification = new();
         notification.Title = "Transacción de Inventario";
         notification.Message = "Se ha registrado una nueva transacción en el inventario a través de una ejecución manual.";
-        notification.ToRole = "Administrator"; // TODO: POSIBLEMENTE DEBERÍAMOS TENER UN DICCIONARIO PARA TERMINOS DEFAULT, EN LUGAR DE USAR STRINGS.
+        notification.ToRole = "Administrador"; // TODO: POSIBLEMENTE DEBERÍAMOS TENER UN DICCIONARIO PARA TERMINOS DEFAULT, EN LUGAR DE USAR STRINGS.
         await NotificationManagement.SendNotificationToUserAsync(notification);
 
         AdvWrksTabber.AdvWrksTabberEventArs tabberArgs = new()
@@ -835,117 +818,34 @@
       
     private void OnAlmacenChanged(ChangeEventArgs args)
     {
-        if (args.Value is null || almacenes is null)
+        if (args.Value is null || almacenes is null || !int.TryParse(args.Value.ToString(), out var id))
         {
             return;
         }
 
-        if (!int.TryParse(args.Value.ToString(), out var id))
-        {
-            return;
-        }
-
-        if (id == 0)
-        {
-            selectedAlmacenId = null;
-            selectedBahiaId = null;
-            selectedRackId = null;
-            bahias = new List<Bahia>();
-            racks = new List<Rack>();
-
-            if (inventarioItem.Localizacion != null)
-            {
-                inventarioItem.Localizacion.Almacen = new Almacen();
-                inventarioItem.Localizacion.Bahia = new Bahia();
-                inventarioItem.Localizacion.Rack = new Rack();
-            }
-
-            return;
-        }
-
-        selectedAlmacenId = id;
+        selectedAlmacenId = id == 0 ? null : id;
+        selectedEspacioId = null;
         var almacenSeleccionado = almacenes.FirstOrDefault(a => a.Id == id);
-        bahias = almacenSeleccionado?.Bahias?.ToList() ?? new List<Bahia>();
-        racks = new List<Rack>();
-        selectedBahiaId = null;
-        selectedRackId = null;
+        espaciosDisponibles = espacios.Where(e => e.Almacen?.Id == id && e.Estado == EspacioEstado.Disponible).ToList();
 
-        if (inventarioItem.Localizacion != null)
-        {
-            inventarioItem.Localizacion.Almacen = almacenSeleccionado ?? new Almacen { Id = id };
-            inventarioItem.Localizacion.Bahia = new Bahia();
-            inventarioItem.Localizacion.Rack = new Rack();
-        }
+        inventarioItem.Espacio = null;
+        inventarioItem.EspacioId = null;
     }
 
-    private void OnBahiaChanged(ChangeEventArgs args)
+    private void OnEspacioChanged(ChangeEventArgs args)
     {
-        if (args.Value is null || bahias is null)
+        if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
         {
+            selectedEspacioId = null;
+            inventarioItem.Espacio = null;
+            inventarioItem.EspacioId = null;
             return;
         }
 
-        if (!int.TryParse(args.Value.ToString(), out var id))
-        {
-            return;
-        }
-
-        if (id == 0)
-        {
-            selectedBahiaId = null;
-            selectedRackId = null;
-            racks = new List<Rack>();
-
-            if (inventarioItem.Localizacion != null)
-            {
-                inventarioItem.Localizacion.Bahia = new Bahia();
-                inventarioItem.Localizacion.Rack = new Rack();
-            }
-
-            return;
-        }
-
-        selectedBahiaId = id;
-        var bahiaSeleccionada = bahias.FirstOrDefault(b => b.Id == id);
-        racks = bahiaSeleccionada?.Racks?.ToList() ?? new List<Rack>();
-        selectedRackId = null;
-
-        if (inventarioItem.Localizacion != null)
-        {
-            inventarioItem.Localizacion.Bahia = bahiaSeleccionada ?? new Bahia { Id = id };
-            inventarioItem.Localizacion.Rack = new Rack();
-        }
-    }
-
-    private void OnRackChanged(ChangeEventArgs args)
-    {
-        if (args.Value is null || racks is null)
-        {
-            return;
-        }
-
-        if (!int.TryParse(args.Value.ToString(), out var id))
-        {
-            return;
-        }
-
-        if (id == 0)
-        {
-            selectedRackId = null;
-            if (inventarioItem.Localizacion != null)
-            {
-                inventarioItem.Localizacion.Rack = new Rack();
-            }
-
-            return;
-        }
-
-        selectedRackId = id;
-        var rackSeleccionado = racks.FirstOrDefault(r => r.Id == id);
-        if (inventarioItem.Localizacion != null)
-        {
-            inventarioItem.Localizacion.Rack = rackSeleccionado ?? new Rack { Id = id };
-        }
+        selectedEspacioId = id;
+        var espacio = espacios.FirstOrDefault(e => e.Id == id);
+        inventarioItem.Espacio = espacio;
+        inventarioItem.EspacioId = id;
     }
 
     // private async void OnToolbarClicked(ToolbarButtonClickedEventArgs args)

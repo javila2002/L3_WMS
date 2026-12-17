@@ -120,9 +120,7 @@ namespace L3_WMS_API.Controllers
 
                 await transaction.CommitAsync();
 
-                var folio = string.IsNullOrWhiteSpace(tipoOperacion.Nomenclatura)
-                    ? tipoOperacion.Consecutivo.ToString()
-                    : $"{tipoOperacion.Nomenclatura}{tipoOperacion.Consecutivo}";
+                var folio = TarjaTipoOperacion.FormatFolio(tipoOperacion.Nomenclatura, tipoOperacion.Consecutivo);
 
                 return Ok(new NextFolioResponse(
                     tipoOperacion.Id!.Value,

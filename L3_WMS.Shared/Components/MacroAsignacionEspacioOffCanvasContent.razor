@@ -1,0 +1,132 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+@using L3_WMS.Shared.Services
+@implements IAdwWrksListNotifiable<MacroAsignacionResult>
+@inject IEspaciosService EspaciosService
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<div class="d-flex flex-column gap-3">
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Almacén</label>
+        <select class="form-control form-control-sm Inputs_Offcanvas @(invalid ? "is-invalid" : string.Empty)" @onchange="OnAlmacenChanged">
+            <option value="0">-- Selecciona Almacén --</option>
+            @foreach (var almacen in almacenes)
+            {
+                <option value="@almacen.Id" selected="@(selectedAlmacenId == almacen.Id)">@almacen.Nombre</option>
+            }
+        </select>
+    </div>
+    <div class="form-check d-flex align-items-start gap-2">
+        <input id="chkAutoAlmacen" type="checkbox" class="form-check-input mt-1" @bind="asignarAuto" />
+        <label for="chkAutoAlmacen" class="form-check-label" style="font-size:.85em">Asignar automaticamente a otro Almancén si los espacios se Terminan en el seleccionado</label>
+    </div>
+</div>
+
+@code {
+    private List<ToastMessage> messages = new();
+    private List<Espacio> espacios = new();
+    private List<(int Id, string Nombre)> almacenes = new();
+    private int? selectedAlmacenId;
+    private bool asignarAuto;
+    private bool invalid;
+    private bool isBusy;
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; }
+
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<MacroAsignacionResult>> OnIHaveChanged { get; set; }
+
+    [Parameter]
+    public List<CargoItem> Items { get; set; } = new();
+
+    public async Task SetInstance(MacroAsignacionResult instance, AdvWrksListModalStatus status)
+    {
+        ModalManagerStatus = status;
+        selectedAlmacenId = null;
+        asignarAuto = false;
+        invalid = false;
+        isBusy = false;
+
+        espacios = await EspaciosService.GetDisponiblesAsync() ?? new List<Espacio>();
+        almacenes = espacios
+            .Where(e => e.Almacen?.Id != null)
+            .GroupBy(e => e.Almacen!.Id!.Value)
+            .Select(g => (g.Key, g.First().Almacen?.Nombre ?? string.Empty))
+            .ToList();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void OnAlmacenChanged(ChangeEventArgs args)
+    {
+        selectedAlmacenId = int.TryParse(args.Value?.ToString(), out var id) && id != 0 ? id : null;
+        invalid = false;
+    }
+
+    public async Task SubmitAsync()
+    {
+        if (isBusy)
+        {
+            return;
+        }
+
+        if (!selectedAlmacenId.HasValue)
+        {
+            invalid = true;
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Almacén requerido", HelpText = $"{DateTime.Now:t}", Message = "Selecciona un almacén." });
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        isBusy = true;
+        try
+        {
+            AsignarEspacios();
+            await OnIHaveChanged.InvokeAsync(new ContentResponseEventArgs<MacroAsignacionResult>
+            {
+                ProcessedIntance = new MacroAsignacionResult { AlmacenId = selectedAlmacenId, AsignarAutomaticamente = asignarAuto }
+            });
+        }
+        finally
+        {
+            isBusy = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void AsignarEspacios()
+    {
+        if (!selectedAlmacenId.HasValue || Items.Count == 0)
+        {
+            return;
+        }
+
+        var disponibles = espacios.Where(e => e.Estado == EspacioEstado.Disponible && e.Almacen?.Id == selectedAlmacenId).ToList();
+
+        if (asignarAuto && disponibles.Count < Items.Count)
+        {
+            disponibles.AddRange(espacios
+                .Where(e => e.Estado == EspacioEstado.Disponible && e.Almacen?.Id != null && e.Almacen.Id != selectedAlmacenId)
+                .OrderBy(e => e.Almacen!.Id));
+        }
+
+        var limit = Math.Min(Items.Count, disponibles.Count);
+        for (var i = 0; i < limit; i++)
+        {
+            var espacio = disponibles[i];
+            var almacenEsp = espacio.Almacen;
+            if (almacenEsp != null && string.IsNullOrEmpty(almacenEsp.Nombre))
+            {
+                almacenEsp.Nombre = almacenes.FirstOrDefault(a => a.Id == almacenEsp.Id).Nombre ?? string.Empty;
+            }
+            Items[i].Localizacion = new Localizacion
+            {
+                AlmacenId = espacio.Almacen?.Id,
+                Almacen = espacio.Almacen,
+                EspacioId = espacio.Id,
+                Espacio = espacio
+            };
+        }
+    }
+}

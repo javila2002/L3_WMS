@@ -1,0 +1,64 @@
+@using BlazorBootstrap
+@using L3_WMS.Shared.Components.Helpers
+@implements IAdwWrksListNotifiable<TarjaWorkflowResult>
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<div class="d-flex flex-column gap-3">
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Comentario</label>
+        <textarea class="form-control form-control-sm Inputs_Offcanvas @(invalid ? "is-invalid" : string.Empty)" rows="6" placeholder="Escribe un comentario"
+                  @bind="comentario" @bind:event="oninput"></textarea>
+    </div>
+</div>
+
+@code {
+    private List<ToastMessage> messages = new();
+    private string comentario = string.Empty;
+    private bool invalid;
+    private bool isBusy;
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; }
+
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<TarjaWorkflowResult>> OnIHaveChanged { get; set; }
+
+    public Task SetInstance(TarjaWorkflowResult instance, AdvWrksListModalStatus status)
+    {
+        ModalManagerStatus = status;
+        comentario = string.Empty;
+        invalid = false;
+        isBusy = false;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    public async Task SubmitAsync()
+    {
+        if (isBusy)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(comentario))
+        {
+            invalid = true;
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Comentario requerido", HelpText = $"{DateTime.Now:t}", Message = "Escribe el comentario." });
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        isBusy = true;
+        try
+        {
+            await OnIHaveChanged.InvokeAsync(new ContentResponseEventArgs<TarjaWorkflowResult>
+            {
+                ProcessedIntance = new TarjaWorkflowResult { Observaciones = comentario.Trim() }
+            });
+        }
+        finally
+        {
+            isBusy = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+}

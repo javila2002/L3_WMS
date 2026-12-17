@@ -162,11 +162,14 @@ body {
     text-indent: 8px;
 }
 .Inputs_Offcanvas {
-    background-color: #f0f5f6;
+  
     border: 1px solid #9fb7bc;
-    font-size: .78em;
+    font-size: .90em;
     color: #383839;
     font-weight: 400;
+    height: 37px;
+    border: 1px solid #d6e6e9;
+    
 }
 
 
@@ -427,17 +430,18 @@ table[id^="AdvWksGrid"] tbody tr td.text-start {
     .aw-section .aw-field select,
     .aw-section .aw-holder-row .aw-holder-col input[type="date"] {
         padding: 0px !important;
-        line-height: 32px !important;
-        height: 30px !important;
+        line-height: 35px !important;
+        height: 37px !important;
         display: block !important;
+        border: 1px solid #d6e6e9;
         border-radius: 8px 8px;
         text-indent: 33px;
-        font-size: .92rem !important;
-        font-weight: 620 !important;
-        color: #103352;
-        letter-spacing: .02rem;
-        font-variation-settings: "opsz" 40,"wght" 620;
-        opacity: .8;
+        font-size: .90em !important;
+        font-weight: 400 !important;
+        color: #383839;
+        letter-spacing: normal;
+        font-variation-settings: normal;
+        opacity: 1;
     }
 
     .aw-section .aw-field p,
@@ -465,18 +469,20 @@ table[id^="AdvWksGrid"] tbody tr td.text-start {
     .aw-section .aw-holder-row .aw-holder-col select,
     .aw-section .aw-holder-row .aw-holder-col utc-to-local
     {
-        line-height: 32px;
-        height: 30px;
-        background-color: #f5f2f2;
-        display: flex;
-        border-radius: 8px 8px;
-        text-indent: 33px;
-        font-size: .80rem !important;
-        font-weight: 620 !important;
-        color: #103352;
-        letter-spacing: .02rem;
-        font-variation-settings: "opsz" 40,"wght" 620;
-        opacity: .8;
+       /* line-height: 32px;*/
+       height: 37px;
+       background-color: #f5f2f2;
+       display: flex;
+       align-items: center;
+       border: 1px solid #d6e6e9;
+       border-radius: 8px 8px;
+       text-indent: 33px;
+       font-size: .80em !important;
+       font-weight: bold !important;
+       color: #14256f !important;
+       letter-spacing: normal;
+       font-variation-settings: normal;
+       opacity: 1;
     }
 
 div[id="onlyreader"] {
@@ -601,7 +607,7 @@ div#title_circle p:nth-child(2) {
 
         .aw-section .aw-holder-row .aw-holder-col select {           
             padding-top: 0px !important;
-            line-height:29px!important
+            line-height:35px!important
         }
 
 
@@ -619,7 +625,7 @@ div#title_circle p:nth-child(2) {
 
 .aw-imageconfig {
     background-repeat:no-repeat;
-    background-position:7px 5px;
+    background-position:7px 8px;
 
 }
 
@@ -717,6 +723,11 @@ div#title_circle p:nth-child(2) {
 .aw-imageconfig-embark {
     background-image: url("img/Embark.png");
 }
+
+
+
+
+
 
 .aw-imageconfig-document {
     background-image: url("img/DocIcon.png");
@@ -1545,6 +1556,7 @@ main .content {
     .tab-content div.tab-pane,
     .tab-content div.tab-pane div[id^="DivWrapperADVWrks"] {
         height: 100%;
+   
         /* display: flex; */
         /* flex: 1; */
     }
@@ -1655,3 +1667,136 @@ div[id^="DivWrapperADVWrks"] {
     --bs-offcanvas-width: 500px;
 }
 
+/* OffCanvas design spec (spec_id) */
+.offcanvas.offcanvas-end {
+    background-color: #F3FAFC;
+    box-shadow: -8px 0 16px rgba(255, 57, 0, 0.08);
+}
+
+.offcanvas .offcanvas-header {
+    padding-bottom: 0.5rem;
+}
+
+.offcanvas .offcanvas-header .aw-imageconfig-offCanvas_Vigneta {
+    background-image: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    border-top: 13px solid transparent;
+    border-bottom: 13px solid transparent;
+    border-left: 16px solid #000066;
+}
+
+.offcanvas div#title_circle {
+    width: 100%;
+}
+
+.offcanvas div#title_circle p:nth-child(1) {
+    position: relative;
+    height: auto;
+    color: #000066 !important;
+    opacity: 1;
+    padding-bottom: 4px;
+    margin-bottom: 4px !important;
+    border-bottom: 1px solid #873E8D;
+}
+
+.offcanvas div#title_circle p:nth-child(1)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -3px;
+    width: 6px;
+    height: 6px;
+    background-color: #000066;
+}
+
+.offcanvas div#title_circle p:nth-child(2) {
+    height: auto;
+    color: #000066 !important;
+    opacity: 1;
+}
+
+.offcanvas .offcanvas-item-icon {
+    width: 37px;
+    height: 37px;
+    flex-shrink: 0;
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-position: center;
+}
+
+
+
+.offcanvas .tab-pane {
+    width: 90%;
+}
+
+.lote-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    width: 100%;
+    transition: grid-template-rows .35s ease;
+}
+
+.lote-collapse.open {
+    grid-template-rows: 1fr;
+}
+
+.lote-collapse-inner {
+    overflow: hidden;
+    min-height: 0;
+}
+
+/* Estilo unificado de inputs en formularios de paginas (no aplica a offcanvas) */
+.aw-section.aw-section .aw-field input:not([type=checkbox]):not([type=radio]):not(.Inputs_Offcanvas):not(.offcanvas *),
+.aw-section.aw-section .aw-field select:not(.Inputs_Offcanvas):not(.offcanvas *),
+.aw-section.aw-section .aw-field textarea:not(.Inputs_Offcanvas):not(.offcanvas *),
+.aw-section.aw-section .aw-holder-row .aw-holder-col input:not([type=checkbox]):not([type=radio]):not(.Inputs_Offcanvas):not(.offcanvas *),
+.aw-section.aw-section .aw-holder-row .aw-holder-col select:not(.Inputs_Offcanvas):not(.offcanvas *),
+.aw-section.aw-section .aw-holder-row .aw-holder-col textarea:not(.Inputs_Offcanvas):not(.offcanvas *),
+.aw-section.aw-section .form-control:not(.Inputs_Offcanvas):not(.offcanvas *),
+.adv-accessmgt-container input:not([type=checkbox]):not([type=radio]):not(.Inputs_Offcanvas):not(.offcanvas *) {
+    font-weight: bold !important;
+    font-size: 0.78em !important;
+    color: #496d8e !important;
+}
+
+/* Grid de solo lectura: Contenido de Tarja */
+#section_contenido_view .aw-field span,
+#section_contenido_view .aw-field label {
+    height: auto !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    text-indent: 0 !important;
+    display: inline !important;
+    font-weight: bold !important;
+    font-size: 0.80em !important;
+    color: #496d8e !important;
+}
+
+.tarja-lote-title {
+    background-color: rgba(132,79,0,.10);
+    padding-left: 43px !important;
+    background-position-x: 65px!Important;
+}
+
+.tarja-lote-text-title {
+    font-size: .80em;
+    margin-left: 25px
+}
+
+.tarja-cargoitem {
+    font-size: .85em;
+    padding-left: 2.5em
+}
+.tarja-cargoitem-label {
+   font-size:.85em;
+   font-weight:bold;
+}
+
+    .tarja-cargoitem-label-highlight {
+        font-size: .85em;
+        font-weight: bold;
+        color: #844F00
+    }   

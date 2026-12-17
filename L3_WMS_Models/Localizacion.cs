@@ -18,32 +18,14 @@ namespace L3_WMS_Models
 
         [NotMapped]
         public override String? EnitityType { get; set; } = "LOCALIZACION"!;
-        public InventarioItem? InventoryItem { get; set; }
 
         public int? AlmacenId { get; set; } = null!;
         public Almacen? Almacen { get; set; }
-        public int? BahiaId { get; set; } = null!;
-        public Bahia? Bahia { get; set; }
-        public int? RackId { get; set; } = null!;
-        public Rack? Rack { get; set; }
+        public int? EspacioId { get; set; }
+        public Espacio? Espacio { get; set; }
 
 
-        //#region "Definición del padre puede ser un Inventory Item o un CargoItem "
-        // public int ParentId { get; set; }
-
-        // private string parentName = string.Empty;
-        // public string ParentName
-        // {
-        //    get => Parent?.EnitityType ?? parentName;
-        //    set => parentName = value;
-        // }
-
-        // [NotMapped]
-        // [JsonIgnore]
-        // public Entity? Parent { get; set; }
-        //#endregion
-
-
+     
        
 
     }

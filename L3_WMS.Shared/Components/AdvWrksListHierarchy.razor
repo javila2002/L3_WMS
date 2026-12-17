@@ -147,6 +147,9 @@
     public List<TChildItem>? ChildItems { get;  set; }
 
     [Parameter]
+    public EventCallback OnAddRequested { get; set; }
+
+    [Parameter]
     public EventCallback OnParentStateChanged { get; set; }
 
     [Parameter]
@@ -201,6 +204,12 @@
 
     public async Task OnAddingClick()
     {
+        if (OnAddRequested.HasDelegate)
+        {
+            await OnAddRequested.InvokeAsync();
+            return;
+        }
+
         CreateInstance();
         await listModal.SetStatus(AdvWrksListModalStatus.ISInserting, ITemChildInstance);
         await listModal.ShowAsync();     

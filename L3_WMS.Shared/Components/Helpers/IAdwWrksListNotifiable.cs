@@ -26,3 +26,15 @@ namespace L3_WMS.Shared.Components.Helpers
         public T? ProcessedIntance  {get; set;}
     }
 }
+
+namespace L3_WMS.Shared.Components.Helpers
+{
+    public enum OffCanvasMode
+    {
+        View,
+        Edit,
+        Processing,
+        Secondary,
+        Confirm
+    }
+}

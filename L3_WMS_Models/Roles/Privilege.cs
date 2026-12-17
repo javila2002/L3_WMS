@@ -44,17 +44,6 @@ namespace L3_WMS_Models
         public int? RoleId { get; set; }
     }
 
-        public ModuleType ModuleType { get; set; } = ModuleType.Catalogo;
-        public bool CanExecute { get; set; } = false;
-        public bool CanCreate { get; set; } = false;
-        public bool CanDelete { get; set; } = false;
-        public bool CanModify { get; set; } = false;
-
-        ////Foreing Key
-        //public int RoleId { get; set; }
-        //// Navigation Reference - Required to make the relationship
-        //public Role Role { get; set; } = null!;
-
     public enum ModuleName
     {
         Usuarios = 0,

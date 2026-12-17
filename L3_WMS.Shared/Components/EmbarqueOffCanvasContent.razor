@@ -1,0 +1,65 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+@implements IAdwWrksListNotifiable<Embarque>
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<div class="d-flex flex-column gap-3">
+    <div>
+        <label class="form-label Title_Text_OffCanvas">No de Embarque</label>
+        <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+            <span class="input-group-text bg-white" style="border-right:none;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
+            </span>
+            <input type="text" placeholder="Ej. EMB-0001" class="form-control form-control-sm Inputs_Offcanvas @(nombreInvalid ? "is-invalid" : string.Empty)" @bind="nombre" @bind:event="oninput" />
+        </div>
+    </div>
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Descripción</label>
+        <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+            <span class="input-group-text bg-white" style="border-right:none;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8"/><path d="M8 17h6"/></svg>
+            </span>
+            <input type="text" placeholder="Describe el embarque" class="form-control form-control-sm Inputs_Offcanvas @(descripcionInvalid ? "is-invalid" : string.Empty)" @bind="descripcion" @bind:event="oninput" />
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<ToastMessage> messages = new();
+    private string nombre = string.Empty;
+    private string descripcion = string.Empty;
+    private bool nombreInvalid;
+    private bool descripcionInvalid;
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; }
+
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<Embarque>> OnIHaveChanged { get; set; }
+
+    public Task SetInstance(Embarque instance, AdvWrksListModalStatus status)
+    {
+        ModalManagerStatus = status;
+        nombre = instance?.Nombre ?? string.Empty;
+        descripcion = instance?.IdEmbarque ?? string.Empty;
+        nombreInvalid = false;
+        descripcionInvalid = false;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    public async Task SubmitAsync()
+    {
+        nombreInvalid = string.IsNullOrWhiteSpace(nombre);
+        descripcionInvalid = string.IsNullOrWhiteSpace(descripcion);
+        if (nombreInvalid || descripcionInvalid)
+        {
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Campos requeridos", HelpText = $"{DateTime.Now:t}", Message = "No de embarque y descripción son requeridos." });
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        var embarque = new Embarque { Nombre = nombre.Trim(), IdEmbarque = descripcion.Trim() };
+        await OnIHaveChanged.InvokeAsync(new ContentResponseEventArgs<Embarque> { ProcessedIntance = embarque });
+    }
+}

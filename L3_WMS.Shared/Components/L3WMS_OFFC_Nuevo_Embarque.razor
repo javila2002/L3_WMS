@@ -1,0 +1,31 @@
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+
+<L3WMS_OffCanvas TItem="Embarque"
+                 @ref="offCanvas"
+                 Title="Nuevo Embarque"
+                 Description="Define el numero de embarque y la descripción del mismo para asignar el volúmen de la carga"
+                 CRender="typeof(EmbarqueOffCanvasContent)"
+                 OnProcess="HandleProcessAsync" 
+                 ModelName="Ingresa los datos de numero de embarque y una descripción asociada que identifique este embarque en la tarja; con este embarque se relacionaran los bultos"
+                 />
+
+@code {
+    private L3WMS_OffCanvas<Embarque> offCanvas = default!;
+
+    [Parameter] public EventCallback<Embarque> OnSaved { get; set; }
+
+    public async Task ShowAsync()
+    {
+        await offCanvas.SetDataItem(new Embarque());
+        await offCanvas.ShowModalAsync();
+    }
+
+    private async Task HandleProcessAsync(ContentResponseEventArgs<Embarque> args)
+    {
+        if (args.ProcessedIntance is not null)
+        {
+            await OnSaved.InvokeAsync(args.ProcessedIntance);
+        }
+    }
+}

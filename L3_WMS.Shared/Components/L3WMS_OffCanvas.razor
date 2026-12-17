@@ -20,7 +20,11 @@
                 <div id="title_circle">
                     <p class="text_color_azul_profundo my-0">@Title</p>
                     <p style="height:fit-content; margin-top:2px;line-height:19px;text-align:justify;margin-top:6px!Important" class="text_color_azul_claro my-0">@Description</p>
+                
                 </div>
+
+                
+               
 
             </div>
 
@@ -28,17 +32,139 @@
 
         </div>
 
-        <div style="
-            border: 1px solid #0066cc57;
-            margin-left: 15px;
-            margin-right: 15px;"></div>
+        <div id="title_vigneta_large_model_descritpion"
+             class="d-flex align-items-center" style=" background-color: #ebeef073;
+                font-size: .65em;
+                border-radius: 10px;
+                display: flex;
+                margin-left: 11px;
+                margin-right: 13px;
+                height: 50px;
+                margin-top: 5px;">
 
-        <div class="offcanvas-body">
-            @if (CRender is not null)
-            {
-                <DynamicComponent Type="@CRender" @ref="_componentRef" Parameters="@CRenderParams" />
-            }
+            <div style="width:37px;height:37px;flex:0 0 37px;">
+                @if (!string.IsNullOrWhiteSpace(ModelIconCssClass))
+                {
+                    <div class="@ModelIconCssClass" style="width:37px;height:37px;background-repeat:no-repeat;background-size:contain;"></div>
+                }
+                else
+                {
+                    @((MarkupString)(string.IsNullOrWhiteSpace(ModelIconSvg) ? DefaultModelIconSvg : ModelIconSvg))
+                }
+            </div>
+            <span class="fw-bold">@ModelId</span>
+            <span style="font-weight:bold; margin-left:5px">@ModelName</span>
         </div>
+
+        
+        <div class="offcanvas-body">
+            <ul class="nav nav-tabs d-none" role="tablist">
+                <li class="nav-item"><button type="button" class="nav-link @(Mode == OffCanvasMode.View ? "active" : "")" role="tab">Consulta</button></li>
+                <li class="nav-item"><button type="button" class="nav-link @(Mode == OffCanvasMode.Edit ? "active" : "")" role="tab">Edición</button></li>
+                <li class="nav-item"><button type="button" class="nav-link @(Mode == OffCanvasMode.Processing ? "active" : "")" role="tab">Procesando</button></li>
+                <li class="nav-item"><button type="button" class="nav-link @(Mode == OffCanvasMode.Secondary ? "active" : "")" role="tab">Secundario</button></li>
+                <li class="nav-item"><button type="button" class="nav-link @(Mode == OffCanvasMode.Confirm ? "active" : "")" role="tab">Confirmación</button></li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane @(Mode == OffCanvasMode.View ? "show active" : "d-none")" role="tabpanel">
+                    @ViewContent
+                </div>
+
+                <div class="tab-pane @(Mode == OffCanvasMode.Edit ? "show active" : "d-none")" role="tabpanel">
+                    @if (CRender is not null)
+                    {
+                        <DynamicComponent Type="@CRender" @ref="_componentRef" Parameters="@CRenderParams" />
+                    }
+                </div>
+
+                <div class="tab-pane @(Mode == OffCanvasMode.Secondary ? "show active" : "d-none")" role="tabpanel">
+                    <div class="d-flex flex-column gap-2">
+                        <label class="form-label Title_Text_OffCanvas">@SecondaryLabel</label>
+                        <textarea class="form-control form-control-sm Inputs_Offcanvas @(_secondaryInvalid ? "is-invalid" : string.Empty)" rows="3" @bind="_secondaryText" @bind:event="oninput"></textarea>
+                        <div class="d-flex flex-column align-items-center gap-2 mt-2">
+                            <button type="button" @onclick="AcceptSecondaryAsync" disabled="@_secondaryBusy"
+                                    style="width:12em;height:2.4em;background-color:#003333;color:#fff;border:none;font-size:.9em!important;border-radius:.5em;font-weight:normal;">
+                                Aceptar
+                            </button>
+                            <button type="button" @onclick="CloseOffCanvasAsync"
+                                    style="width:12em;height:2.4em;background-color:#BF7504;color:#fff;border:none;font-size:.9em!important;border-radius:.5em;font-weight:normal;">
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane @(Mode == OffCanvasMode.Confirm ? "show active" : "d-none")" role="tabpanel">
+                    <div class="d-flex flex-column gap-3">
+                        <div class="alert alert-warning mb-0" role="alert" style="font-size:.85em">@ConfirmMessage</div>
+                        <div class="d-flex flex-column align-items-center gap-2 mt-2">
+                            <button type="button" @onclick="ConfirmAcceptAsync"
+                                    style="width:12em;height:2.4em;background-color:#003333;color:#fff;border:none;font-size:.9em!important;border-radius:.5em;font-weight:normal;">
+                                Aceptar
+                            </button>
+                            <button type="button" @onclick="CloseOffCanvasAsync"
+                                    style="width:12em;height:2.4em;background-color:#BF7504;color:#fff;border:none;font-size:.9em!important;border-radius:.5em;font-weight:normal;">
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane @(Mode == OffCanvasMode.Processing ? "show active" : "d-none")" role="tabpanel">
+                    <div class="d-flex flex-column align-items-center justify-content-center text-center gap-3" style="min-height:50vh">
+                        <div class="spinner-border" style="color:#003333" role="status"></div>
+                        <p class="text_color_azul_profundo my-0">@ProcessingText</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="offcanvas-footer d-flex flex-column align-items-center @(CompactFooter ? "gap-2 p-2" : "gap-3 p-3") @(Mode == OffCanvasMode.Edit ? "" : "d-none")">
+            <button type="button" @onclick="AcceptAsync"
+                    style="       width: 12em;
+    height: @(CompactFooter ? "2.4em" : "4em");
+    background-color: #003333;
+    color: #fff;
+    font-weight: bold;
+    border: none;
+    font-size: .9em!important;
+    border-radius: .5em;
+    font-weight: normal!important;">
+                @AcceptText
+            </button>
+            @if (ShowReject)
+            {
+                <button type="button" @onclick="StartSecondaryAsync"
+                        style="    width: 12em;
+    height: @(CompactFooter ? "2.4em" : "4em");
+    background-color: #8b1e1e;
+    color: #fff;
+    border: none;
+    font-size: .9em!important;
+    border-radius: .5em;
+    font-weight: normal;">
+                    @RejectText
+                </button>
+            }
+            <button type="button" @onclick="CloseOffCanvasAsync"
+                    style="    width: 12em;
+    height: @(CompactFooter ? "2.4em" : "4em");
+    background-color: #BF7504;
+    color: #fff;
+    font-weight: normal!important;
+    border: none;
+    font-size: .9em!important;
+    border-radius: .5em;
+    font-weight: normal;">
+                Cancelar
+            </button>
+        </div>
+        
+
+
+
     </div>
 
 </div>
@@ -72,11 +198,57 @@
     [Parameter]
     public string Description { get; set; } = string.Empty;
 
+    [Parameter]
+    public string AcceptText { get; set; } = "Aceptar";
+
+    [Parameter]
+    public bool ShowReject { get; set; }
+
+    [Parameter]
+    public string RejectText { get; set; } = "Rechazar";
+
+    [Parameter]
+    public bool CompactFooter { get; set; }
+
+    [Parameter]
+    public string ConfirmMessage { get; set; } = string.Empty;
+
+    private ContentResponseEventArgs<TItem>? _pendingPayload;
+
+    [Parameter]
+    public OffCanvasMode Mode { get; set; } = OffCanvasMode.Edit;
+
+    [Parameter]
+    public string ProcessingText { get; set; } = "Procesando Registro";
+
+    [Parameter]
+    public RenderFragment? ViewContent { get; set; }
+
+    [Parameter]
+    public string ModelId { get; set; } = string.Empty;
+
+    [Parameter]
+    public string ModelName { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? ModelIconSvg { get; set; }
+
+    [Parameter]
+    public string? ModelIconCssClass { get; set; }
+
+    private const string DefaultModelIconSvg =
+        "<svg xmlns='http://www.w3.org/2000/svg' width='37' height='37' viewBox='0 0 37 37'>" +
+        "<rect x='6' y='16' width='14' height='11' rx='1' fill='#F2B233'/>" +
+        "<rect x='9' y='10' width='9' height='6' rx='1' fill='#E08A1E'/>" +
+        "<rect x='22' y='20' width='9' height='7' rx='1' fill='#F2B233'/>" +
+        "<rect x='4' y='28' width='29' height='2.5' fill='#5B7B9A'/>" +
+        "<circle cx='11' cy='33' r='2' fill='#2F4B66'/><circle cx='26' cy='33' r='2' fill='#2F4B66'/>" +
+        "</svg>";
+
     private TItem? data;
 
     private string basename = $"OFC{Guid.NewGuid()}";
     private readonly string _offCanvasId = $"offcanvasRight{Guid.NewGuid():N}";
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender && !_hiddenHandlerRegistered)
@@ -87,8 +259,19 @@
         }
     }
 
+    public async Task SetModeAsync(OffCanvasMode mode)
+    {
+        Mode = mode;
+        await InvokeAsync(StateHasChanged);
+    }
+
     public async Task ShowModalAsync()
     {
+        if (Mode == OffCanvasMode.Processing || Mode == OffCanvasMode.Secondary || Mode == OffCanvasMode.Confirm)
+        {
+            Mode = OffCanvasMode.Edit;
+        }
+
         _skipHiddenChildCleanup = false;
         await TriggerOffCanvasAsync();
 
@@ -134,6 +317,59 @@
         await JSRuntime.InvokeVoidAsync("l3Wms.triggerElementClick", _offCanvasCloseButton);
     }
 
+    private async Task AcceptAsync()
+    {
+        var submitMethod = _componentRef?.Instance?.GetType().GetMethod("SubmitAsync", Type.EmptyTypes);
+        if (submitMethod is not null && submitMethod.Invoke(_componentRef!.Instance, null) is Task submitTask)
+        {
+            await submitTask;
+            return;
+        }
+
+        _skipHiddenChildCleanup = true;
+        await CloseOffCanvasAsync();
+        await OnProcess.InvokeAsync(new ContentResponseEventArgs<TItem> { ProcessedIntance = data });
+    }
+
+    private string _secondaryText = string.Empty;
+    private bool _secondaryInvalid;
+    private bool _secondaryBusy;
+
+    [Parameter]
+    public string SecondaryLabel { get; set; } = "Motivo";
+
+    [Parameter]
+    public EventCallback<string> OnSecondaryAccept { get; set; }
+
+    private async Task StartSecondaryAsync()
+    {
+        _secondaryText = string.Empty;
+        _secondaryInvalid = false;
+        _secondaryBusy = false;
+        await SetModeAsync(OffCanvasMode.Secondary);
+    }
+
+    private async Task AcceptSecondaryAsync()
+    {
+        if (_secondaryBusy) return;
+        if (string.IsNullOrWhiteSpace(_secondaryText))
+        {
+            _secondaryInvalid = true;
+            return;
+        }
+        _secondaryBusy = true;
+        _skipHiddenChildCleanup = true;
+        try
+        {
+            await CloseOffCanvasAsync();
+            await OnSecondaryAccept.InvokeAsync(_secondaryText.Trim());
+        }
+        finally
+        {
+            _secondaryBusy = false;
+        }
+    }
+
     [JSInvokable]
     public async Task HandleOffCanvasHiddenAsync()
     {
@@ -172,11 +408,37 @@
             payload.ProcessedIntance = data;
         }
 
+        if (!string.IsNullOrWhiteSpace(ConfirmMessage))
+        {
+            _pendingPayload = payload;
+            await SetModeAsync(OffCanvasMode.Confirm);
+            return;
+        }
+
+        await SetModeAsync(OffCanvasMode.Processing);
         await Task.Delay(2000);
         _skipHiddenChildCleanup = true;
         await CloseOffCanvasAsync();
         await OnProcess.InvokeAsync(payload);
         await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ConfirmAcceptAsync()
+    {
+        var payload = _pendingPayload;
+        if (payload is null) return;
+        _pendingPayload = null;
+        await SetModeAsync(OffCanvasMode.Processing);
+        _skipHiddenChildCleanup = true;
+        try
+        {
+            await OnProcess.InvokeAsync(payload);
+        }
+        finally
+        {
+            await CloseOffCanvasAsync();
+            await InvokeAsync(StateHasChanged);
+        }
     }
 
     public async ValueTask DisposeAsync()
