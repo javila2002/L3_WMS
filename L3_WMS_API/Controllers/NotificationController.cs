@@ -140,7 +140,7 @@ namespace L3_WMS_API.Controllers
         //Common functions
         private async Task<List<Usuario>> GetUsersByRoleAsync(string roleName)
         {
-            List<Usuario> users = await _context.Usuarios.Where(u => u.Rol.Name == roleName).ToListAsync();
+            List<Usuario> users = await _context.Usuarios.Where(u => u.Rol.Nombre == roleName).ToListAsync();
             return users;
         }
 

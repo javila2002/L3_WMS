@@ -1,0 +1,83 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+@implements IAdwWrksListNotifiable<CargoItem>
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<div class="d-flex flex-column gap-3">
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Embarque</label>
+        <select class="form-select form-select-sm Inputs_Offcanvas" @onchange="OnEmbarqueChanged">
+            <option value="0">-- Selecciona el embarque --</option>
+            @foreach (var embarque in Embarques)
+            {
+                <option value="@embarque.Id" selected="@(selectedEmbarqueId == embarque.Id)">@embarque.Nombre</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Lote</label>
+        <select class="form-select form-select-sm Inputs_Offcanvas @(loteInvalid ? "is-invalid" : string.Empty)" disabled="@(selectedEmbarqueId is null)" @onchange="OnLoteChanged">
+            <option value="0">-- Selecciona el lote --</option>
+            @foreach (var cargo in LotesDisponibles)
+            {
+                <option value="@cargo.Id" selected="@(selectedCargoId == cargo.Id)">@(cargo.Identificador?.Lote) - Existencia: @(cargo.Identificador?.InventarioItem?.Estancia?.Cantidad ?? 0)</option>
+            }
+        </select>
+    </div>
+</div>
+
+@code {
+    private List<ToastMessage> messages = new();
+    private int? selectedEmbarqueId;
+    private int? selectedCargoId;
+    private bool loteInvalid;
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; }
+
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<CargoItem>> OnIHaveChanged { get; set; }
+
+    [Parameter]
+    public List<Embarque> Embarques { get; set; } = new();
+
+    private IEnumerable<CargoItem> LotesDisponibles =>
+        Embarques.FirstOrDefault(e => e.Id == selectedEmbarqueId)?.Lotes.SelectMany(l => l.CargoItems)
+            .Where(c => (c.Identificador?.InventarioItem?.Estancia?.Cantidad ?? 0) > 0)
+        ?? Enumerable.Empty<CargoItem>();
+
+    public Task SetInstance(CargoItem instance, AdvWrksListModalStatus status)
+    {
+        ModalManagerStatus = status;
+        selectedEmbarqueId = null;
+        selectedCargoId = null;
+        loteInvalid = false;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private void OnEmbarqueChanged(ChangeEventArgs args)
+    {
+        selectedEmbarqueId = int.TryParse(args.Value?.ToString(), out var id) && id != 0 ? id : null;
+        selectedCargoId = null;
+    }
+
+    private void OnLoteChanged(ChangeEventArgs args)
+    {
+        selectedCargoId = int.TryParse(args.Value?.ToString(), out var id) && id != 0 ? id : null;
+    }
+
+    public async Task SubmitAsync()
+    {
+        var cargo = LotesDisponibles.FirstOrDefault(c => c.Id == selectedCargoId);
+        loteInvalid = cargo is null;
+        if (loteInvalid)
+        {
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Lote requerido", HelpText = $"{DateTime.Now:t}", Message = "Selecciona el embarque y un lote con existencia." });
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        await OnIHaveChanged.InvokeAsync(new ContentResponseEventArgs<CargoItem> { ProcessedIntance = cargo });
+    }
+}

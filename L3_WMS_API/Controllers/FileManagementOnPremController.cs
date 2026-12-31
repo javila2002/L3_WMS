@@ -25,6 +25,8 @@ namespace L3_WMS_API.Controllers
         {
             _context = context;
             _onPremServerSettings = onPremServerSettings.Value;
+            // Rutas relativas se resuelven contra el directorio de la aplicación
+            _onPremServerSettings.FileStoragePath = Path.GetFullPath(_onPremServerSettings.FileStoragePath, AppContext.BaseDirectory);
         }
 
         [HttpGet("{fileId}/Download")]
@@ -100,7 +102,7 @@ namespace L3_WMS_API.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<UploadedFile?>> UploadFileToOnPrem([FromForm] IFormFile file, [FromForm] string tarjaId)
+        public async Task<ActionResult<UploadedFile?>> UploadFileToOnPrem([FromForm] IFormFile file, [FromForm] string tarjaId, [FromForm] string? descripcion = null)
         {
             if (string.IsNullOrWhiteSpace(tarjaId))
             {
@@ -124,9 +126,16 @@ namespace L3_WMS_API.Controllers
                 return BadRequest("No se recibió archivo.");
             }
 
-            EnsureDirectory(folderPath);
+            try
+            {
+                EnsureDirectory(folderPath);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                return BadRequest($"No se pudo crear la carpeta de almacenamiento '{folderPath}'. Revise OnPremServerSettings:FileStoragePath en appsettings.json. Error: {ex.Message}");
+            }
 
-            // FileName Sanitization must comply with cloud rules which are more strict than onprem
+            // FileName
             var filePath = Path.Combine(folderPath, sanitizedFileName);
 
             // NOTE: We already check for name duplication. To avoid errors where file is uploaded but not registered,
@@ -142,7 +151,7 @@ namespace L3_WMS_API.Controllers
                 await file.CopyToAsync(stream);
             }
 
-            OperationResultValue<UploadedFile> result = await CreateFileRegister(sanitizedFileName, tarjaIdNum);
+            OperationResultValue<UploadedFile> result = await CreateFileRegister(sanitizedFileName, tarjaIdNum, descripcion?.Trim() ?? string.Empty);
 
             if (result.IsSuccess)
             {
@@ -154,7 +163,7 @@ namespace L3_WMS_API.Controllers
             }
         }
 
-        private async Task<OperationResultValue<UploadedFile>> CreateFileRegister(string fileName, int tarjaID)
+        private async Task<OperationResultValue<UploadedFile>> CreateFileRegister(string fileName, int tarjaID, string descripcion)
         {
             OperationResultValue<UploadedFile> result = new();
             Tarja? tarja = await _context.Tarjas.FindAsync(tarjaID);
@@ -169,13 +178,21 @@ namespace L3_WMS_API.Controllers
             {
                 Nombre = fileName,
                 TarjaId = tarjaID,
+                Descripcion = descripcion,
                 FileStatus = UploadedFileStatus.Pending
             };
 
             _context.UploadedFiles.Add(uploadedFile);
             await _context.SaveChangesAsync();
 
-            result.Value = uploadedFile;
+            result.Value = new UploadedFile
+            {
+                Id = uploadedFile.Id,
+                Nombre = uploadedFile.Nombre,
+                Descripcion = uploadedFile.Descripcion,
+                FileStatus = uploadedFile.FileStatus,
+                TarjaId = uploadedFile.TarjaId
+            };
             result.IsSuccess = true;
             return result;
         }

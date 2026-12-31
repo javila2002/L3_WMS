@@ -47,8 +47,8 @@
                     </div>
                     <div class="aw-field">
                         <p>Nombre del Rol:</p>
-                        <span class="aw-imageconfig aw-imageconfig-description">@context.Name</span>
-                        <span class="aw-imageconfig aw-imageconfig-text">@context.Name</span>
+                        <span class="aw-imageconfig aw-imageconfig-description">@context.Nombre</span>
+                        <span class="aw-imageconfig aw-imageconfig-text">@context.Nombre</span>
                     </div>
                     <div class="aw-field">
                         <p>Rol del Sistema:</p>
@@ -80,7 +80,7 @@
                                     @foreach (var priv in context.Privileges)
                                     {
                                         <tr>
-                                            <td style="font-weight: 500; color: #103352;">@priv.Name</td>
+                                            <td style="font-weight: 500; color: #103352;">@priv.Nombre</td>
                                             <td>@priv.ModuleName</td>
                                             <td><span class="badge bg-light text-dark border">@priv.ModuleType</span></td>
                                             <td style="color: #666;">@priv.Description</td>
@@ -127,7 +127,7 @@
 
                     <div class="aw-field">
                         <p>Nombre:</p>
-                        <TextInput Placeholder="Ej: Administrador" class="aw-imageconfig aw-imageconfig-text" @bind-Value="@context.Name"></TextInput>
+                        <TextInput Placeholder="Ej: Administrador" class="aw-imageconfig aw-imageconfig-text" @bind-Value="@context.Nombre"></TextInput>
                     </div>
 
                     <div class="aw-field mt-3">
@@ -187,13 +187,18 @@
                                     @foreach (var priv in context.Privileges)
                                     {
                                         <tr>
-                                            <td style="font-weight: 500; color: #103352;">@priv.Name</td>
+                                            <td style="font-weight: 500; color: #103352;">@priv.Nombre</td>
                                             <td>@priv.ModuleName</td>
                                             <td><span class="badge bg-light text-dark border">@priv.ModuleType</span></td>
                                             <td style="color: #666;">@priv.Description</td>
                                             <td class="text-center">
                                                 <div class="form-check form-switch d-flex justify-content-center">
                                                     <input class="form-check-input" type="checkbox" @bind="@priv.CanExecute" />
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="form-check form-switch d-flex justify-content-center">
+                                                    <input class="form-check-input" type="checkbox" @bind="@priv.CanDelete" />
                                                 </div>
                                             </td>
                                             <td class="text-center">
@@ -255,13 +260,13 @@
                 <div class="aw-section-view-title"><p>Selecciona Privilegio:</p></div>
                 <select class="form-control" value="@selectedTemplateName" @onchange="OnTemplateSelected">
                     <option value="">-- Seleccionar --</option>
-                    @foreach (var t in privilegeTemplates)
+                 @*    @foreach (var t in privilegeTemplates)
                     {
-                        <option value="@t.Name">@t.Name</option>
-                    }
+                        <option value="@t.Nombre">@t.Nombre</option>
+                    } *@
                 </select>
             </div>
-            @if (newPrivilege != null && !string.IsNullOrEmpty(newPrivilege.Name))
+            @if (newPrivilege != null && !string.IsNullOrEmpty(newPrivilege.Nombre))
             {
                 <div class="mb-3 p-3 rounded-3 border bg-light text-secondary" style="font-size: 0.9em; border-color: #e2e8f0 !important;">                    <div class="mb-1"><strong>Módulo:</strong> @newPrivilege.ModuleName</div>
                     <div class="mb-1"><strong>Tipo:</strong> @newPrivilege.ModuleType</div>
@@ -401,25 +406,25 @@
     private string selectedTemplateName = "";
     private AdvWorksModal deleteModal = default!;
 
-    private readonly List<Privilege> privilegeTemplates = new()
-    {
-        new Privilege { Name = "Usuarios", ModuleName = ModuleName.Usuarios, ModuleType = ModuleType.Catalogo, Description = "Administración de usuarios del sistema" },
-        new Privilege { Name = "Roles", ModuleName = ModuleName.Roles, ModuleType = ModuleType.Catalogo, Description = "Administración de roles y privilegios" },
-        new Privilege { Name = "Productos", ModuleName = ModuleName.Productos, ModuleType = ModuleType.Catalogo, Description = "Catálogo de productos y mercancías" },
-        new Privilege { Name = "Inventario", ModuleName = ModuleName.Inventario, ModuleType = ModuleType.Proceso, Description = "Gestión y movimientos de inventario" },
-        new Privilege { Name = "Almacenes", ModuleName = ModuleName.Almacenes, ModuleType = ModuleType.Catalogo, Description = "Administración de almacenes físicos" },
-        new Privilege { Name = "Embalajes", ModuleName = ModuleName.Embalajes, ModuleType = ModuleType.Catalogo, Description = "Catálogo de tipos de embalaje" },
-        new Privilege { Name = "Estados", ModuleName = ModuleName.Estados, ModuleType = ModuleType.Catalogo, Description = "Estados operativos de items de inventario" },
-        new Privilege { Name = "Tarjas", ModuleName = ModuleName.Tarjas, ModuleType = ModuleType.Proceso, Description = "Registro y control de tarjas de operación" },
-        new Privilege { Name = "Transportistas", ModuleName = ModuleName.Transportistas, ModuleType = ModuleType.Catalogo, Description = "Catálogo de empresas transportistas" },
-        new Privilege { Name = "Áreas", ModuleName = ModuleName.Areas, ModuleType = ModuleType.Catalogo, Description = "Áreas operativas y departamentales" },
-        new Privilege { Name = "Compañías", ModuleName = ModuleName.Companias, ModuleType = ModuleType.Catalogo, Description = "Compañías asociadas al sistema" },
-        new Privilege { Name = "Bahías", ModuleName = ModuleName.Bahias, ModuleType = ModuleType.Catalogo, Description = "Bahías de carga y descarga" },
-        new Privilege { Name = "Racks", ModuleName = ModuleName.Racks, ModuleType = ModuleType.Catalogo, Description = "Racks y ubicaciones de almacenamiento" },
-        new Privilege { Name = "Operadores", ModuleName = ModuleName.Operadores, ModuleType = ModuleType.Catalogo, Description = "Catálogo de operadores de transporte" },
-        new Privilege { Name = "Vehículos", ModuleName = ModuleName.Vehiculos, ModuleType = ModuleType.Catalogo, Description = "Catálogo de vehículos de transporte" },
-        new Privilege { Name = "Menú Navegación", ModuleName = ModuleName.NavMenu, ModuleType = ModuleType.NavMenu, Description = "Acceso a opciones de menú principal" }
-    };
+    // private readonly List<Privilege> privilegeTemplates = new()
+    // {
+    //     new Privilege { Nombre = "Usuarios", ModuleName = ModuleName.Usuarios, ModuleType = ModuleType.Catalogo, Description = "Administración de usuarios del sistema" },
+    //     new Privilege { Nombre = "Roles", ModuleName = ModuleName.Roles, ModuleType = ModuleType.Catalogo, Description = "Administración de roles y privilegios" },
+    //     new Privilege { Nombre = "Productos", ModuleName = ModuleName.Productos, ModuleType = ModuleType.Catalogo, Description = "Catálogo de productos y mercancías" },
+    //     new Privilege { Nombre = "Inventario", ModuleName = ModuleName.Inventario, ModuleType = ModuleType.Proceso, Description = "Gestión y movimientos de inventario" },
+    //     new Privilege { Nombre = "Almacenes", ModuleName = ModuleName.Almacenes, ModuleType = ModuleType.Catalogo, Description = "Administración de almacenes físicos" },
+    //     new Privilege { Nombre = "Embalajes", ModuleName = ModuleName.Embalajes, ModuleType = ModuleType.Catalogo, Description = "Catálogo de tipos de embalaje" },
+    //     new Privilege { Nombre = "Estados", ModuleName = ModuleName.Estados, ModuleType = ModuleType.Catalogo, Description = "Estados operativos de items de inventario" },
+    //     new Privilege { Nombre = "Tarjas", ModuleName = ModuleName.Tarjas, ModuleType = ModuleType.Proceso, Description = "Registro y control de tarjas de operación" },
+    //     new Privilege { Nombre = "Transportistas", ModuleName = ModuleName.Transportistas, ModuleType = ModuleType.Catalogo, Description = "Catálogo de empresas transportistas" },
+    //     new Privilege { Nombre = "Áreas", ModuleName = ModuleName.Areas, ModuleType = ModuleType.Catalogo, Description = "Áreas operativas y departamentales" },
+    //     new Privilege { Nombre = "Compañías", ModuleName = ModuleName.Companias, ModuleType = ModuleType.Catalogo, Description = "Compañías asociadas al sistema" },
+    //     new Privilege { Nombre = "Bahías", ModuleName = ModuleName.Bahias, ModuleType = ModuleType.Catalogo, Description = "Bahías de carga y descarga" },
+    //     new Privilege { Nombre = "Racks", ModuleName = ModuleName.Racks, ModuleType = ModuleType.Catalogo, Description = "Racks y ubicaciones de almacenamiento" },
+    //     new Privilege { Nombre = "Operadores", ModuleName = ModuleName.Operadores, ModuleType = ModuleType.Catalogo, Description = "Catálogo de operadores de transporte" },
+    //     new Privilege { Nombre = "Vehículos", ModuleName = ModuleName.Vehiculos, ModuleType = ModuleType.Catalogo, Description = "Catálogo de vehículos de transporte" },
+    //     new Privilege { Nombre = "Menú Navegación", ModuleName = ModuleName.NavMenu, ModuleType = ModuleType.NavMenu, Description = "Acceso a opciones de menú principal" }
+    // };
 
     public AdvWrksListModalStatus ModalManagerStatus { get; set; } = AdvWrksListModalStatus.ISReading;
     public EventCallback<ContentResponseEventArgs<Role>> OnIHaveChanged { get; set; }
@@ -427,7 +432,7 @@
     private List<KeyValuePair<String, String>> columnsDefinition = new()
     {
         new KeyValuePair<String,string>("Folio","Id"),
-        new KeyValuePair<String,string>("Nombre","Name"),
+        new KeyValuePair<String,string>("Nombre","Nombre"),
         new KeyValuePair<String,string>("Rol del Sistema","SystemRole")
     };
 
@@ -525,24 +530,24 @@
     {
         selectedTemplateName = e.Value?.ToString() ?? "";
 
-        var template = privilegeTemplates.FirstOrDefault(t => t.Name == selectedTemplateName);
+        // var template = privilegeTemplates.FirstOrDefault(t => t.Nombre == selectedTemplateName);
         
-        if (template != null)
-        {
-            newPrivilege.Name = template.Name;
-            newPrivilege.ModuleName = template.ModuleName;
-            newPrivilege.ModuleType = template.ModuleType;
-            newPrivilege.Description = template.Description;
-            newPrivilege.CanExecute = false;
-            newPrivilege.CanCreate = false;
-            newPrivilege.CanModify = false;
-            newPrivilege.CanDelete = false;
-        }
+        // if (template != null)
+        // {
+        //     newPrivilege.Nombre = template.Nombre;
+        //     newPrivilege.ModuleName = template.ModuleName;
+        //     newPrivilege.ModuleType = template.ModuleType;
+        //     newPrivilege.Description = template.Description;
+        //     newPrivilege.CanExecute = false;
+        //     newPrivilege.CanCreate = false;
+        //     newPrivilege.CanModify = false;
+        //     newPrivilege.CanDelete = false;
+        // }
     }
 
     private async Task SaveNewPrivilege()
     {
-        if (string.IsNullOrWhiteSpace(newPrivilege.Name))
+        if (string.IsNullOrWhiteSpace(newPrivilege.Nombre))
         {
             ToastService.Notify(new BlazorColumnGridAdvWorks.BlazorBootstrap.ToastMessage { Type = BlazorColumnGridAdvWorks.BlazorBootstrap.ToastType.Warning, Title = "Privilegio inválido", Message = "Debes seleccionar un privilegio válido." });
             return;

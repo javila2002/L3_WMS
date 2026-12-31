@@ -51,8 +51,8 @@
                 </div>
 
                 <div class="aw-field">
-                    <p>Embarque Id:</p>
-                    <span class="aw-imageconfig aw-imageconfig-embarque">@context.EmbarqueId</span>
+                    <p>Lote Id:</p>
+                    <span class="aw-imageconfig aw-imageconfig-embarque">@context.LoteId</span>
                 </div>
 
                 <div class="aw-field">
@@ -112,11 +112,11 @@
                 <div class="aw-holder-row">
                     <div class="aw-holder-col">
                         <p>Lote</p>
-                        <TextInput Placeholder="i.e. :230223-T1" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Identificador.Lote"></TextInput>
+                        <TextInput Placeholder="i.e. :230223-T1" class="aw-imageconfig aw-imageconfig-NombreCortoProducto" @bind-Value="@context.Identificador.Lote.Nombre"></TextInput>
                     </div>
                     <div class="aw-holder-col">
                         <p>Embarque:</p>
-                        <TextInput Placeholder="i.e: TPB6D3" class="aw-imageconfig aw-imageconfig-embarque" @bind-Value="@context.Identificador.Embarque"></TextInput>
+                        <TextInput Placeholder="i.e: TPB6D3" class="aw-imageconfig aw-imageconfig-embarque" @bind-Value="@context.Identificador.Embarque.Nombre"></TextInput>
                     </div>
                 </div>
             </div>

@@ -61,6 +61,13 @@ namespace L3_WMS.Web.Services
         }
 
 
+        public async Task<List<Identificador>> GetConExistenciaAsync()
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, "api/Identificadores/con-existencia");
+            var response = await _http.GetFromJsonAsync<List<Identificador>>(fullUri);
+            return response ?? new List<Identificador>();
+        }
+
         public string Version => "1.0.0";
     }
 }

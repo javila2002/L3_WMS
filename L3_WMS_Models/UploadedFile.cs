@@ -17,6 +17,8 @@ namespace L3_WMS_Models
         public override string? EnitityType { get; set; } = "UPLOADEDFILE";
         public UploadedFileStatus FileStatus { get; set; } = UploadedFileStatus.OnPremises;
 
+        public string Descripcion { get; set; } = string.Empty;
+
         // Foreign Key
         public int TarjaId { get; set; }
         //Navigator
@@ -38,8 +40,8 @@ namespace L3_WMS_Models
             Nombre = properties.Nombre;
             EnitityType = properties.EnitityType;
             FileStatus = properties.FileStatus;
+            Descripcion = properties.Descripcion;
             TarjaId = properties.TarjaId;
-            Tarja = properties.Tarja;
         }
     }
 

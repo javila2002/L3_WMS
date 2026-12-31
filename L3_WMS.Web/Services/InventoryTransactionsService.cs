@@ -12,12 +12,12 @@ namespace L3_WMS.Web.Services
             _http = factory.CreateClient("L3_WMS");
         }
 
-        public async Task<InventoryItemTransaction?> SaveTransactionAsync(InventoryItemTransaction transaction)
+        public async Task<InventarioItemTransaction?> SaveTransactionAsync(InventarioItemTransaction transaction)
         {
             Uri fullUri = new Uri(_http.BaseAddress!, "api/InventoryItemTransactions");
             var response = await _http.PostAsJsonAsync(fullUri, transaction);
             return response.IsSuccessStatusCode
-                ? await response.Content.ReadFromJsonAsync<InventoryItemTransaction>()
+                ? await response.Content.ReadFromJsonAsync<InventarioItemTransaction>()
                 : null;
         }
     }

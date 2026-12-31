@@ -91,10 +91,10 @@
             if (int.TryParse(await userSession.GetUserID(), out var uid) && uid > 0)
             {
                 var me = await UsuariosService.GetUsuario(uid);
-                var freshRole = me?.Rol?.Name;
+                var freshRole = me?.Rol?.Nombre;
                 if (string.IsNullOrWhiteSpace(freshRole))
                 {
-                    freshRole = (await UsuariosService.GetAllRecordsAsync())?.FirstOrDefault(u => u.Id == uid)?.Rol?.Name;
+                    freshRole = (await UsuariosService.GetAllRecordsAsync())?.FirstOrDefault(u => u.Id == uid)?.Rol?.Nombre;
                 }
                 await userSession.UpdateRoleNameAsync(freshRole);
             }

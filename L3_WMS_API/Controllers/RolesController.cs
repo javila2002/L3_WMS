@@ -30,19 +30,21 @@ namespace L3_WMS_API.Controllers
                 .Select(r => new Role
                 {
                     Id = r.Id,
-                    Name = r.Name,
+                    Nombre = r.Nombre,
                     SystemRole = r.SystemRole,
                     Privileges = r.Privileges.Select(p => new Privilege
                         {
                             Id = p.Id,
                             ModuleName = p.ModuleName,
-                            PrivilegeName = p.PrivilegeName,
+                            Nombre = p.Nombre,
                             Description = p.Description,
                             ModuleType = p.ModuleType,
                             CanExecute = p.CanExecute,
                             CanCreate = p.CanCreate,
                             CanModify = p.CanModify,
-                            CanDelete = p.CanDelete
+                            CanDelete = p.CanDelete,
+                            CanRead = p.CanRead,
+                            Workflowstage = p.Workflowstage
                         }).ToList()
                 })
                 .ToListAsync();
@@ -126,7 +128,7 @@ namespace L3_WMS_API.Controllers
                 return NotFound();
 
             // Update scalar properties
-            existing.Name = role.Name;
+            existing.Nombre = role.Nombre;
             existing.SystemRole = role.SystemRole;
 
             // Sync privileges: remove old ones not in the updated list, add new ones
@@ -150,7 +152,7 @@ namespace L3_WMS_API.Controllers
                     var existingPriv = existing.Privileges.FirstOrDefault(p => p.Id == incomingPriv.Id);
                     if (existingPriv != null)
                     {
-                        existingPriv.Name = incomingPriv.Name;
+                        existingPriv.Nombre = incomingPriv.Nombre;
                         existingPriv.ModuleName = incomingPriv.ModuleName;
                         existingPriv.ModuleType = incomingPriv.ModuleType;
                         existingPriv.Description = incomingPriv.Description;
@@ -158,6 +160,8 @@ namespace L3_WMS_API.Controllers
                         existingPriv.CanCreate = incomingPriv.CanCreate;
                         existingPriv.CanModify = incomingPriv.CanModify;
                         existingPriv.CanDelete = incomingPriv.CanDelete;
+                        existingPriv.CanRead = incomingPriv.CanRead;
+                        existingPriv.Workflowstage = incomingPriv.Workflowstage;
                     }
                 }
             }

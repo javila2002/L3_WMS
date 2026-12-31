@@ -1,0 +1,30 @@
+CREACION DE SOLICITUD DE TARJA / ENTREGA
+#Descripcion
+Feature necesario para solicitar la creacion de una tarja de salida , con esto el adminitrador o el adminitrador de inventario crea una solicitud de creacion de taja que sera enviada al Tajador 
+
+#Pasos
+1 -El Administrador o Adminitrador del Inventario (ambos roles ( #roles.cs ) crearan un solicitud ( #tarjasolicitud ) de tarja ( #tarja.cs ) , donde especificararn La clasificacion , el producto ,  EL embarque o los embarques que tendra la tarja , los lotes asodicales a cada embarque , 
+   una descripcion de la solicitud  , el cliente de quien es el dueño de la carga , la fecha de creacion , el estado de la solicitud que nace como INICIALIZADA , tipo de transporte , fehca hora en que inicia la maniona 
+   hora y fecha en la quetermina la moaniobra , Tranporte (catalogo de VEhiculos) , y un campo de Numero de Tarja generada
+   
+ 
+2- Crea el modelo #tarjasolicitud con los datos de solictud que herede de #entity.cs , la interfaz , el servicio y el controlador 
+
+3- En el frente , usando como base ejempo la #tarja.razor crea #tarjaSolicitud.razor para hacer la creacion de la solictud , utiliza el mismo patron de Lista , View e inserccion
+
+4 -Agrega la opcion al Nav.razor debajo de #tarja 
+
+
+5- La solcitud de Tarjas tiene 4 estados :
+    Incializada(cuando se crea) , 
+	Enviada : cuando envia al tarjado (todos los usaurios que tengan role tarjador) agrega un boton en el toolbar para enviarla 
+	Generando : cuando la obtiene el tarjador y presionar el boton generar  tiene numero de tarja pero el estado de la tarja no es completada
+	Atendida  : cuando la tarja ya esta en estado completada
+	
+6 Para cada estado :
+ - Cuando presiona el boton de enviar abres el offcanvas para que pueda revisar el resumen y la envie (manda notificacion cambias estado a enviado) al Tarjador
+ - Para cuando la recibe el tarjador y la revisar activa el boton de Generar muestras el offcanvas con botones de generar Tarja/Entregfa , al presionar aceptar , cambias el estado a Generando, 
+  ejectuas transaccion para generar tarja , mandas notificacion a adminitradores y llenas el campo de Tarja Generada 
+ 
+ 
+ 

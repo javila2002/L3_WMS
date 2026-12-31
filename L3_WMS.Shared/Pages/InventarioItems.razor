@@ -31,6 +31,8 @@
 <InventoryMovementOffCanvas @ref="movementOffCanvas" OnAccept="SaveMovementAsync" />
 <InventoryBatchImportOffCanvas @ref="batchImportOffCanvas" OnAccept="SaveBatchImportAsync" />
 <InventoryPrintLabel @ref="printLabelOffCanvas" />
+<TransactionDetailOffCanvas @ref="transactionDetailOffCanvas" />
+<TarjaDetailOffCanvas @ref="tarjaDetailOffCanvas" />
 
 
 
@@ -83,7 +85,7 @@
                         </div>
                         <div class="aw-holder-col">
                             <p>Fecha de Egreso</p>
-                            <span class="aw-imageconfig aw-imageconfig-calendar">@context.Estancia?.FechaEgreso.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
+                            <span class="aw-imageconfig aw-imageconfig-calendar">@(context.Estancia is not null && context.Estancia.FechaEgreso.Year > 1900 ? context.Estancia.FechaEgreso.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX")) : "-- sin fecha de egreso --")</span>
                         </div>
                     </div>
 
@@ -101,11 +103,11 @@
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Tiempo Almacenado</p>
-                            <span class="aw-imageconfig aw-imageconfig-tiempo">@context.Estancia?.Tiempo</span>
+                            <span class="aw-imageconfig aw-imageconfig-tiempo">@(context.Estancia is null ? "" : ((context.Estancia.FechaEgreso.Year <= 1900 ? DateTime.Today : context.Estancia.FechaEgreso) - context.Estancia.FechaIngreso.Date).Days)</span>
                         </div>
                         <div class="aw-holder-col">
                             <p>Estado</p>
-                            <span class="aw-imageconfig aw-imageconfig-estado">@context.Estancia?.Estado</span>
+                            <span class="aw-imageconfig aw-imageconfig-estado">@context.Estancia?.Estado?.Nombre</span>
                         </div>
                     </div>
 
@@ -136,9 +138,15 @@
                         </div>
                     </div>
 
-                    <div class="aw-field">
-                        <p>Lote</p>
-                        <span class="aw-imageconfig aw-imageconfig-lote">@context.Identificador?.Lote</span>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Embarque</p>
+                            <span class="aw-imageconfig aw-imageconfig-embarque">@(context.Identificador?.Embarque?.Nombre ?? "")</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Lote</p>
+                            <span class="aw-imageconfig aw-imageconfig-lote">@(context.Identificador?.Lote?.Nombre ?? "")</span>
+                        </div>
                     </div>
                 </div>
 
@@ -149,13 +157,13 @@
 
                     <div class="aw-field">
                         <p>Almacen</p>
-                        @context.Espacio?.Almacen?.Nombre
+                        @context.Localizacion?.Espacio?.Almacen?.Nombre
                     </div>
 
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Espacio</p>
-                            @context.Espacio?.Nombre
+                            @context.Localizacion?.Espacio?.Nombre
                         </div>
                     </div>
                 </div>
@@ -168,11 +176,11 @@
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Transacción de entrada</p>
-                            <span>@context.TransaccionEntradaId</span>
+                            <input type="text" class="form-control aw-imageconfig aw-imageconfig-identificador" style="cursor:pointer" readonly @onclick="() => OpenTransaccionEntradaAsync(context)" value="@(context.Transacciones?.FirstOrDefault(t => t.Origen == TransactionOrigen.Tarja && t.Movimiento == TransactionMovimiento.Entrada)?.Nombre ?? "")" />
                         </div>
                         <div class="aw-holder-col">
-                            <p>Tarja padre</p>
-                            <span>@context.TarjaPadre</span>
+                            <p>Tarja</p>
+                            <input type="text" class="form-control aw-imageconfig aw-imageconfig-tarja" style="cursor:pointer" readonly @onclick="() => OpenTarjaAsync(context)" value="@(context.Tarja?.Nombre ?? "")" />
                         </div>
                     </div>
                 </div>
@@ -323,7 +331,10 @@
                         </div>
                         <div class="aw-holder-col">
                             <p>Codigo</p>
-                            <TextInput Placeholder="i.e.: HLBU1509039" class="aw-imageconfig aw-imageconfig-tag" @bind-Value="@context.Identificador.Codigo"></TextInput>
+                            @if (context.Identificador is not null)
+                            {
+                                <TextInput Placeholder="i.e.: HLBU1509039" class="aw-imageconfig aw-imageconfig-tag" @bind-Value="@context.Identificador.Codigo"></TextInput>
+                            }
                         </div>
                     </div>
 
@@ -332,11 +343,17 @@
                     <div class="aw-holder-row">
                         <div class="aw-holder-col">
                             <p>Lote</p>
-                            <TextInput Placeholder="i.e. :230223-T1" class="aw-imageconfig aw-imageconfig-lote" @bind-Value="@context.Identificador.Lote"></TextInput>
+                            @if (context.Identificador?.Lote is not null)
+                            {
+                                <TextInput Placeholder="i.e. :230223-T1" class="aw-imageconfig aw-imageconfig-lote" @bind-Value="@context.Identificador.Lote.Nombre"></TextInput>
+                            }
                         </div>
                         <div class="aw-holder-col">
                             <p>Embarque:</p>
-                            <TextInput Placeholder="i.e: TPB6D3" class="aw-imageconfig aw-imageconfig-embarque" @bind-Value="@context.Identificador.Embarque"></TextInput>
+                            @if (context.Identificador?.Embarque is not null)
+                            {
+                                <TextInput Placeholder="i.e: TPB6D3" class="aw-imageconfig aw-imageconfig-embarque" @bind-Value="@context.Identificador.Embarque.Nombre"></TextInput>
+                            }
                         </div>
                     </div>
                 </div>
@@ -427,6 +444,8 @@
     private InventoryMovementOffCanvas movementOffCanvas = default!;
     private InventoryBatchImportOffCanvas batchImportOffCanvas = default!;
     private InventoryPrintLabel printLabelOffCanvas = default!;
+    private TransactionDetailOffCanvas transactionDetailOffCanvas = default!;
+    private TarjaDetailOffCanvas tarjaDetailOffCanvas = default!;
     private string nombreCortoEmbalaje = string.Empty;
     private InventarioItem inventarioItem = new();
     private AdvWrksTabber tabber = default!;
@@ -491,14 +510,14 @@
         await InventoryBatchFileService.UploadAsync(file, batch);
     }
 
-    private async Task SaveMovementAsync(InventoryItemTransaction transaction)
+    private async Task SaveMovementAsync(InventarioItemTransaction transaction)
     {
         transaction.CreadaPorId = currentUser.Id;
         await InventoryTransactionsService.SaveTransactionAsync(transaction);
 
         if (inventarioItem?.Estancia is not null)
         {
-            inventarioItem.Estancia.Cantidad += transaction.Movimiento == Movimiento.Entrada
+            inventarioItem.Estancia.Cantidad += transaction.Movimiento == TransactionMovimiento.Entrada
                 ? transaction.Cantidad
                 : -transaction.Cantidad;
         }
@@ -528,16 +547,36 @@
         new KeyValuePair<String,String>("Lote","Identificador.Lote"),
         new KeyValuePair<String,String>("Embarque","Identificador.Embarque"),
         new KeyValuePair<String,String>("Transacción","TransaccionEntradaId"),
-        new KeyValuePair<String,String>("Tarja Padre","TarjaPadre"),
         new KeyValuePair<String,String>("Peso","Estancia.Peso"),
         new KeyValuePair<String,String>("Producto","Producto.Nombre"),
         new KeyValuePair<String,String>("Clase","Clasificacion.Nombre"),
         new KeyValuePair<String,String>("Cliente","Compania.Nombre"),
         new KeyValuePair<String,String>("Cantidad","Estancia.Cantidad"),
-          new KeyValuePair<String,String>("Almacén","Espacio.Almacen.Nombre"),
-          new KeyValuePair<String,String>("Espacio","Espacio.Nombre"),
+          new KeyValuePair<String,String>("Almacén","Localizacion.Espacio.Almacen.Nombre"),
+                  new KeyValuePair<String,String>("Espacio","Localizacion.Espacio.Nombre"),
 
     };
+
+    private async Task OpenTransaccionEntradaAsync(InventarioItem item)
+    {
+        var transaccion = item.Transacciones?.FirstOrDefault(t => t.Origen == TransactionOrigen.Tarja && t.Movimiento == TransactionMovimiento.Entrada);
+        if (transaccion is null)
+        {
+            return;
+        }
+
+        await transactionDetailOffCanvas.ShowAsync(transaccion);
+    }
+
+    private async Task OpenTarjaAsync(InventarioItem item)
+    {
+        if (item.Tarja is null)
+        {
+            return;
+        }
+
+        await tarjaDetailOffCanvas.ShowAsync(item.Tarja);
+    }
 
     private async Task SelectedInventarioItem(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<InventarioItem> args)
     {
@@ -558,8 +597,8 @@
         selectedCompaniaId = inventarioItem.Compania?.Id;
         selectedEmbalajeId = inventarioItem.Identificador?.Embalaje?.Id;
 
-        selectedAlmacenId = inventarioItem.Espacio?.Almacen?.Id;
-        selectedEspacioId = inventarioItem.Espacio?.Id;
+        selectedAlmacenId = inventarioItem.Localizacion?.Espacio?.Almacen?.Id;
+        selectedEspacioId = inventarioItem.Localizacion?.EspacioId;
         espaciosDisponibles = espacios.Where(e => e.Almacen?.Id == selectedAlmacenId && (e.Estado == EspacioEstado.Disponible || e.Id == selectedEspacioId)).ToList();
     }
 
@@ -828,8 +867,8 @@
         var almacenSeleccionado = almacenes.FirstOrDefault(a => a.Id == id);
         espaciosDisponibles = espacios.Where(e => e.Almacen?.Id == id && e.Estado == EspacioEstado.Disponible).ToList();
 
-        inventarioItem.Espacio = null;
-        inventarioItem.EspacioId = null;
+        inventarioItem.Localizacion = null;
+        inventarioItem.LocalizacionId = null;
     }
 
     private void OnEspacioChanged(ChangeEventArgs args)
@@ -837,15 +876,16 @@
         if (args.Value is null || !int.TryParse(args.Value.ToString(), out var id) || id == 0)
         {
             selectedEspacioId = null;
-            inventarioItem.Espacio = null;
-            inventarioItem.EspacioId = null;
+            inventarioItem.Localizacion = null;
+            inventarioItem.LocalizacionId = null;
             return;
         }
 
         selectedEspacioId = id;
         var espacio = espacios.FirstOrDefault(e => e.Id == id);
-        inventarioItem.Espacio = espacio;
-        inventarioItem.EspacioId = id;
+        inventarioItem.Localizacion ??= new Localizacion { Nombre = inventarioItem.Nombre };
+        inventarioItem.Localizacion.EspacioId = id;
+        inventarioItem.Localizacion.Espacio = espacio;
     }
 
     // private async void OnToolbarClicked(ToolbarButtonClickedEventArgs args)

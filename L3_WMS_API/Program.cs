@@ -30,6 +30,7 @@ builder.Services.Configure<OnPremServerSettings>(builder.Configuration.GetSectio
 builder.Services.Configure<FileShareSettings>(builder.Configuration.GetSection("FileShareSettings"));
 
 builder.Services.AddTransient<CloudFileManager>();
+builder.Services.AddScoped<L3_WMS_API.Services.DashboardService>();
 
 var app = builder.Build();
 

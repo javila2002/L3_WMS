@@ -20,13 +20,14 @@ namespace L3_WMS_Models
         public static string FormatFolio(string? nomenclatura, int consecutivo)
             => string.IsNullOrWhiteSpace(nomenclatura)
                 ? consecutivo.ToString("0000")
-                : $"{nomenclatura.Trim()}-{consecutivo:0000}";
+                : $"{nomenclatura.Trim().ToUpperInvariant()}-{consecutivo:0000}";
 
 
     }
 
     public enum TipoOperacionTarja
     {
+
         Entrada,
         Salida
     }

@@ -41,7 +41,7 @@ namespace L3_WMS_API.DBContext
         public DbSet<Embalaje> Embalajes { get; set; } = default!;
 
         public DbSet<InventarioItem> InventarioItems { get; set; } = default!;
-        public DbSet<InventoryItemTransaction> InventoryItemTransactions { get; set; } = default!;
+        public DbSet<InventarioItemTransaction> InventoryItemTransactions { get; set; } = default!;
         public DbSet<InventoryBatchFile> InventoryBatchFiles { get; set; } = default!;
 
 
@@ -53,8 +53,15 @@ namespace L3_WMS_API.DBContext
         public DbSet<Identificador> Identificadores { get; set; } = default!;
         public DbSet<TarjaTipoOperacion> TarjaTipoOperaciones { get; set; } = default!;
         public DbSet<TarjaComments> TarjaComments { get; set; } = default!;
+        public DbSet<TarjaSolicitud> TarjaSolicitudes { get; set; } = default!;
+        public DbSet<TarjaSolicitudEmbarque> TarjaSolicitudEmbarques { get; set; } = default!;
         public DbSet<Espacio> Espacios { get; set; } = default!;
+        public DbSet<Lote> Lotes { get; set; } = default!;
+        public DbSet<DeliveryContext> DeliveryContexts { get; set; } = default!;
         public DbSet<Settings> Settings { get; set; } = default!;
+
+        public DbSet<DeliveryContextInventarioItem> DeliveryContextInventarioItems { get; set; } = default!;
+
 
         public L3_WMSDBContext(DbContextOptions<L3_WMSDBContext> options) : base(options)
         {
@@ -116,20 +123,71 @@ namespace L3_WMS_API.DBContext
                 .HasForeignKey(l => l.EspacioId)
                 .IsRequired(false);
 
-            modelBuilder.Entity<InventarioItem>()
-                .HasOne(ci => ci.Identificador)
-                .WithOne(i => i.InventoryItem)
-                .HasForeignKey<InventarioItem>(ci => ci.IdentificadorId)
+            modelBuilder.Entity<Identificador>()
+                .HasOne(i => i.InventarioItem)
+                .WithMany()
+                .HasForeignKey(i => i.InventarioItemId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.NoAction);
+
+
+            modelBuilder.Entity<Almacen>()
+                .HasMany(a => a.Espacios)
+                .WithOne(e => e.Almacen)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Tarja>()
+                .HasMany(t => t.Deliverables)
+                .WithOne(d => d.Tarja)
+                .HasForeignKey(d => d.TarjaId)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Cascade);
 
-
-            modelBuilder.Entity<InventarioItem>()
-                .HasOne(ci => ci.Espacio)
+            modelBuilder.Entity<DeliveryContext>()
+                .HasOne(d => d.Embarque)
                 .WithMany()
-                .HasForeignKey(ci => ci.EspacioId)
+                .HasForeignKey(d => d.EmbarqueId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<DeliveryContext>()
+                .HasMany(d => d.LoteList)
+                .WithOne(l => l.DeliveryContext)
+                .HasForeignKey(l => l.DeliveryContextId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<DeliveryContextLote>()
+                .HasOne(l => l.Lote)
+                .WithMany()
+                .HasForeignKey(l => l.LoteId)
+                .IsRequired(false);
+
+            modelBuilder.Entity<DeliveryContextLote>()
+                .HasMany(l => l.DeliveryContextInventarioItems)
+                .WithOne(i => i.DeliveryContextLote)
+                .HasForeignKey(i => i.DeliveryContextLoteId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<DeliveryContextInventarioItem>()
+                .HasOne(i => i.InventarioItem)
+                .WithMany()
+                .HasForeignKey(i => i.InventarioItemId)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<InventarioItem>()
+                .HasOne(ci => ci.Localizacion)
+                .WithOne()
+                .HasForeignKey<InventarioItem>(ci => ci.LocalizacionId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Tarja>()
+                .HasMany(t => t.Deliverables)
+                .WithOne(d => d.Tarja)
+                .HasForeignKey(d => d.TarjaId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<InventarioItem>()
                 .HasOne<Estancia>(i => i.Estancia)
@@ -159,11 +217,30 @@ namespace L3_WMS_API.DBContext
             modelBuilder.Entity<Identificador>()
                 .HasOne<Embalaje>(i => i.Embalaje);
 
+            modelBuilder.Entity<InventarioItem>()
+                .HasOne(i => i.CargoItem).WithMany().HasForeignKey(i => i.CargoItemId).IsRequired(false).OnDelete(DeleteBehavior.NoAction);
 
+            modelBuilder.Entity<InventarioItem>()
+                .HasOne(i => i.Tarja).WithMany().HasForeignKey(i => i.TarjaId).IsRequired(false).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Identificador>()
+                .HasOne(i => i.Embarque).WithMany().HasForeignKey(i => i.EmbarqueId).IsRequired(false).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Identificador>()
+                .HasOne(i => i.Lote).WithMany().HasForeignKey(i => i.LoteId).IsRequired(false).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Lote>()
+                .HasOne(l => l.Embarque).WithMany(e => e.Lotes).HasForeignKey(l => l.EmbarqueId).IsRequired(false).OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<CargoItem>()
+                .HasOne(c => c.Lote).WithMany(l => l.CargoItems).HasForeignKey(c => c.LoteId).IsRequired(false).OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<Estancia>()
             .Property(e => e.Tiempo)
             .HasComputedColumnSql("DATEDIFF(day, [FechaIngreso], [FechaEgreso])", stored: false);
+
+            modelBuilder.Entity<InventarioItem>()
+                .HasMany(i => i.Transacciones).WithOne(t => t.InventarioItem).HasForeignKey(t => t.InventarioItemId).IsRequired(false).OnDelete(DeleteBehavior.NoAction);
 
 
 
@@ -220,6 +297,14 @@ namespace L3_WMS_API.DBContext
                 .Property(t => t.Creada)
                 .HasDefaultValueSql("GETDATE()");
 
+            modelBuilder.Entity<TarjaSolicitud>().HasOne(s => s.Clasificacion).WithMany().HasForeignKey(s => s.ClasificacionId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<TarjaSolicitud>().HasOne(s => s.Producto).WithMany().HasForeignKey(s => s.ProductoId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<TarjaSolicitud>().HasOne(s => s.Compania).WithMany().HasForeignKey(s => s.CompaniaId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<TarjaSolicitud>().HasOne(s => s.Vehiculo).WithMany().HasForeignKey(s => s.VehiculoId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<TarjaSolicitud>().HasOne(s => s.CreadaPor).WithMany().HasForeignKey(s => s.CreadaPorId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<TarjaSolicitud>().HasOne(s => s.Tarja).WithMany().HasForeignKey(s => s.TarjaId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<TarjaSolicitud>().HasMany(s => s.Embarques).WithOne(e => e.TarjaSolicitud).HasForeignKey(e => e.TarjaSolicitudId).OnDelete(DeleteBehavior.Cascade);
+
             modelBuilder.Entity<TarjaComments>()
                 .HasOne(c => c.Tarja)
                 .WithMany(t => t.Comentarios)
@@ -234,49 +319,11 @@ namespace L3_WMS_API.DBContext
                 .IsRequired(true)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<Tarja>()                    
-                .HasMany(t => t.StageAudits)            
-                .WithOne()
-                .HasForeignKey(sa => sa.EnitityKey)
-                .OnDelete(DeleteBehavior.Cascade);
-
-           
-
             modelBuilder.Entity<UploadedFile>()
                 .HasOne(t => t.Tarja)
                 .WithMany(f => f.Documentos)
                 .HasForeignKey(t => t.TarjaId)
                 .IsRequired();
-
-
-            //modelBuilder.Entity<Tarja>()
-            //   .HasMany(t=>t.Embarques)
-            //    .WithOne(e=>(Tarja)e.Parent!)
-            //    .HasForeignKey(e=>e.ParentId)
-            //    .OnDelete(DeleteBehavior.Cascade);
-
-
-
-
-
-
-            //modelBuilder.Entity<Embarque>()
-            //    .HasMany(c => c.CargoItems)
-            //    .WithOne(c => c.Embarque)
-            //    .HasForeignKey(e => e.EmbarqueId)
-            //    .OnDelete(DeleteBehavior.Cascade);
-
-
-            //modelBuilder.Entity<CargoItem>()
-            //    .HasOne(ci=> ci.Identificador)
-            //    .WithOne(i=>(CargoItem)i.Parent!)
-            //    .OnDelete(DeleteBehavior.Cascade);
-
-
-            //modelBuilder.Entity<CargoItem>()
-            //    .HasOne(ci => ci.Localizacion)
-            //    .WithOne(i => (CargoItem)i.Parent!)
-            //    .OnDelete(DeleteBehavior.Cascade);
 
 
             modelBuilder.Entity<CargoItem>()
@@ -286,11 +333,28 @@ namespace L3_WMS_API.DBContext
                 .IsRequired();
 
             modelBuilder.Entity<CargoItem>()
-                .HasOne(ci => ci.InventoryItemTransaction)
+                .HasOne(i => i.Identificador)
                 .WithMany()
-                .HasForeignKey(ci => ci.InventoryItemTransactionId)
+                .HasForeignKey(i => i.IdentificadorId)  
+                .IsRequired(false);
+
+
+
+          modelBuilder.Entity<DeliveryContextLote>()
+                .HasMany(l => l.DeliveryContextInventarioItems)
+                .WithOne(i => i.DeliveryContextLote)
+                .HasForeignKey(i => i.DeliveryContextLoteId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Cascade);
+
+
+            modelBuilder.Entity<DeliveryContextInventarioItem>()
+                .HasOne(i => i.InventarioItem)
+                .WithOne()
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.NoAction);
-                
+
+
 
 
         }

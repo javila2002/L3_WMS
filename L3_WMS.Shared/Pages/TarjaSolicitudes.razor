@@ -1,0 +1,687 @@
+@page "/tarjasolicitud"
+@layout Layout.MainLayout
+@using L3_WMS.Shared.Services;
+@using L3_WMS_Models;
+@using L3_WMS_Models.Notifications
+@using L3_WMS.Shared.Components;
+@using BlazorBootstrap;
+@using BlazorColumnGridAdvWorks.BlazorBootstrap;
+@using L3_WMS.Shared.Components.AdvWorksToolBar;
+@using System.Globalization;
+@using L3_WMS.Shared.Code
+
+@inject ITarjaSolicitudService SolicitudService
+@inject ICompaniaService CompaniaService
+@inject IVehiculosService VehiculosService
+@inject IInventarioItemsService InventarioItemsService
+@inject IProductosService ProductosService
+@inject IClasificacionService ClasificacionService
+@inject IUsuariosService UsuariosService
+@inject INotificationManagement NotificationManagement
+@inject L3_WMS.Shared.Code.UserSession userSession
+@inject L3_WMS.Shared.Code.EmailService emailService
+
+<PageTitle>Logistica 3 - Solicitud de Tarja</PageTitle>
+
+<Toasts class="p-3" Messages="validationMessages" AutoHide="true" Delay="5000" Placement="BlazorBootstrap.ToastsPlacement.TopRight" />
+
+<div class="d-flex container-fluid container-responsive p-1 flex-column aw-fill-height">
+    <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
+    <TarjaWorkflowOffCanvas @ref="workflowOffCanvas" Title="@wfTitle" AcceptText="@wfAcceptText" AllowReject="false"
+                            ConfirmMessage="@wfConfirmMessage"
+                            Folio="@solicitud.Nombre" TipoOperacion="Solicitud de Tarja" Clasificacion="@solicitud.Clasificacion?.Nombre"
+                            Producto="@solicitud.Producto?.Nombre" PesoTotal="-" BultosTotales="@solicitud.Embarques.Count.ToString()"
+                            OnAccept="OnWorkflowAccepted" />
+
+    <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected">
+
+        <ContentList>
+            <ADVWrksGrid NameGrid="GrdTarjaSolicitud"
+                         Entity="new TarjaSolicitud()"
+                         Service="SolicitudService"
+                         Columns="@columnsDefinition"
+                         TItem="TarjaSolicitud"
+                         OnRowSelection="@SelectedSolicitud">
+            </ADVWrksGrid>
+        </ContentList>
+
+        <ContentView>
+            <AdvWrksViewer TItem="TarjaSolicitud" Data="solicitud" @ref="viewer" DataChanged="@DataSolicitudChanged">
+                <div class="aw-section">
+                    <div class="aw-section-view-title"><p>Información General</p></div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Solicitud:</p>
+                            <span class="aw-imageconfig aw-imageconfig-identificador">@context.Nombre</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Estado:</p>
+                            <span class="aw-imageconfig aw-imageconfig-estado">@context.Status</span>
+                        </div>
+                    </div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Fecha Creación:</p>
+                            <span class="aw-imageconfig aw-imageconfig-tiempo">@context.Creada.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Creada Por:</p>
+                            <span class="aw-imageconfig aw-imageconfig-user_main">@context.CreadaPor?.NombreCompleto</span>
+                        </div>
+                    </div>
+                    <div class="aw-field">
+                        <p>Descripción:</p>
+                        <span>@context.Descripcion</span>
+                    </div>
+                    <div class="aw-field">
+                        <p>Número de Tarja generada:</p>
+                        <span class="aw-imageconfig aw-imageconfig-identificador">@context.NumeroTarja</span>
+                    </div>
+                </div>
+
+                <div class="aw-section">
+                    <div class="aw-section-view-title"><p>Clasificación y Producto</p></div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Clasificación:</p>
+                            <span class="aw-imageconfig aw-imageconfig-Clasification">@context.Clasificacion?.Nombre</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Producto:</p>
+                            <span class="aw-imageconfig aw-imageconfig-Producto">@context.Producto?.Nombre</span>
+                        </div>
+                    </div>
+                    <div class="aw-field">
+                        <p>Cliente (dueño de la carga):</p>
+                        <span class="aw-imageconfig aw-imageconfig-compania">@context.Compania?.Nombre</span>
+                    </div>
+                </div>
+
+                <div class="aw-section">
+                    <div class="aw-section-view-title"><p>Transporte y Maniobra</p></div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Tipo de Transporte:</p>
+                            <span>@context.TipoTransporte</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Transporte:</p>
+                            <span>@context.Vehiculo?.Placas @context.Vehiculo?.Nombre</span>
+                        </div>
+                    </div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Fecha/Hora Inicio:</p>
+                            <span class="aw-imageconfig aw-imageconfig-tiempo">@context.FechaHoraInicio.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Fecha/Hora Término:</p>
+                            <span class="aw-imageconfig aw-imageconfig-tiempo">@context.FechaHoraTermino.ToString("dd-MMMM-yyyy HH:mm tt", CultureInfo.GetCultureInfo("es-MX"))</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="aw-section">
+                    <div class="aw-section-view-title"><p>Embarques y Lotes</p></div>
+                    @if (context.Embarques.Count == 0)
+                    {
+                        <p class="text-muted">Sin embarques</p>
+                    }
+                    @foreach (var e in context.Embarques)
+                    {
+                        @EmbarqueBlock(e, false)
+                    }
+                </div>
+            </AdvWrksViewer>
+        </ContentView>
+
+        <ContentEdit>
+            <AdvWrksEditer @ref="editer" TItem="TarjaSolicitud" Data="solicitud" Service="SolicitudService" OnSuccessfulSave="SuccessfulSave"
+                           SavingMessage="Guardando la solicitud de tarja, espera un momento por favor .."
+                           FailedMessage="Existió un problema al guardar la solicitud, contacta al departamento de Administración de Inventarios o IT"
+                           SavedMessage="La solicitud se ha guardado exitosamente, podrás revisarla, editarla o enviarla al tarjador">
+                <div class="aw-section">
+                    <div class="aw-section-view-title"><p>Información General</p></div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Estado:</p>
+                            <input type="text" class="form-control aw-imageconfig aw-imageconfig-estado" value="@solicitud.Status" readonly disabled />
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Número de Tarja generada:</p>
+                            <input type="text" class="form-control aw-imageconfig aw-imageconfig-identificador" value="@solicitud.NumeroTarja" readonly disabled />
+                        </div>
+                    </div>
+                    <div class="aw-field">
+                        <p>Descripción de la solicitud:</p>
+                        <textarea class="form-control" rows="3" @bind="solicitud.Descripcion" @bind:event="oninput"></textarea>
+                    </div>
+                </div>
+
+                <div class="aw-section">
+                    <div class="aw-section-view-title"><p>Clasificación, Producto y Cliente</p></div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Clasificación:</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-Clasification" @onchange="OnClasificacionChanged">
+                                <option value="0">-- Selecciona Clasificación --</option>
+                                @foreach (var c in clasificaciones)
+                                {
+                                    <option value="@c.Id" selected="@(solicitud.ClasificacionId == c.Id)">@c.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Producto:</p>
+                            <select class="form-control aw-imageconfig aw-imageconfig-Producto" @onchange="OnProductoChanged">
+                                <option value="0">-- Selecciona Producto --</option>
+                                @foreach (var p in ProductosFiltrados)
+                                {
+                                    <option value="@p.Id" selected="@(solicitud.ProductoId == p.Id)">@p.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="aw-field">
+                        <p>Cliente (dueño de la carga):</p>
+                        <select class="form-control aw-imageconfig aw-imageconfig-compania" @onchange="OnCompaniaChanged">
+                            <option value="0">-- Selecciona Cliente --</option>
+                            @foreach (var c in companias)
+                            {
+                                <option value="@c.Id" selected="@(solicitud.CompaniaId == c.Id)">@c.Nombre</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="aw-section">
+                    <div class="aw-section-view-title"><p>Transporte y Maniobra</p></div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Tipo de Transporte:</p>
+                            <select class="form-control" @bind="solicitud.TipoTransporte">
+                                <option value="">-- Selecciona el tipo de transporte --</option>
+                                @foreach (var t in tiposTransporte)
+                                {
+                                    <option value="@t">@t</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Transporte (Vehículo):</p>
+                            <select class="form-control" @onchange="OnVehiculoChanged">
+                                <option value="0">-- Selecciona Transporte --</option>
+                                @foreach (var v in vehiculos)
+                                {
+                                    <option value="@v.Id" selected="@(solicitud.VehiculoId == v.Id)">@v.Placas - @v.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="aw-holder-row">
+                        <div class="aw-holder-col">
+                            <p>Fecha/Hora Inicio de Maniobra:</p>
+                            <input type="datetime-local" class="form-control aw-imageconfig aw-imageconfig-tiempo" @bind="solicitud.FechaHoraInicio" />
+                        </div>
+                        <div class="aw-holder-col">
+                            <p>Fecha/Hora Término de Maniobra:</p>
+                            <input type="datetime-local" class="form-control aw-imageconfig aw-imageconfig-tiempo" @bind="solicitud.FechaHoraTermino" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="aw-section">
+                    <div class="aw-section-view-title"><p>Embarques y Lotes</p></div>
+                    <div class="mb-2">
+                        <button type="button" class="btn btn-sm btn-primary" @onclick="OpenEmbarqueSelector">Seleccionar Embarque / Lotes</button>
+                    </div>
+                    @if (solicitud.Embarques.Count == 0)
+                    {
+                        <p class="text-muted">Sin embarques agregados</p>
+                    }
+                    @foreach (var e in solicitud.Embarques)
+                    {
+                        @EmbarqueBlock(e, true)
+                    }
+                </div>
+            </AdvWrksEditer>
+        </ContentEdit>
+    </AdvWrksTabber>
+
+    <TarjaSolicitudEmbarqueOffCanvas @ref="embarqueOffCanvas" Items="inventario" OnSelected="OnEmbarqueSelected" />
+</div>
+
+@code {
+    private TarjaSolicitud solicitud = new();
+    private AdvWrksTabber tabber = default!;
+    private AdvWrksViewer<TarjaSolicitud> viewer = default!;
+    private AdvWrksEditer<TarjaSolicitud> editer = default!;
+    private TarjaWorkflowOffCanvas workflowOffCanvas = default!;
+
+    private List<BlazorBootstrap.ToastMessage> validationMessages = new();
+    private List<Clasificacion> clasificaciones = new();
+    private List<Producto> productos = new();
+    private List<Compania> companias = new();
+    private List<Vehiculo> vehiculos = new();
+    private readonly string[] tiposTransporte = ["Camión", "Tráiler", "Contenedor", "Caja seca", "Ferrocarril"];
+
+    private TarjaSolicitudEmbarqueOffCanvas embarqueOffCanvas = default!;
+    private List<InventarioItem> inventario = new();
+    private readonly HashSet<string> expanded = new();
+    private string roleName = string.Empty;
+    private string wfAction = string.Empty;
+    private string wfTitle = string.Empty;
+    private string wfAcceptText = "Enviar";
+    private string wfConfirmMessage => wfAction == "generate"
+        ? "Se generará la tarja de salida a partir de esta solicitud. ¿Deseas continuar?"
+        : string.Empty;
+
+    private IEnumerable<Producto> ProductosFiltrados => solicitud.ClasificacionId == 0
+        ? productos
+        : productos.Where(p => p.Clasificaciones?.Any(c => c.Id == solicitud.ClasificacionId) == true);
+
+    private List<KeyValuePair<String, String>> columnsDefinition = new()
+    {
+        new KeyValuePair<String,String>("Folio","Id"),
+        new KeyValuePair<String,String>("Solicitud","Nombre"),
+        new KeyValuePair<String,String>("Estado","Status"),
+        new KeyValuePair<String,String>("Cliente","Compania.Nombre"),
+        new KeyValuePair<String,String>("Producto","Producto.Nombre"),
+        new KeyValuePair<String,String>("Tarja Generada","NumeroTarja"),
+        new KeyValuePair<String,String>("Fecha Inicio","FechaHoraInicio"),
+        new KeyValuePair<String,String>("Creada","Creada"),
+    };
+
+    private List<ToolbarButton> toolbarButtons =
+    [
+        new ToolbarButton { ButtonId = "add", Text = "Agregar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-AddIcon", IsEnabled = true },
+        new ToolbarButton { ButtonId = "update", Text = "Actualizar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "edit", Text = "Editar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-EditIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "send", Text = "Enviar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "generate", Text = "Generar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-ActualizarIcon", IsEnabled = false },
+        new ToolbarButton { ButtonId = "cancel", Text = "Regresar", CssClass = "advwrks-toolbar-extra", CssIconClass = "aw-imageconfig-CancelIcon", IsEnabled = false }
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (int.TryParse(await userSession.GetUserID(), out var uid) && uid > 0)
+            {
+                var me = await UsuariosService.GetUsuario(uid);
+                var freshRole = me?.Rol?.Nombre;
+                if (!string.IsNullOrWhiteSpace(freshRole))
+                {
+                    await userSession.UpdateRoleNameAsync(freshRole);
+                }
+            }
+        }
+        catch { }
+        roleName = (await userSession.GetRoleName() ?? string.Empty).Trim().ToUpperInvariant();
+        try { await SolicitudService.SincronizarAsync(); } catch { }
+        SetToolbarState(AdvWrksTabber.TabType.list);
+    }
+
+    private WorkflowRoles CurrentRoles => new(roleName);
+
+    private record WorkflowRoles(string Role)
+    {
+        private static string Norm(string? s) => (s ?? string.Empty).Replace("_", string.Empty).Replace(" ", string.Empty).Trim().ToUpperInvariant();
+        public bool IsAdmin => Norm(Role) == "ADMINISTRADOR";
+        public bool Is(params string[] roles) => IsAdmin || roles.Any(r => Norm(r) == Norm(Role));
+    }
+
+    private bool CanCreate => CurrentRoles.Is("Inventario_Administrador");
+
+    private async Task SelectedSolicitud(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<TarjaSolicitud> args)
+    {
+        if (inventario.Count == 0) await LoadInventarioAsync();
+        expanded.Clear();
+        var detalle = args.Item?.Id is int id ? await SolicitudService.GetByIdAsync(id) : null;
+        await viewer.SetData(detalle ?? args.Item);
+        SetToolbarState(AdvWrksTabber.TabType.view);
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = args.Item, tabType = AdvWrksTabber.TabType.view });
+    }
+
+    protected void DataSolicitudChanged(TarjaSolicitud loaded)
+    {
+        solicitud = loaded;
+        solicitud.Embarques ??= new();
+    }
+
+    private async Task NewSolicitud()
+    {
+        solicitud = new TarjaSolicitud();
+        if (int.TryParse(await userSession.GetUserID(), out var uid) && uid > 0)
+        {
+            solicitud.CreadaPorId = uid;
+        }
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = solicitud, tabType = AdvWrksTabber.TabType.edit });
+    }
+
+    public async Task TabSelected(AdvWrksTabber.AdvWrksTabberEventArs args)
+    {
+        if (args.tabType == AdvWrksTabber.TabType.edit)
+        {
+            clasificaciones = await ClasificacionService.GetAllRecordsAsync() ?? new();
+            productos = await ProductosService.GetAllRecordsAsync() ?? new();
+            companias = (await CompaniaService.GetAllRecordsAsync())?.ToList() ?? new();
+            vehiculos = (await VehiculosService.GetAllRecordsAsync())?.ToList() ?? new();
+            if (inventario.Count == 0) await LoadInventarioAsync();
+            StateHasChanged();
+        }
+    }
+
+    private void OnClasificacionChanged(ChangeEventArgs e)
+    {
+        int.TryParse(e.Value?.ToString(), out var id);
+        solicitud.ClasificacionId = id;
+        solicitud.Clasificacion = clasificaciones.FirstOrDefault(c => c.Id == id);
+        if (solicitud.ProductoId != 0 && !ProductosFiltrados.Any(p => p.Id == solicitud.ProductoId))
+        {
+            solicitud.ProductoId = 0;
+            solicitud.Producto = null;
+        }
+    }
+
+    private void OnProductoChanged(ChangeEventArgs e)
+    {
+        int.TryParse(e.Value?.ToString(), out var id);
+        solicitud.ProductoId = id;
+        solicitud.Producto = productos.FirstOrDefault(p => p.Id == id);
+    }
+
+    private void OnCompaniaChanged(ChangeEventArgs e)
+    {
+        int.TryParse(e.Value?.ToString(), out var id);
+        solicitud.CompaniaId = id;
+        solicitud.Compania = companias.FirstOrDefault(c => c.Id == id);
+    }
+
+    private void OnVehiculoChanged(ChangeEventArgs e)
+    {
+        int.TryParse(e.Value?.ToString(), out var id);
+        solicitud.VehiculoId = id;
+        solicitud.Vehiculo = vehiculos.FirstOrDefault(v => v.Id == id);
+    }
+
+    private async Task OpenEmbarqueSelector()
+    {
+        if (inventario.Count == 0) await LoadInventarioAsync();
+        var usados = solicitud.Embarques.Select(e => e.Nombre).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        embarqueOffCanvas.Items = inventario
+            .Where(i => (solicitud.CompaniaId <= 0 || i.CompaniaId == solicitud.CompaniaId)
+                     && (solicitud.ProductoId <= 0 || i.ProductoId == solicitud.ProductoId)
+                     && !usados.Contains(i.Identificador?.Embarque?.Nombre?.Trim() ?? string.Empty))
+            .ToList();
+        await embarqueOffCanvas.ShowAsync();
+    }
+
+    private Task OnEmbarqueSelected(TarjaSolicitudEmbarque selected)
+    {
+        solicitud.Embarques.Add(selected);
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private void RemoveEmbarque(TarjaSolicitudEmbarque e) => solicitud.Embarques.Remove(e);
+
+    private async Task LoadInventarioAsync()
+    {
+        try { inventario = await InventarioItemsService.GetAllRecordsAsync() ?? new(); }
+        catch { inventario = new(); }
+    }
+
+    private void ToggleKey(string key)
+    {
+        if (!expanded.Remove(key)) expanded.Add(key);
+    }
+
+    private async Task ToggleKeyAsync(string key)
+    {
+        if (inventario.Count == 0) await LoadInventarioAsync();
+        ToggleKey(key);
+    }
+
+    private List<InventarioItem> BultosDe(string embarque, string lote) => inventario
+        .Where(i => string.Equals(i.Identificador?.Embarque?.Nombre?.Trim(), embarque, StringComparison.OrdinalIgnoreCase)
+                 && string.Equals(i.Identificador?.Lote?.Nombre?.Trim() ?? string.Empty, lote, StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
+    private RenderFragment EmbarqueBlock(TarjaSolicitudEmbarque e, bool editable) => @<div class="mb-2" style="border-bottom:1px solid #e3d9ea;padding-bottom:6px">
+        <div style="display:flex;align-items:center;gap:8px">
+            <b style="color:#3a9bc1">Embarque:</b> <span>@e.Nombre</span>
+            @if (editable)
+            {
+                <button type="button" class="btn btn-sm btn-outline-danger ms-auto" @onclick="() => RemoveEmbarque(e)">Quitar</button>
+            }
+        </div>
+        @foreach (var lote in (e.Lotes ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var key = $"{e.Nombre}|{lote}";
+            var open = expanded.Contains(key);
+            <div style="margin-left:16px">
+                <a href="javascript:void(0)" style="text-decoration:none" @onclick="() => ToggleKeyAsync(key)" @onclick:preventDefault>
+                    @(open ? "?" : "?") <b style="color:#3a9bc1">Lote:</b> @lote
+                </a>
+                @if (open)
+                {
+                    var bultos = BultosDe(e.Nombre, lote);
+                    @if (bultos.Count == 0)
+                    {
+                        <p class="text-muted" style="margin-left:16px">Sin bultos en inventario</p>
+                    }
+                    else
+                    {
+                        <table class="table table-sm" style="margin-left:16px;font-size:.85em">
+                            <thead><tr><th>Bulto</th><th>Código</th><th>Peso</th><th>Espacio</th></tr></thead>
+                            <tbody>
+                                @foreach (var b in bultos)
+                                {
+                                    <tr>
+                                        <td>@b.Nombre</td>
+                                        <td>@b.Identificador?.Codigo</td>
+                                        <td>@b.Identificador?.Peso.ToString("N2")</td>
+                                        <td>@b.Localizacion?.Espacio?.Nombre</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                }
+            </div>
+        }
+    </div>;
+
+    private bool ValidateRequiredFields()
+    {
+        var missing = new List<string>();
+        if (string.IsNullOrWhiteSpace(solicitud.Descripcion)) missing.Add("Descripción");
+        if (solicitud.ClasificacionId <= 0) missing.Add("Clasificación");
+        if (solicitud.ProductoId <= 0) missing.Add("Producto");
+        if (solicitud.CompaniaId <= 0) missing.Add("Cliente");
+        if (string.IsNullOrWhiteSpace(solicitud.TipoTransporte)) missing.Add("Tipo de transporte");
+        if (solicitud.VehiculoId <= 0) missing.Add("Transporte");
+        if (solicitud.Embarques.Count == 0) missing.Add("Embarques");
+        if (solicitud.FechaHoraTermino < solicitud.FechaHoraInicio) missing.Add("Fecha de término posterior al inicio");
+        if (missing.Count == 0) return true;
+
+        validationMessages.Add(new BlazorBootstrap.ToastMessage
+        {
+            Type = BlazorBootstrap.ToastType.Warning,
+            Title = "Campos requeridos",
+            Message = "Revisa los siguientes campos: " + string.Join(", ", missing) + "."
+        });
+        StateHasChanged();
+        return false;
+    }
+
+    private async Task DoSave()
+    {
+        if (!ValidateRequiredFields()) return;
+        if (solicitud.Id is null)
+        {
+            if (!int.TryParse(await userSession.GetUserID(), out var uid) || uid <= 0)
+            {
+                validationMessages.Add(new BlazorBootstrap.ToastMessage
+                {
+                    Type = BlazorBootstrap.ToastType.Danger,
+                    Title = "Sesión inválida",
+                    Message = "No se pudo identificar al usuario. Inicia sesión nuevamente."
+                });
+                return;
+            }
+            solicitud.CreadaPorId = uid;
+            solicitud.CreadaPor = null;
+        }
+        await editer.DoSave();
+    }
+
+    private async Task SuccessfulSave()
+    {
+        await viewer.SetData(solicitud);
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = solicitud, tabType = AdvWrksTabber.TabType.view });
+        SetToolbarState(AdvWrksTabber.TabType.view);
+    }
+
+    private bool CanModify => solicitud?.Id is null || solicitud.Status == TarjaSolicitudEstados.Inicializada;
+
+    private async Task OnToolbarButtonClicked(ToolbarButton button)
+    {
+        switch (button.ButtonId)
+        {
+            case "add":
+                await NewSolicitud();
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                break;
+            case "update":
+                await DoSave();
+                break;
+            case "edit":
+                if (!CanModify) break;
+                SetToolbarState(AdvWrksTabber.TabType.edit);
+                await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = solicitud, tabType = AdvWrksTabber.TabType.edit });
+                break;
+            case "send":
+            case "generate":
+                wfAction = button.ButtonId;
+                wfTitle = wfAction == "send" ? "Enviar Solicitud de Tarja" : "Generar Tarja / Entrega";
+                wfAcceptText = wfAction == "send" ? "Enviar" : "Generar";
+                StateHasChanged();
+                await workflowOffCanvas.ShowAsync();
+                break;
+            case "cancel":
+                SetToolbarState(AdvWrksTabber.TabType.list);
+                await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = solicitud, tabType = AdvWrksTabber.TabType.list });
+                break;
+        }
+    }
+
+    private void SetToolbarState(AdvWrksTabber.TabType mode)
+    {
+        if (mode == AdvWrksTabber.TabType.edit)
+        {
+            UpdateButton("add", false);
+            UpdateButton("update", true);
+            UpdateButton("edit", false);
+            UpdateButton("send", false);
+            UpdateButton("generate", false);
+            UpdateButton("cancel", true);
+            return;
+        }
+
+        if (mode == AdvWrksTabber.TabType.list)
+        {
+            UpdateButton("add", CanCreate);
+            UpdateButton("update", false);
+            UpdateButton("edit", false);
+            UpdateButton("send", false);
+            UpdateButton("generate", false);
+            UpdateButton("cancel", false);
+            return;
+        }
+
+        var hasItem = solicitud?.Id != null;
+        UpdateButton("add", CanCreate);
+        UpdateButton("update", false);
+        UpdateButton("edit", hasItem && CanModify && CanCreate);
+        UpdateButton("send", hasItem && solicitud!.Status == TarjaSolicitudEstados.Inicializada && CanCreate);
+        UpdateButton("generate", hasItem && solicitud!.Status == TarjaSolicitudEstados.Enviada && CurrentRoles.Is("Tarjador"));
+        UpdateButton("cancel", true);
+    }
+
+    private void UpdateButton(string buttonId, bool isEnabled)
+    {
+        var button = toolbarButtons.FirstOrDefault(b => b.ButtonId == buttonId);
+        if (button is not null)
+        {
+            button.IsEnabled = isEnabled;
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnWorkflowAccepted((string Observaciones, bool Rejected) result)
+    {
+        if (solicitud?.Id is not int id) return;
+
+        string title;
+        string body;
+        string[] roles;
+
+        if (wfAction == "send")
+        {
+            if (!await SolicitudService.EnviarAsync(id))
+            {
+                ShowError("No se pudo enviar la solicitud.");
+                return;
+            }
+            title = $"Solicitud {solicitud.Nombre} enviada";
+            body = $"La solicitud de tarja {solicitud.Nombre} está lista para generarse. {result.Observaciones}";
+            roles = ["Tarjador"];
+        }
+        else
+        {
+            int.TryParse(await userSession.GetUserID(), out var uid);
+            TarjaSolicitud? generada = null;
+            try { generada = await SolicitudService.GenerarAsync(id, uid > 0 ? uid : null); } catch { }
+            if (generada is null)
+            {
+                ShowError("No se pudo generar la tarja. Verifica que el transporte tenga transportista con operadores y que exista un tipo de operación de Salida.");
+                return;
+            }
+            title = $"Tarja {generada.NumeroTarja} generada";
+            body = $"La solicitud {generada.Nombre} generó la tarja {generada.NumeroTarja}. {result.Observaciones}";
+            roles = ["Administrador", "Inventario_Administrador"];
+        }
+
+        await NotifyRolesAsync(roles, title, body);
+
+        SetToolbarState(AdvWrksTabber.TabType.list);
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = solicitud, tabType = AdvWrksTabber.TabType.list });
+    }
+
+    private void ShowError(string message)
+    {
+        validationMessages.Add(new BlazorBootstrap.ToastMessage
+        {
+            Type = BlazorBootstrap.ToastType.Danger,
+            Title = "Solicitud de Tarja",
+            Message = message
+        });
+        StateHasChanged();
+    }
+
+    private async Task NotifyRolesAsync(string[] roles, string title, string body)
+    {
+        List<Usuario> users = new();
+        try { users = (await UsuariosService.GetAllRecordsAsync() ?? new()).ToList(); } catch { }
+        foreach (var role in roles)
+        {
+            try { await NotificationManagement.SendNotificationToUserAsync(new NotificationProperties { ToRole = role, Title = title, Message = body }); } catch { }
+            var to = users.Where(u => string.Equals(u.Rol?.Nombre, role, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(u.Email)).Select(u => u.Email!).ToList();
+            if (to.Count > 0)
+            {
+                try { await emailService.SendEmailAsync(new MessageProperties { To = to, Subject = title, Content = body }); } catch { }
+            }
+        }
+    }
+}

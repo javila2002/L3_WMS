@@ -13,24 +13,14 @@ namespace L3_WMS_Models
         [NotMapped]
         public override string? EnitityType { get; set; } = "PRIVILEGE"!;
 
-        [MaxLength(100)]
-        public string Name { get; set; } = string.Empty;
-
+     
         public override string Nombre
-        {
-            get => Name;
-            set => Name = value;
+        { get;set;
         }
 
-        [NotMapped]
-        public string PrivilegeName
-        {
-            get => Name;
-            set => Name = value;
-        }
-
+       
         [MaxLength(100)]
-        public ModuleName ModuleName { get; set; } = ModuleName.Inventario;
+        public ModuleName ModuleName { get; set; } = ModuleName.Tarja_Entry;
         public ModuleType ModuleType { get; set; } = ModuleType.Catalogo;
 
         [MaxLength(100)]
@@ -39,6 +29,12 @@ namespace L3_WMS_Models
         public bool CanCreate { get; set; } = false;
         public bool CanDelete { get; set; } = false;
         public bool CanModify { get; set; } = false;
+        public bool CanRead { get; set; } = false;
+
+
+        public string Workflowstage { get; set; } = string.Empty;
+
+
 
         // Foreign Key to Role (1-to-many relationship)
         public int? RoleId { get; set; }
@@ -46,22 +42,7 @@ namespace L3_WMS_Models
 
     public enum ModuleName
     {
-        Usuarios = 0,
-        Roles = 1,
-        Productos = 2,
-        Inventario = 3,
-        Almacenes = 4,
-        Embalajes = 5,
-        Estados = 6,
-        Tarjas = 7,
-        Transportistas = 8,
-        Areas = 9,
-        Companias = 10,
-        Bahias = 11,
-        Racks = 12,
-        Operadores = 13,
-        Vehiculos = 14,
-        NavMenu = 15
+       Tarja_Entry = 0
     }
 
     public enum ModuleType

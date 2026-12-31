@@ -137,6 +137,15 @@ namespace L3_WMS_API.Controllers
             };
         }
 
+        [HttpGet("con-existencia")]
+        public async Task<ActionResult<IEnumerable<Embarque>>> GetEmbarquesConExistencia()
+        {
+            return await _context.Embarques
+                .AsNoTracking()
+                .Where(e => _context.Lotes.Any(l => l.EmbarqueId == e.Id && l.InventarioItems.Any(i => i.Estancia != null && i.Estancia.Cantidad > 0)))
+                .ToListAsync();
+        }
+
         private bool EmbarqueExists(int id)
         {
             return _context.Embarques.Any(e => e.Id == id);

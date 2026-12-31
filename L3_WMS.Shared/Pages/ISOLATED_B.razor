@@ -17,6 +17,21 @@
 @inject IVehiculosService VehiculosService
 @inject IProductosService ProductosService
 
+
+
+<div class="cointainer flex-row">
+
+    <span id="doc-icon" class="flex-container flex-column">
+       test
+    </span>
+
+    <span class="flex-container flex-column">
+        Data2
+    </span>
+
+</div>
+
+
 <button class="btn btn-primary mb-3" @onclick="CreateSampleTarjaAsync">Crear Tarja de Prueba</button>
 
 <AdvWrksListHierarchy
@@ -104,11 +119,18 @@
                 {
                     IdEmbarque = "000-12",
                     Nombre = "Embarque Programado para el mes de Mayo",
-                    CargoItems =
+                    Lotes =
                     [
-                        CreateCargoItem("CARGO-001", "ID-001", 1, 23, 12),
-                        CreateCargoItem("CARGO-002", "ID-002", 1, 23, 13),
-                        CreateCargoItem("CARGO-003", "ID-003", 1, 24, 14)
+                        new Lote
+                        {
+                            Nombre = "LOTE-001",
+                            CargoItems =
+                            [
+                                CreateCargoItem("CARGO-001", "ID-001", 1, 23, 12),
+                                CreateCargoItem("CARGO-002", "ID-002", 1, 23, 13),
+                                CreateCargoItem("CARGO-003", "ID-003", 1, 24, 14)
+                            ]
+                        }
                     ]
                 }
             ]
@@ -131,14 +153,13 @@
             {
                 Codigo = codigo,
                 EmbalajeId = embalajeId,
-                Embarque = "EMB-001",
-                Lote = "L-001",
+                Embarque = new Embarque { Nombre = "EMB-001" },
+                Lote = new Lote { Nombre = "L-001" },
                 // ParentId = 0,
                 // ParentName = "CARGO_ITEM"
             },
             Localizacion = new Localizacion
             {
-                AlmacenId = almacenId,
                 EspacioId = espacioId,
                 // ParentId = 0,
                 // ParentName = "CARGO_ITEM"

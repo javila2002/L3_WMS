@@ -31,8 +31,8 @@ namespace L3_WMS_Models
         public int Cantidad { get; set; }
 
         [Required]
-        [Range(typeof(decimal), "0.01", "79228162514264337593543950335", ErrorMessage = "Ingresa el Peso del producto a almacenar")]
-        public decimal Peso { get; set; }
+        [Range(0.01, double.MaxValue, ErrorMessage = "Ingresa el peso real del producto")]
+        public float Peso { get; set; }
 
         public int Tiempo { get; set; }
         

@@ -59,9 +59,10 @@
             </div>
         </div>
 
-        <div>
+        <div class="d-flex gap-2">
+        <div style="flex:1 1 0;min-width:0">
             <label class="form-label Title_Text_OffCanvas">Identificador Desde</label>
-            <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+            <div class="input-group" style="width:100%;">
                 <span class="input-group-text bg-white" style="border-right:none;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </span>
@@ -69,14 +70,15 @@
             </div>
         </div>
 
-        <div>
+        <div style="flex:1 1 0;min-width:0">
             <label class="form-label Title_Text_OffCanvas">Identificador Hasta</label>
-            <div class="input-group" style="width:145%;max-width:calc(100% + 2.5em);">
+            <div class="input-group" style="width:100%;">
                 <span class="input-group-text bg-white" style="border-right:none;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#537882" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
                 </span>
                 <InputNumber placeholder="Hasta" class="form-control form-control-sm Inputs_Offcanvas" @bind-Value="formModel.IdentificadorHasta" />
             </div>
+        </div>
         </div>
 
         <div>
@@ -104,8 +106,6 @@
 </EditForm>
 
 @code {
-    private const string DefaultPattern = "SC-###";
-
     private List<Embalaje>? embalajes;
     private List<ItemEstado>? estados;
     private int? selectedEmbalajeId;
@@ -156,7 +156,7 @@
 
     private void ResetForm()
     {
-        formModel = new MacroVolumenForm { Pattern = DefaultPattern };
+        formModel = new MacroVolumenForm();
         editContext = new EditContext(formModel);
         selectedEmbalajeId = null;
         selectedEstadoId = null;
@@ -183,15 +183,17 @@
 
         for (var current = desde; current <= hasta; current++)
         {
+            var nombre = formModel.FormatNombre(current);
             items.Add(new CargoItem
             {
-                Nombre = formModel.Template,
+                Nombre = nombre,
                 Estado = formModel.Estado,
                 EstadoId = formModel.EstadoId,
                 Identificador = new Identificador
                 {
+                    Nombre = nombre,
                     Codigo = current.ToString(),
-                    Lote = formModel.Lote,
+                    Lote = new Lote { Nombre = formModel.Lote ?? string.Empty },
                     Peso = formModel.Peso ?? 0,
                     EmbalajeId = formModel.EmbalajeId,
                     Embalaje = formModel.Embalaje

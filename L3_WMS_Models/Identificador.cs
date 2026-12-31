@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace L3_WMS_Models
@@ -13,7 +14,6 @@ namespace L3_WMS_Models
         [Key]
         public override int? Id { get; set; } = null!;
         public override string Nombre { get; set; } = string.Empty;
-        public InventarioItem? InventoryItem { get; set; }
 
 
         [NotMapped]
@@ -26,29 +26,18 @@ namespace L3_WMS_Models
         public int? EmbalajeId { get; set; } = null!;
         public Embalaje? Embalaje { get; set; }
 
-        public string Embarque { get; set; } = string.Empty;
+        public Embarque? Embarque { get; set; } = null;
+        public int? EmbarqueId { get; set; }
 
-        public string Lote { get; set; } = string.Empty;
+        public Lote? Lote { get; set; } = null;
+        public int? LoteId { get; set; }
+
+
+        public int ? CargoItemId { get; set; } = null;
+        public CargoItem? CargoItem { get; set; } = null;
+        public int? InventarioItemId { get; set; }
+        public InventarioItem? InventarioItem { get; set; }
 
         public float Peso { get; set; }
-
-
-        //#region "Utilizaremos esta defnicion del padre para el CARGOITEM Parent ,eventualmente cambiaremos el InventoryITem Tmabien"
-            
-
-
-        //public int ParentId { get; set; }
-
-        //private string parentName = string.Empty;
-        //public string ParentName
-        //{
-        //    get => Parent?.EnitityType ?? parentName;
-        //    set => parentName = value;
-        //}
-
-        //[NotMapped]
-        //public Entity? Parent { get; set; }
-
-        //#endregion
     }
 }

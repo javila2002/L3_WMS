@@ -45,6 +45,19 @@ namespace L3_WMS.Web.Services
             return response ?? new PagedResult<Tarja>();
         }
 
+        public async Task<PagedResult<Tarja>> GetSalidasPagedAsync(
+            int pageNumber,
+            int pageSize,
+            GridFilter? filter = null,
+            GridSort? sort = null)
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, $"api/Tarjas/paged?pageNumber={pageNumber}&pageSize={pageSize}&tipoOperacion=Salida" +
+                ServiceQueryHelper.BuildQuery(filter, sort));
+
+            var response = await _http.GetFromJsonAsync<PagedResult<Tarja>>(fullUri);
+            return response ?? new PagedResult<Tarja>();
+        }
+
         public async Task<bool> AplicarAsync(int id, int? usuarioId)
         {
             var query = usuarioId is int uid ? $"?usuarioId={uid}" : string.Empty;
@@ -65,7 +78,17 @@ namespace L3_WMS.Web.Services
 
         public async Task<Tarja?> SaveRecordAsync(Tarja tarja)
         {
-            Uri fullUri = new Uri(_http.BaseAddress!, $"api/tarjas");
+            if (tarja.Id is int existenteId && existenteId > 0)
+            {
+                if (!await UpdateRecordAsync(tarja))
+                {
+                    throw new HttpRequestException("No se pudo actualizar la Tarja.");
+                }
+                return await GetByIdAsync(existenteId);
+            }
+
+            var rutaAlta = tarja.Deliverables is { Count: > 0 } ? "api/tarjas/delivery" : "api/tarjas";
+            Uri fullUri = new Uri(_http.BaseAddress!, rutaAlta);
 
             if (tarja.CreadaPor is not null)
             {
@@ -105,7 +128,8 @@ namespace L3_WMS.Web.Services
                 tarja.CreadaPorId ??= tarja.CreadaPor.Id;
                 tarja.CreadaPor = null;
             }
-            var response = await _http.PutAsJsonAsync($"api/tarjas/{tarja.Id}", tarja);
+            var rutaEdicion = tarja.Deliverables is { Count: > 0 } ? $"api/tarjas/delivery/{tarja.Id}" : $"api/tarjas/{tarja.Id}";
+            var response = await _http.PutAsJsonAsync(rutaEdicion, tarja);
 
 
             

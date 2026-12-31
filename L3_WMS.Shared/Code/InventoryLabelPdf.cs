@@ -45,20 +45,20 @@ namespace L3_WMS.Shared.Code
                                 col.Item().AlignCenter().Height(1.8f, Unit.Centimetre).Image(logo).FitHeight();
                             }
 
-                            col.Item().Text("Producto:").FontSize(10);
-                            col.Item().AlignCenter().Text(item.Producto?.Nombre ?? "-").FontSize(20).AlignCenter();
+                            //col.Item().Text("Producto:").FontSize(10);
+                            //col.Item().AlignCenter().Text(item.Producto?.Nombre ?? "-").FontSize(20).AlignCenter();
 
-                            col.Item().AlignCenter().Text(folio).FontSize(8);
-                            col.Item().AlignCenter().Width(3.4f, Unit.Centimetre).Image(qr).FitWidth();
+                            //col.Item().AlignCenter().Text(folio).FontSize(8);
+                            //col.Item().AlignCenter().Width(3.4f, Unit.Centimetre).Image(qr).FitWidth();
 
-                            col.Item().AlignCenter().Text("Lote:").FontSize(10);
-                            col.Item().AlignCenter().Text(item.Identificador?.Lote ?? "-").FontSize(20);
+                            //col.Item().AlignCenter().Text("Lote:").FontSize(10);
+                            //col.Item().AlignCenter().Text(item.Identificador?.Lote ?? "-").FontSize(20);
 
-                            col.Item().AlignCenter().Text("BIN:").FontSize(10);
-                            col.Item().AlignCenter().Text(item.Identificador?.Nombre ?? "-").FontSize(20);
+                            //col.Item().AlignCenter().Text("BIN:").FontSize(10);
+                            //col.Item().AlignCenter().Text(item.Identificador?.Nombre ?? "-").FontSize(20);
 
-                            col.Item().AlignCenter().Text("Embarque:").FontSize(10);
-                            col.Item().AlignCenter().Text(item.Identificador?.Embarque ?? "-").FontSize(20);
+                            //col.Item().AlignCenter().Text("Embarque:").FontSize(10);
+                            //col.Item().AlignCenter().Text(item.Identificador?.Embarque ?? "-").FontSize(20);
                         });
                     });
                 }

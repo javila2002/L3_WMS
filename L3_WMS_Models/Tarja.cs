@@ -8,7 +8,7 @@ using System.Runtime.CompilerServices;
 
 namespace L3_WMS_Models
 {
-    public class Tarja : Entity, IWorkFlowable<TarjaEstados>
+    public class Tarja : Entity
     {
         public override int? Id { get; set; } = null!;
         public override string Nombre { get; set; } = string.Empty;
@@ -16,6 +16,8 @@ namespace L3_WMS_Models
         [NotMapped]
         public override string? EnitityType { get; set; } = "TARJA";
         public DateTime Creada { get; set; } = DateTime.Now;
+
+        public TarjaEstados Status { get; set; } = TarjaEstados.Inicializando;
 
         public int? CreadaPorId { get; set; }
         public Usuario? CreadaPor { get; set; }
@@ -60,7 +62,7 @@ namespace L3_WMS_Models
         public Compania? Compania { get; set; }
 
 
-        public virtual List<Embarque> Embarques { get; set; } = default!;
+        public virtual List<Embarque>? Embarques { get; set; } = null;
 
         public string Sello { get; set; } = string.Empty;
 
@@ -79,53 +81,11 @@ namespace L3_WMS_Models
         // Comments Navigator
         public List<TarjaComments> Comentarios { get; set; } = new List<TarjaComments>();
 
-        #region IFLowable Implementation
-        public TarjaEstados Status { get; set; } = TarjaEstados.Inicializando;
+        public List<DeliveryContext> Deliverables { get; set; } = new List<DeliveryContext>();
 
-        private static readonly List<Stage<TarjaEstados>> StagesDefinition =
-        [
-            new Stage<TarjaEstados> { Id = 1, Descripcion = "Capturada", Status = TarjaEstados.Capturada, StageType = StageType.Incio },
-            new Stage<TarjaEstados> { Id = 2, Descripcion = "Validaci�n", Status = TarjaEstados.Validacion, StageType = StageType.Fase },
-            new Stage<TarjaEstados> { Id = 3, Descripcion = "Aplicada", Status = TarjaEstados.Aplicada, StageType = StageType.Fase },
-            new Stage<TarjaEstados> { Id = 4, Descripcion = "Detenido", Status = TarjaEstados.Detenido, StageType = StageType.Fase },
-            new Stage<TarjaEstados> { Id = 5, Descripcion = "Verificada", Status = TarjaEstados.Verificada, StageType = StageType.Fase },
-            new Stage<TarjaEstados> { Id = 6, Descripcion = "Revaluada", Status = TarjaEstados.Revaluada, StageType = StageType.Fase },
-            new Stage<TarjaEstados> { Id = 7, Descripcion = "Cancelada", Status = TarjaEstados.Cancelada, StageType = StageType.Final },
-            new Stage<TarjaEstados> { Id = 8, Descripcion = "Inspeccion", Status = TarjaEstados.Inspeccion, StageType = StageType.Fase },
-            new Stage<TarjaEstados> { Id = 9, Descripcion = "Inicializada", Status = TarjaEstados.Inicializando, StageType = StageType.Fase },
-            new Stage<TarjaEstados> { Id = 10, Descripcion = "Inválida", Status = TarjaEstados.Invalida, StageType = StageType.Fase }
-        ];
 
-        [NotMapped]
-        public List<Stage<TarjaEstados>> Stages
-        {
-            get => StagesDefinition;
-            set { }
-        }
 
-        public List<StageAudit<TarjaEstados>> StageAudits { get; set; } = new();
 
-        public event EventHandler<StageChangedEventArgs<TarjaEstados>>? StageChanged;
-
-        public void SetStage(Stage<TarjaEstados> stage)
-        {
-            Status = stage.Status;
-
-            var audit = new StageAudit<TarjaEstados>
-            {
-                EnitityKey = Id ?? 0,
-                EntityName = EnitityType!,
-                TimeStamp = DateTime.UtcNow,
-                Stage = stage
-            };
-
-            StageAudits.Add(audit);
-
-            StageChanged?.Invoke(this, new StageChangedEventArgs<TarjaEstados>(stage, Status, audit));
-        }
-        #endregion
-
-       
     }
 
     public enum TarjaEstados
@@ -139,6 +99,8 @@ namespace L3_WMS_Models
         Revaluada,
         Cancelada,
         Inspeccion,
-        Invalida
+        Invalida,
+        Liberada,
+        Requerido
     }
 }

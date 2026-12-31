@@ -1,4 +1,4 @@
-﻿@page "/tarjas"
+﻿@page "/tarjas_Entry"
 @layout Layout.MainLayout
 @using L3_WMS.Shared.Services;
 @using L3_WMS_Models;
@@ -53,7 +53,15 @@
     }
     .tarja-row-hover { transition: background-color .15s; }
     .tarja-row-hover:hover { background-color: rgba(253,115,75,.10); }
+
+    #advwrksHierarchy_documents_ro .aw-imageconfig {
+        display: none !important;
+    }
 </style>
+
+
+
+
 
 <div class="d-flex container-fluid container-responsive p-1 flex-column aw-fill-height">
     <AdvWrksToolBar Buttons="@toolbarButtons" OnButtonClicked="@OnToolbarButtonClicked" />
@@ -63,6 +71,7 @@
                             Producto="@tarja.Producto?.Nombre" PesoTotal="@CalcPesoTotal().ToString("N2")" BultosTotales="@CalcCantidadBultos().ToString()"
                             OnAccept="OnWorkflowAccepted" />
     <TarjaCommentOffCanvas @ref="commentOffCanvas" Folio="@tarja.Nombre" TipoOperacion="@tarja.TarjaTipoOperacion?.Nombre" OnSaved="OnCommentOffCanvasSaved" />
+    <UploadedFileOffCanvas @ref="uploadedFileOffCanvas" Folio="@tarja.Nombre" TipoOperacion="@tarja.TarjaTipoOperacion?.Nombre" OnAccepted="OnDocumentAccepted" />
 
     <AdvWrksTabber @ref="tabber" OnTabChanged="TabSelected">
 
@@ -72,9 +81,13 @@
                          Service="TarjasService"
                          Columns="@columnsDefinition"
                          TItem="Tarja"
-                         OnRowSelection="@SelectedTarja">
+                         OnRowSelection="@SelectedTarja"
+                         @ref="tarjasGrid">
             </ADVWrksGrid>
         </ContentList>
+
+
+
 
         <ContentView>
             <AdvWrksViewer TItem="Tarja" Data="tarja" @ref="viewer" DataChanged="@DataTarjaChanged">
@@ -88,13 +101,13 @@
                             <span class="aw-imageconfig aw-imageconfig-identificador">@context.Nombre</span>
                         </div>
                         <div class="aw-holder-col">
-                            <p>Estado de la Tarja:</p>
-                            <span class="aw-imageconfig aw-imageconfig-estado">@context.Status</span>
+                            <p>Tipo Operación:</p>
+                            <span class="aw-imageconfig aw-imageconfig-operacion">@context.TarjaTipoOperacion?.Nombre</span>
                         </div>
-                    </div>
-                    <div class="aw-field">
-                        <p>Tipo Operación:</p>
-                        <span class="aw-imageconfig aw-imageconfig-operacion">@context.TarjaTipoOperacion?.Nombre</span>
+                        <div class="aw-holder-col">
+                            <p>Estado:</p>
+                            <span class="aw-imageconfig"><b>@EstadoActual</b></span>
+                        </div>
                     </div>
                 </div>
 
@@ -158,7 +171,7 @@
                         {
                             <div class="aw-field">
                                 <p class="aw-imageconfig aw-imageconfig-embark" style="text-indent:39px">Número de Embarque - @embarqueView.Nombre</p>
-                                @foreach (var loteGroup in (embarqueView.CargoItems ?? new List<CargoItem>()).GroupBy(c => LoteKey(c)))
+                                @foreach (var loteGroup in AllCargoItemsOf(embarqueView).GroupBy(c => LoteKey(c)))
                                 {
                                     var viewLoteId = $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(embarqueView)}|{loteGroup.Key}";
                                     var viewLoteCollapsed = collapsedLotes.Contains(viewLoteId);
@@ -172,10 +185,10 @@
 
                                              var cgEmb = cargoView.Identificador?.Embalaje?.Nombre ?? "Sin embalaje";
                                              var cgIdent = $"{cargoView.Identificador?.Embalaje?.NombreCorto ?? string.Empty} - {cargoView.Identificador?.Codigo ?? ""}";
-                                             var cgLote = cargoView.Identificador?.Lote ?? "";
+                                             var cgLote = cargoView.Identificador?.Lote?.Nombre ?? "";
                                              var cgPeso = cargoView.Identificador?.Peso.ToString() ?? "";
                                              var cgEstado = cargoView.Estado?.Nombre ?? "Sin estado";
-                                             var cgAlm = cargoView.Localizacion?.Almacen?.Nombre ?? "";
+                                             var cgAlm = cargoView.Localizacion?.Espacio?.Almacen?.Nombre ?? "";
                                                  var cgEsp = cargoView.Localizacion?.Espacio?.Nombre ?? "";
 
                                              <div class="w-100 p-0 border-top container-fluid d-flex row tarja-row-hover">
@@ -242,41 +255,74 @@
                     }
                 </div>
 
-                @if (context.Status != TarjaEstados.Inicializando)
+                @if (context.Id is not null)
                 {
                     <div id="section_doc_tarja_view" class="aw-section">
                         <div class="aw-section-view-title">
                             <p>Documentos</p>
                         </div>
 
-                        <div class="aw-field">
+                        <div class="aw-field" id="advwrksHierarchy_documents_ro">
                             <AdvWrksListHierarchy TItem="Tarja"
                                                   TChildItem="UploadedFile"
                                                   @ref="listHierarchyViewRef"
-                                                  Parent="tarja"
+                                                  Parent="context"
+                                                  ChildItems="context.Documentos"
                                                   CRender="typeof(UploadedFileMC)"
                                                   ModalContent="UploadedFileModalContent"
                                                   OnParentStateChanged="HandleDocListChanges"
-                                                  HeaderTitle="Documentos"
+                                                  HeaderTitle=""
                                                   HeaderButtonText="Agregar Documento"
-                                                  HeaderIconCssClass="aw-imageconfig-document">
+                                                  HeaderIconCssClass="">
                                 <ChildContent Context="ctxUploadedFile">
-                                    <div style="display:flex; justify-content: space-between;">
-                                        <div>
-                                            @if (ctxUploadedFile.Item.FileStatus == UploadedFileStatus.Pending)
-                                            {
-                                                <p>@ctxUploadedFile.Item.Nombre<span class="alert-warning"> [Pending]</span></p>
-                                            }
-                                            else
-                                            {
-                                                <p>@ctxUploadedFile.Item.Nombre</p>
-                                            }
+
+                                    <div class="row g-1">
+                                        <div class="col-3 col-md-2" style="width:4%!important;margin-left:4px"  >
+                                            @((MarkupString)FileIconHelper.GetSvg(ctxUploadedFile.Item.Nombre, 20))
                                         </div>
-                                        <div class="d-flex align-items-center aw-imageconfig aw-imageconfig-download"
-                                             style="width:24px;height:24px;object-fit:contain;cursor:pointer"
-                                             @onclick="() => DownloadDocument(ctxUploadedFile.Item)">
+                                        
+                                        <div class="col-3 col-md-2" style="width:30%!important">
+                                            <label style="color:#FD734B !important;
+                                                            font-size: .75em;
+                                                            font-weight: bold;"
+                                                            >ARCHIVO:</label>
+
+                                            <label style="color:#14256f !important;
+                                                            font-size: .75em;
+                                                            font-weight: bold;margin-left:5px">
+                                                @ctxUploadedFile.Item.Nombre
+                                                        </label>
+                                        </div>
+
+
+                                        <div class="col-3 col-md-2" style="width:30%!important">
+                                            <label style="color:#FD734B !important;
+                                                                font-size: .75em;
+                                                                font-weight: bold;">DESCRIPCION:</label>
+
+                                            <label title="@ctxUploadedFile.Item.Descripcion" style="color:#14256f !important;
+                                                                font-size: .75em;
+                                                                line-height:.75em;
+                                                                font-weight: bold;margin-left:5px">
+                                                @(ctxUploadedFile.Item.Descripcion?.Length > 30 ? ctxUploadedFile.Item.Descripcion[..30] + "..." : ctxUploadedFile.Item.Descripcion)
+                                            </label>
+                                            
+                                        </div>
+
+
+                                        <div class="d-flex align-items-center justify-content-center"
+                                             title="Descargar"
+                                             style="flex:0 0 auto;width:22px;cursor:pointer"
+                                             @onclick="() => DownloadDocument(ctxUploadedFile.Item)" >
+                                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3a9bc1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M12 3v12" />
+                                                <path d="M7 11l5 5 5-5" />
+                                                <path d="M4 20h16" />
+                                            </svg>
                                         </div>
                                     </div>
+
+
                                 </ChildContent>
                             </AdvWrksListHierarchy>
                         </div>
@@ -507,9 +553,9 @@
                                             <button type="button"
                                                     @onclick="() => OpenMacroAsignacionEspacioAsync(ctxEmbarque.Item)"
                                                     style="background-color:transparent;border:none;width:fit-content"
-                                                    disabled="@(ctxEmbarque.Item?.CargoItems is null || ctxEmbarque.Item.CargoItems.Count == 0)">
+                                                    disabled="@(AllCargoItemsOf(ctxEmbarque.Item).Count() == 0)">
                                                 <p class="aw-imageconfig aw-imageconfig-magic_icon_macro toolbar_color_drkorange_text"
-                                                   style="text-decoration:underline;cursor:pointer;padding-left:1.05em;background-position-x:0px;opacity:@((ctxEmbarque.Item?.CargoItems is null || ctxEmbarque.Item.CargoItems.Count == 0) ? "0.6" : "1")">
+                                                   style="text-decoration:underline;cursor:pointer;padding-left:1.05em;background-position-x:0px;opacity:@((AllCargoItemsOf(ctxEmbarque.Item).Count() == 0) ? "0.6" : "1")">
                                                     Reservar espacio en Almacén
                                                 </p>
                                             </button>
@@ -532,6 +578,7 @@
                                                           TChildItem="CargoItem"
                                                           @ref="AdvListCargoItems"
                                                           Parent="ctxEmbarque.Item"
+                                                          ChildItems="AllCargoItemsOf(ctxEmbarque.Item).ToList()"
                                                           CRender="typeof(CargoItems)"
                                                           ModalContent="CargoItemModalContent"
                                                           HeaderIconCssClass="aw-imageconfig-cargoitem"
@@ -540,7 +587,7 @@
                                         <ChildContent Context="ctxCargoItem">
                                             @{
                                                 var loteKey = LoteKey(ctxCargoItem.Item);
-                                                var delLote = ctxEmbarque.Item.CargoItems.Where(x => string.Equals(LoteKey(x), loteKey, StringComparison.OrdinalIgnoreCase)).ToList();
+                                                var delLote = AllCargoItemsOf(ctxEmbarque.Item).Where(x => string.Equals(LoteKey(x), loteKey, StringComparison.OrdinalIgnoreCase)).ToList();
                                                 var loteId = $"{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(ctxEmbarque.Item)}|{loteKey}";
                                                 var loteCollapsed = collapsedLotes.Contains(loteId);
                                             }
@@ -561,10 +608,10 @@
                                                             @{
                                                                 var cgEmb = ctxCargoItem.Item.Identificador?.Embalaje?.Nombre ?? "Sin embalaje";
                                                                 var cgIdent = $"{ctxCargoItem.Item.Identificador?.Embalaje?.NombreCorto ?? string.Empty} - {ctxCargoItem.Item.Identificador?.Codigo ?? ""}";
-                                                                var cgLote = ctxCargoItem.Item.Identificador?.Lote ?? "";
+                                                                var cgLote = ctxCargoItem.Item.Identificador?.Lote?.Nombre ?? "";
                                                                 var cgPeso = ctxCargoItem.Item.Identificador?.Peso.ToString() ?? "";
                                                                 var cgEstado = ctxCargoItem.Item.Estado?.Nombre ?? "Sin estado";
-                                                                var cgAlm = ctxCargoItem.Item.Localizacion?.Almacen?.Nombre ?? "";
+                                                                var cgAlm = ctxCargoItem.Item.Localizacion?.Espacio?.Almacen?.Nombre ?? "";
                                                                 var cgEsp = ctxCargoItem.Item.Localizacion?.Espacio?.Nombre ?? "";
                                                             }
                                                             <div id="dv_Identificator" class="d-flex align-items-center aw-imageconfig aw-imageconfig-cargoitem" style="min-width:0;padding:5px">
@@ -650,7 +697,9 @@
                     }
                 </div>
 
-                <div id="section_doc_tarja"
+                @if (tarja.Id is not null)
+                {
+                <div id="section_doc_tarja" class="aw-section">
                     <div class="aw-section-view-title">
                         <p>Documentos</p>
                     </div>
@@ -659,34 +708,77 @@
                         <AdvWrksListHierarchy TItem="Tarja"
                                               TChildItem="UploadedFile"
                                               @ref="listHierarchyRef"
+                                              OnAddRequested="OpenDocumentOffCanvas"
                                               Parent="tarja"
                                               CRender="typeof(UploadedFileMC)"
                                               ModalContent="UploadedFileModalContent"
                                               OnParentStateChanged="HandleDocListChanges"
-                                              HeaderTitle="Documentos"
+                                              HeaderTitle=""
                                               HeaderButtonText="Agregar Documento"
-                                              HeaderIconCssClass="aw-imageconfig-document">
+                                              HeaderIconCssClass="">
                             <ChildContent Context="ctxUploadedFile">
-                                <div style="display:flex; justify-content: space-between;">
-                                    <div>
-                                        @if (ctxUploadedFile.Item.FileStatus == UploadedFileStatus.Pending)
-                                        {
-                                                <p>@ctxUploadedFile.Item.Nombre<span class="alert-warning"> [Pending]</span></p>
-                                        }
-                                        else
-                                        {
-                                                <p>@ctxUploadedFile.Item.Nombre</p>
-                                        }
-                                    </div>
-                                    <div class="d-flex align-items-center aw-imageconfig aw-imageconfig-DeleteIcon "
-                                         style="width:24px;height:24px;object-fit:contain;cursor:pointer"
-                                         @onclick="ctxUploadedFile.OnDelete">
-                                    </div>
-                                </div>
+                               
+                                
+                                
+                               <div class="row g-1">
+     <div class="col-3 col-md-2" style="width:4%!important;margin-left:4px"  >
+         @((MarkupString)FileIconHelper.GetSvg(ctxUploadedFile.Item.Nombre, 20))
+     </div>
+
+     <div class="col-3 col-md-2" style="width:30%!important">
+         <label style="color:#FD734B !important;
+                         font-size: .75em;
+                         font-weight: bold;"
+                         >ARCHIVO:</label>
+
+         <label style="color:#14256f !important;
+                         font-size: .75em;
+                         font-weight: bold;margin-left:5px">
+             @ctxUploadedFile.Item.Nombre
+                     </label>
+     </div>
+
+
+     <div class="col-3 col-md-2" style="width:30%!important">
+         <label style="color:#FD734B !important;
+                             font-size: .75em;
+                             font-weight: bold;">DESCRIPCION:</label>
+
+         <label title="@ctxUploadedFile.Item.Descripcion" style="color:#14256f !important;
+                             font-size: .75em;
+                             line-height:.75em;
+                             font-weight: bold;margin-left:5px">
+             @(ctxUploadedFile.Item.Descripcion?.Length > 30 ? ctxUploadedFile.Item.Descripcion[..30] + "..." : ctxUploadedFile.Item.Descripcion)
+         </label>
+
+     </div>
+
+
+     <div class="d-flex align-items-center justify-content-center"
+           title="Eliminar"
+           style="flex:0 0 auto;width:22px;cursor:pointer"
+           @onclick="ctxUploadedFile.OnDelete" >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d93025" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M6 6l1 14h10l1-14" />
+              <path d="M10 10v6M14 10v6" />
+          </svg>
+     </div>
+
+
+
+
+ </div>
+
+
+
+
                             </ChildContent>
                         </AdvWrksListHierarchy>
                     </div>
                 </div>
+                }
 
 
 
@@ -707,6 +799,7 @@
     private List<Tarja>? tarjas;
     private Tarja tarja = new();
     private AdvWrksTabber tabber = default!;
+    private ADVWrksGrid<Tarja>? tarjasGrid;
     private AdvWrksViewer<Tarja> viewer = default!;
     private AdvWrksEditer<Tarja> editer = default!;
     private Boolean isEditing = false;
@@ -823,18 +916,19 @@
             if (int.TryParse(await userSession.GetUserID(), out var uid) && uid > 0)
             {
                 var me = await UsuariosService.GetUsuario(uid);
-                var freshRole = me?.Rol?.Name;
+                rolePrivileges = me?.Rol?.Privileges?.ToList() ?? new();
+                var freshRole = me?.Rol?.Nombre;
                 if (string.IsNullOrWhiteSpace(freshRole))
                 {
-                    freshRole = (await UsuariosService.GetAllRecordsAsync())?.FirstOrDefault(u => u.Id == uid)?.Rol?.Name;
+                    freshRole = (await UsuariosService.GetAllRecordsAsync())?.FirstOrDefault(u => u.Id == uid)?.Rol?.Nombre;
                 }
                 await userSession.UpdateRoleNameAsync(freshRole);
             }
         }
         catch { }
-        roleName = (await userSession.GetRoleName() ?? string.Empty).Trim().ToUpperInvariant();
+        roleName = (await userSession.GetRoleName() ?? string.Empty).Trim();
         currentUserName = await userSession.GetUserName() ?? string.Empty;
-        UpdateWorkflowButtons();
+        SetToolbarState(AdvWrksTabber.TabType.list);
     }
 
     private string currentUserName = string.Empty;
@@ -847,19 +941,21 @@
 
     private async Task SelectedTarja(BlazorColumnGridAdvWorks.BlazorBootstrap.GridRowEventArgs<Tarja> args)
     {
+        var detalle = args.Item;
+        if (detalle?.Id is int detalleId)
+        {
+            detalle = await TarjasService.GetByIdAsync(detalleId) ?? detalle;
+        }
+        tarja = detalle ?? new Tarja();
+        await viewer.SetData(tarja);
+        await LoadComentariosAsync(tarja.Id);
         SetToolbarState(AdvWrksTabber.TabType.view);
-        var detalle = args.Item?.Id is int tarjaId ? await TarjasService.GetByIdAsync(tarjaId) : null;
-        await viewer.SetData(detalle ?? (Tarja)args.Item);
-        await LoadComentariosAsync(detalle?.Id ?? args.Item?.Id);
-        SetToolbarState(AdvWrksTabber.TabType.view);
-        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = args.Item, tabType = AdvWrksTabber.TabType.view });
+        await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = tarja, tabType = AdvWrksTabber.TabType.view });
     }
 
     protected void DataTarjaChanged(Tarja LoadedTarja)
     {
-        tarja.StageChanged -= OnTarjaStageChanged;
         tarja = LoadedTarja;
-        tarja.StageChanged += OnTarjaStageChanged;
 
         selectedTransportistaId = tarja.Transportista?.Id;
         selectedCompaniaId = tarja.Compania?.Id ?? tarja.CompaniaId;
@@ -872,7 +968,6 @@
         clasificaciones = clasificacionesCatalogo.ToList();
         folioMasked = tarja.Nombre;
         folioNomenclatura = string.Empty;
-        tarjaStatusText = tarja.Status.ToString();
         SetFechasManiobraText();
         selectedTarjaTipoOperacionId = tarja.TarjaTipoOperacion?.Id;
     }
@@ -880,9 +975,7 @@
     protected async Task newTarja()
     {
         isEditing = false;
-        tarja.StageChanged -= OnTarjaStageChanged;
         tarja = new Tarja();
-        tarja.StageChanged += OnTarjaStageChanged;
         if (int.TryParse(await userSession.GetUserID(), out var currentUserId) && currentUserId > 0)
         {
             tarja.CreadaPorId = currentUserId;
@@ -903,7 +996,6 @@
         folioConsecutivo = null;
         folioMasked = string.Empty;
         folioNomenclatura = string.Empty;
-        tarjaStatusText = tarja.Status.ToString();
         SetFechasManiobraText();
         selectedTarjaTipoOperacionId = null;
         await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = tarja, tabType = AdvWrksTabber.TabType.edit });
@@ -945,10 +1037,17 @@
             LoadDocumentsData();
             StateHasChanged();
         }
-        else if (args.tabType == AdvWrksTabber.TabType.view && tarja.Status != TarjaEstados.Inicializando)
+        else if (args.tabType == AdvWrksTabber.TabType.view)
         {
             listHierarchyViewRef?.SetState(ListState.ReadOnly);
             StateHasChanged();
+        }
+        else if (args.tabType == AdvWrksTabber.TabType.list)
+        {
+            if (tarjasGrid is not null)
+            {
+                await tarjasGrid.RefreshDataAsync();
+            }
         }
     }
 
@@ -1023,7 +1122,9 @@
 
     private async Task fillTiposOperacion()
     {
-        tiposOperacion = await TarjaTipoOperacionService.GetAllRecordsAsync();
+        tiposOperacion = (await TarjaTipoOperacionService.GetAllRecordsAsync())?
+            .Where(t => t.TipoOperacion == TipoOperacionTarja.Entrada)
+            .ToList();
     }
 
     private bool IsSelectedTarjaTipoOperacion(int? id)
@@ -1053,7 +1154,7 @@
 
         tarja.TarjaTipoOperacion = tipoOperacionSeleccionado;
 
-        if (tarja.Status == TarjaEstados.Inicializando)
+        if (tarja.Id is null)
         {
             // Generar el folio masked con el formato [Nomenclatura]-[Consecutivo]
             folioMasked = TarjaTipoOperacion.FormatFolio(tipoOperacionSeleccionado.Nomenclatura, tipoOperacionSeleccionado.Consecutivo + 1);
@@ -1128,9 +1229,27 @@
         await InvokeAsync(StateHasChanged);
     }
 
+    private TarjaEstados EstadoActual
+    {
+        get
+        {
+            if (tarja?.Id is null) return TarjaEstados.Inicializando;
+            var ultimo = comentarios.Where(c => c.Nombre != "Comentario" && c.Nombre != "Detención").OrderBy(c => c.Fecha).LastOrDefault();
+            return ultimo?.Nombre switch
+            {
+                "Enviar" => TarjaEstados.Validacion,
+                "Validar" => TarjaEstados.Inspeccion,
+                "Aplicar" => TarjaEstados.Aplicada,
+                "Rechazo a Inicializacion" => TarjaEstados.Inicializando,
+                "Rechazo a Validacion" => TarjaEstados.Validacion,
+                _ => TarjaEstados.Inicializando
+            };
+        }
+    }
+
     private RenderFragment CommentsSection => @<div id="section_comentarios" class="aw-section">
     <div class="aw-section-view-title">
-        <p>Comentarios</p>
+        <p style="color:#fd734b;font-weight:bold">Comentarios</p>
     </div>
 @if (tarja?.Id is null)
     {
@@ -1144,36 +1263,42 @@
     }
 @foreach (var c in comentarios)
     {
-    <div class="tarja-comment" style="border-bottom:1px solid #7a5c8e;padding:8px 4px">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:baseline">
-            <span style="font-weight:bold;color:#0b3c9c">@c.Nombre</span>
-            <span style="font-weight:bold;color:#b5b5b5;font-size:.85em">(@c.Usuario?.Rol?.Name)</span>
-            <span style="font-weight:bold;color:#b5b5b5;font-size:.85em">(@c.Fecha.ToString("dd-MMM-yyyy HH:mm", CultureInfo.GetCultureInfo("es-MX")))</span>
+    <div class="tarja-comment" style="display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid #7a5c8e;padding:12px 4px">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#3a9bc1" stroke-width="1.5" stroke-linejoin="round" style="flex:0 0 auto;padding-right:8px;border-right:1px solid #b79bc7;box-sizing:content-box">
+            <path d="M3 4h18v12H10l-5 4v-4H3z" />
+            <path d="M7 8h10M7 12h10" stroke-linecap="round" />
+        </svg>
+        <div style="flex:1;min-width:0">
+            <div style="display:grid;grid-template-columns:minmax(180px,1fr) minmax(240px,1.3fr) minmax(240px,1.3fr);align-items:baseline;font-size:.9em">
+                <span style="padding-right:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b style="color:#3a9bc1;font-size:1.05em">Evento:</b> <span style="color:#333">@c.Nombre</span></span>
+                <span style="padding:0 10px;border-left:1px solid #7a3f8e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b style="color:#3a9bc1;font-size:1.05em">Usuario:</b> <span style="color:#333">@c.Usuario?.NombreCompleto</span></span>
+                <span style="padding:0 10px;border-left:1px solid #7a3f8e;white-space:nowrap"><b style="color:#3a9bc1;font-size:1.05em">Fecha:</b> <span style="color:#333;margin-left:8px">@c.Fecha.ToString("MMMM dd yyyy", CultureInfo.GetCultureInfo("en-US"))</span></span>
+            </div>
+            <div style="color:#555;font-size:.85em;margin-top:8px;padding-left:4px;word-break:break-word">@c.Comentario</div>
         </div>
-        <div style="font-weight:bold;color:#b5b5b5;font-size:.85em">(@c.Usuario?.NombreCompleto)</div>
-        <div style="font-weight:bold;color:#0b3c9c;margin-top:4px;word-break:break-word">@c.Comentario</div>
     </div>
     }
     }
 </div>;
 
-private static string LoteKey(CargoItem c) => c.Identificador?.Lote?.Trim() ?? string.Empty;
+private static string LoteKey(CargoItem c) => c.Identificador?.Lote?.Nombre?.Trim() ?? string.Empty;
+
+private static IEnumerable<CargoItem> AllCargoItemsOf(Embarque? embarque)
+    => embarque?.Lotes?.SelectMany(l => l.CargoItems) ?? Enumerable.Empty<CargoItem>();
 
 private static void SortCargoItemsByLote(Embarque? embarque)
 {
-    if (embarque?.CargoItems is null || embarque.CargoItems.Count < 2) return;
-    var sorted = embarque.CargoItems.OrderBy(LoteKey, StringComparer.OrdinalIgnoreCase).ToList();
-    if (!sorted.SequenceEqual(embarque.CargoItems))
+    if (embarque is null) return;
+    foreach (var lote in embarque.Lotes)
     {
-        embarque.CargoItems.Clear();
-        embarque.CargoItems.AddRange(sorted);
+        lote.CargoItems = lote.CargoItems.OrderBy(LoteKey, StringComparer.OrdinalIgnoreCase).ToList();
     }
 }
 
 private static string LoteTitle(Embarque? embarque)
 {
-    var lotes = embarque?.CargoItems?
-        .Select(c => c.Identificador?.Lote?.Trim())
+    var lotes = AllCargoItemsOf(embarque)
+        .Select(c => c.Identificador?.Lote?.Nombre?.Trim())
         .Where(x => !string.IsNullOrWhiteSpace(x))
         .Distinct(StringComparer.OrdinalIgnoreCase)
         .ToList();
@@ -1294,7 +1419,7 @@ private bool ValidateRequiredFields()
 }
 
 private static IEnumerable<CargoItem> AllCargoItems(Tarja t)
-    => (t.Embarques ?? new List<Embarque>()).SelectMany(e => e.CargoItems ?? new List<CargoItem>());
+    => (t.Embarques ?? new List<Embarque>()).SelectMany(AllCargoItemsOf);
 
 private int CalcCantidadBultos(Tarja? t = null) => AllCargoItems(t ?? tarja).Count();
 
@@ -1346,33 +1471,8 @@ private async Task OnTarjaSaved(Tarja savedTarja)
         tarja.Nombre = savedTarja.Nombre;
         folioMasked = savedTarja.Nombre;
     }
-    var stage = tarja.Stages.First(s => s.Status == TarjaEstados.Inicializando);
-
     await SaveFileChanges();
-
-    if (tarja.Status is TarjaEstados.Inicializando or TarjaEstados.Capturada)
-    {
-        tarja.SetStage(stage);
-    }
-    //tarjaStatusText = savedTarja.Status.ToString();
     StateHasChanged();
-}
-
-
-private async void OnTarjaStageChanged(object? sender, StageChangedEventArgs<TarjaEstados> args)
-{
-
-
-    tarjaStatusText = args.Status.ToString();
-
-    var updated = await TarjasService.UpdateRecordAsync(tarja);
-    if (!updated)
-    {
-        // await JSRuntime.InvokeVoidAsync("alert", "No se pudo actualizar el estado ni el historial.");
-        return;
-    }
-
-    await InvokeAsync(StateHasChanged);
 }
 
 
@@ -1387,6 +1487,11 @@ private async Task CancelEditAsync()
         data = tarja,
         tabType = AdvWrksTabber.TabType.list
     });
+
+    if (tarjasGrid is not null)
+    {
+        await tarjasGrid.RefreshDataAsync();
+    }
 }
 
 private async Task OnToolbarButtonClicked(ToolbarButton button)
@@ -1450,12 +1555,15 @@ private void SetToolbarState(AdvWrksTabber.TabType Modetab)
         UpdateButton("update", true);
         UpdateButton("edit", false);
         UpdateButton("cancel", true);
+        UpdateButton("send", false);
+        UpdateButton("validate", false);
+        UpdateButton("inspect", false);
         return;
     }
 
     if (Modetab == AdvWrksTabber.TabType.list)
     {
-        UpdateButton("add", true);
+        UpdateButton("add", PuedeCrear());
         UpdateButton("delete", false);
         UpdateButton("update", false);
         UpdateButton("edit", false);
@@ -1464,9 +1572,9 @@ private void SetToolbarState(AdvWrksTabber.TabType Modetab)
 
     if (Modetab == AdvWrksTabber.TabType.view)
     {
-        UpdateButton("add", true);
+        UpdateButton("add", PuedeCrear());
         var canModify = CanModifyCurrentTarja();
-        UpdateButton("delete", canModify);
+        UpdateButton("delete", PuedeCatalogo(StageActual, p => p.CanDelete) && EstadoActual != TarjaEstados.Validacion);
         UpdateButton("update", false);
         UpdateButton("edit", canModify);
         UpdateButton("cancel", true);
@@ -1476,69 +1584,94 @@ private void SetToolbarState(AdvWrksTabber.TabType Modetab)
     UpdateWorkflowButtons();
 }
 
-private bool CanModifyCurrentTarja()
+private bool CanModifyCurrentTarja() => tarja?.Id is null || PuedeCatalogo(StageActual, p => p.CanModify);
+
+private List<Privilege> rolePrivileges = new();
+private const string StageInicializacion = "Inicializacion";
+private const string StageValidacion = "Validacion";
+private const string StageInspeccion = "Inspeccion";
+
+private string StageActual => EstadoActual switch
 {
-    if (tarja?.Status == TarjaEstados.Aplicada)
-    {
-        return false;
-    }
-    if (tarja?.Id is null || tarja.Status is TarjaEstados.Inicializando or TarjaEstados.Capturada)
-    {
-        return true;
-    }
-    if (tarja.Status == TarjaEstados.Inspeccion)
-    {
-        return CurrentRoles.Is("Inventario_Administrador");
-    }
-    return CurrentRoles.Is("Documentador", "Inventario_Administrador", "Supervisor_Almacen");
-}
+    TarjaEstados.Inicializando => StageInicializacion,
+    TarjaEstados.Validacion => StageValidacion,
+    TarjaEstados.Inspeccion => StageInspeccion,
+    _ => EstadoActual.ToString()
+};
+
+private bool PuedeCatalogo(string stage, Func<Privilege, bool> permiso) =>
+    userSession.IsSystemRole ||
+    rolePrivileges.Any(p => p.ModuleName == ModuleName.Tarja_Entry && p.ModuleType == ModuleType.Catalogo && p.Workflowstage == stage && permiso(p));
+
+private bool PuedeCrear() =>
+    userSession.IsSystemRole ||
+    rolePrivileges.Any(p => p.ModuleName == ModuleName.Tarja_Entry && p.ModuleType == ModuleType.Catalogo && p.CanCreate);
+
+private bool PuedeProceso(string accion, string stage) =>
+    userSession.IsSystemRole ||
+    rolePrivileges.Any(p => p.ModuleName == ModuleName.Tarja_Entry && p.ModuleType == ModuleType.Proceso && p.Nombre == accion && p.Workflowstage == stage && p.CanExecute);
 
 private WorkflowRoles CurrentRoles => new(roleName);
 
 private record WorkflowRoles(string Role)
 {
-    private static string Norm(string? s) => (s ?? string.Empty).Replace("_", string.Empty).Replace(" ", string.Empty).Trim().ToUpperInvariant();
-    public bool IsAdmin => Norm(Role) == "ADMINISTRADOR";
-    public bool Is(params string[] roles) => IsAdmin || roles.Any(r => Norm(r) == Norm(Role));
+    public bool IsAdmin => string.Equals(Role?.Trim(), "Administrador", StringComparison.OrdinalIgnoreCase);
+    public bool Is(params string[] roles) => IsAdmin || roles.Any(r => string.Equals(Role?.Trim(), r, StringComparison.OrdinalIgnoreCase));
 }
 
-private bool IsInspeccionable()
+private bool PuedeAccion(string accion, bool rechazo) => accion switch
 {
-    return tarja?.Status == TarjaEstados.Inspeccion
-        && CurrentRoles.Is("Inventario_Administrador");
-}
+    "send" => PuedeProceso(rechazo ? "Rechazar" : "Enviar", StageActual),
+    "validate" => PuedeProceso(rechazo ? "Rechazar" : "Validar", StageActual),
+    "inspect" => PuedeProceso(rechazo ? "Rechazar" : "Aplica", StageActual),
+    _ => false
+};
+
+private bool IsInspeccionable() => tarja?.Id is not null && PuedeProceso("Aplica", StageActual);
 
 private void UpdateWorkflowButtons()
 {
     var viewing = toolbarButtons.FirstOrDefault(b => b.ButtonId == "cancel")?.IsEnabled == true
                   && toolbarButtons.FirstOrDefault(b => b.ButtonId == "update")?.IsEnabled != true
                   && tarja?.Id != null;
-    var r = CurrentRoles;
-    UpdateButton("send", viewing && tarja!.Status == TarjaEstados.Inicializando && r.Is("Tarjador", "Documentador", "Inventario_Administrador"));
-    UpdateButton("validate", viewing && (tarja!.Status == TarjaEstados.Validacion || tarja.Status == TarjaEstados.Invalida) && r.Is("Documentador", "Inventario_Administrador"));
-    UpdateButton("inspect", viewing && IsInspeccionable());
-    UpdateButton("comments", !(viewing && tarja!.Status == TarjaEstados.Aplicada));
+    var estado = EstadoActual;
+    UpdateButton("send", viewing && estado == TarjaEstados.Inicializando && PuedeProceso("Enviar", StageActual));
+    UpdateButton("validate", viewing && estado == TarjaEstados.Validacion && PuedeProceso("Validar", StageActual));
+    UpdateButton("inspect", viewing && estado == TarjaEstados.Inspeccion && IsInspeccionable());
+    UpdateButton("comments", true);
 }
 
 private async Task OnWorkflowAccepted((string Observaciones, bool Rejected) result)
 {
+    if (!PuedeAccion(wfAction, result.Rejected))
+    {
+        validationMessages.Add(new BlazorBootstrap.ToastMessage
+        {
+            Type = BlazorBootstrap.ToastType.Danger,
+            Title = "Acción no permitida",
+            Message = "Tu rol no tiene permiso para esta acción en el estado actual de la tarja."
+        });
+        return;
+    }
+
     TarjaEstados target;
     string[] roles;
     switch (wfAction)
     {
         case "send": target = TarjaEstados.Validacion; roles = ["Documentador"]; break;
         case "validate":
-            target = result.Rejected ? TarjaEstados.Invalida : TarjaEstados.Inspeccion;
+            target = result.Rejected ? TarjaEstados.Inicializando : TarjaEstados.Inspeccion;
             roles = result.Rejected ? ["Tarjador"] : ["Inventario_Administrador", "Supervisor_Almacen"];
             break;
         default:
-            target = result.Rejected ? TarjaEstados.Invalida : TarjaEstados.Aplicada;
+            target = result.Rejected ? TarjaEstados.Validacion : TarjaEstados.Aplicada;
             roles = result.Rejected ? ["Documentador"] : ["Supervisor_Almacen"];
             break;
     }
 
-    var signOffNombre = result.Rejected ? "Rechazo" : wfAcceptText;
-    await SaveComentarioAsync(signOffNombre, result.Observaciones);
+    var signOffNombre = result.Rejected
+        ? (wfAction == "validate" ? "Rechazo a Inicializacion" : "Rechazo a Validacion")
+        : wfAcceptText;
     var applied = false;
     if (wfAction == "inspect" && !result.Rejected)
     {
@@ -1556,17 +1689,8 @@ private async Task OnWorkflowAccepted((string Observaciones, bool Rejected) resu
             return;
         }
     }
+    await SaveComentarioAsync(signOffNombre, result.Observaciones);
     if (wfAction == "send" && tarja.FechaHoraTermino == default) tarja.FechaHoraTermino = DateTime.Now;
-    if (applied)
-    {
-        tarja.StageChanged -= OnTarjaStageChanged;
-        tarja.SetStage(tarja.Stages.First(s => s.Status == target));
-        tarja.StageChanged += OnTarjaStageChanged;
-    }
-    else
-    {
-        tarja.SetStage(tarja.Stages.First(s => s.Status == target));
-    }
 
     var title = $"Tarja {tarja.Nombre}: {target}";
     var body = $"La tarja {tarja.Nombre} cambió a estado {target}. {result.Observaciones}";
@@ -1590,19 +1714,46 @@ private async Task OnWorkflowAccepted((string Observaciones, bool Rejected) resu
     foreach (var role in roles)
     {
         try { await NotificationManagement.SendNotificationToUserAsync(new NotificationProperties { ToRole = role, Title = title, Message = body }); } catch { }
-        var to = users.Where(u => string.Equals(u.Rol?.Name, role, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(u.Email)).Select(u => u.Email!).ToList();
+        var to = users.Where(u => string.Equals(u.Rol?.Nombre, role, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(u.Email)).Select(u => u.Email!).ToList();
         if (to.Count > 0)
         {
             try { await emailService.SendEmailAsync(new MessageProperties { To = to, Subject = title, Content = body }); } catch { }
         }
     }
 
-    SetToolbarState(AdvWrksTabber.TabType.list);
-    await tabber.SelectTab(new AdvWrksTabber.AdvWrksTabberEventArs { data = tarja, tabType = AdvWrksTabber.TabType.list });
+    var refreshed = tarja.Id is int refreshId ? await TarjasService.GetByIdAsync(refreshId) : null;
+    await viewer.SetData(refreshed ?? tarja);
+    await LoadComentariosAsync(tarja.Id);
+    SetToolbarState(AdvWrksTabber.TabType.view);
+    await InvokeAsync(StateHasChanged);
 }
 
-private TarjaWorkflowOffCanvas workflowOffCanvas = default!;
-private TarjaCommentOffCanvas commentOffCanvas = default!;
+private TarjaWorkflowOffCanvas workflowOffCanvas = default!;private TarjaCommentOffCanvas commentOffCanvas = default!;
+private UploadedFileOffCanvas uploadedFileOffCanvas = default!;
+
+private async Task OpenDocumentOffCanvas()
+{
+    if (tarja?.Id is null)
+    {
+        validationMessages.Add(new BlazorBootstrap.ToastMessage { Type = BlazorBootstrap.ToastType.Warning, Title = "Tarja sin guardar", Message = "Guarda la tarja antes de adjuntar documentos." });
+        return;
+    }
+    await uploadedFileOffCanvas.ShowAsync(tarja.Id.Value);
+}
+
+private async Task OnDocumentAccepted(UploadedFile file)
+{
+    var result = await StartFileSaveProcess(file);
+    if (result.IsSuccess)
+    {
+        listHierarchyRef?.ChildItems?.Add(file);
+    }
+    else
+    {
+        validationMessages.Add(new BlazorBootstrap.ToastMessage { Type = BlazorBootstrap.ToastType.Danger, Title = "No se pudo adjuntar", Message = result.ExceptionMessage });
+    }
+    StateHasChanged();
+}
 
 private async Task<bool> SaveComentarioAsync(string nombre, string texto)
 {
@@ -1688,7 +1839,7 @@ private Task OnCargoItemEditedAsync(CargoItem item)
 private async Task OpenMacroAsignacionEspacioAsync(Embarque embarque)
 {
     selectedEmbarque = embarque;
-    macroAsignacionEspacio.Items = embarque.CargoItems ?? new List<CargoItem>();
+    macroAsignacionEspacio.Items = AllCargoItemsOf(embarque).ToList();
     await macroAsignacionEspacio.ShowAsync();
 }
 
@@ -1699,7 +1850,6 @@ private Task OnMacroAsignacionEspacioAssignedAsync(List<CargoItem> items)
         return Task.CompletedTask;
     }
 
-    selectedEmbarque.CargoItems = items;
     return InvokeAsync(StateHasChanged);
 }
 
@@ -1717,37 +1867,42 @@ private async Task OnMacroVolumenesGeneratedAsync(List<CargoItem> items)
     }
 
     var existentes = (tarja.Embarques ?? new List<Embarque>())
-        .SelectMany(emb => emb.CargoItems ?? new List<CargoItem>())
+        .SelectMany(AllCargoItemsOf)
         .Where(ci => ci.Identificador is not null)
-        .Select(ci => $"{ci.Identificador!.Lote?.Trim()}|{ci.Identificador.Codigo?.Trim()}")
+        .Select(ci => $"{ci.Identificador!.Lote?.Nombre?.Trim()}|{ci.Identificador.Codigo?.Trim()}")
         .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     var duplicados = items
-        .Where(ci => ci.Identificador is not null && existentes.Contains($"{ci.Identificador.Lote?.Trim()}|{ci.Identificador.Codigo?.Trim()}"))
+        .Where(ci => ci.Identificador is not null && existentes.Contains($"{ci.Identificador.Lote?.Nombre?.Trim()}|{ci.Identificador.Codigo?.Trim()}"))
         .Select(ci => ci.Identificador!.Codigo)
         .ToList();
 
     if (duplicados.Count > 0)
     {
-        var lote = items[0].Identificador?.Lote;
+        var loteDuplicado = items[0].Identificador?.Lote?.Nombre;
         validationMessages.Add(new BlazorBootstrap.ToastMessage
         {
             Type = BlazorBootstrap.ToastType.Warning,
             Title = "Bultos duplicados",
-            Message = $"Ya existen bultos en el lote {lote} con los números: {string.Join(", ", duplicados)}."
+            Message = $"Ya existen bultos en el lote {loteDuplicado} con los números: {string.Join(", ", duplicados)}."
         });
         await InvokeAsync(StateHasChanged);
         return;
     }
 
+    var loteNombre = items[0].Identificador?.Lote?.Nombre?.Trim() ?? string.Empty;
+    var lote = selectedEmbarque.Lotes.FirstOrDefault(l => string.Equals(l.Nombre?.Trim(), loteNombre, StringComparison.OrdinalIgnoreCase));
+    if (lote is null)
+    {
+        lote = new Lote { Nombre = loteNombre, EmbarqueId = selectedEmbarque.Id };
+        selectedEmbarque.Lotes.Add(lote);
+    }
     foreach (var item in items)
     {
-        item.Embarque = selectedEmbarque;
-        item.EmbarqueId = selectedEmbarque.Id ?? 0;
-        selectedEmbarque.CargoItems.Add(item);
+        lote.CargoItems.Add(item);
     }
 
-    await InvokeAsync(StateHasChanged);
+    await viewer.SetData(tarja);
 }
 
 
@@ -1858,7 +2013,7 @@ private ListState? lastViewDocsState;
 
 protected override void OnAfterRender(bool firstRender)
 {
-    if (listHierarchyViewRef is null || tarja?.Id is null || tarja.Status == TarjaEstados.Inicializando)
+    if (listHierarchyViewRef is null || tarja?.Id is null)
     {
         lastViewDocsState = null;
         return;
@@ -1952,12 +2107,16 @@ private async Task<OperationResult> StartFileSaveProcess(UploadedFile fileView)
         return result;
     }
 
-    OperationResultValue<UploadedFile> uploadResult = await fileManagementService.UploadFile(fileView.File, fileView.Nombre, tarja.Id ?? -1);
+    OperationResultValue<UploadedFile> uploadResult = await fileManagementService.UploadFile(fileView.File, fileView.Nombre, tarja.Id ?? -1, fileView.Descripcion);
     if (uploadResult.IsSuccess && uploadResult.Value != null)
     {
         fileView.CopyBasePropertiesFrom(uploadResult.Value);
         fileView.SavedOnDB = true;
-        result.IsSuccess = true;
+        result = await fileManagementService.ConfirmFileSave(uploadResult.Value.Id ?? -1);
+        if (result.IsSuccess)
+        {
+            fileView.FileStatus = UploadedFileStatus.OnPremises;
+        }
     }
     else
     {
@@ -1993,6 +2152,7 @@ private async Task SaveFileChanges()
     // -1 is not a valid key, so it won't erase other files.
 
     OperationResult result;
+    if (listHierarchyRef?.ChildItems is null) return;
     // For new files
     // Only files that are onPrem must be moved to cloud
     foreach (var file in listHierarchyRef.ChildItems)
@@ -2020,6 +2180,7 @@ private async Task CancelFileChanges()
 {
     // Files that were left as OnPrem must be removed from the server.
     OperationResult result;
+    if (listHierarchyRef?.ChildItems is null) return;
     List<UploadedFile> removedItems = new();
     foreach (var file in listHierarchyRef.ChildItems)
     {

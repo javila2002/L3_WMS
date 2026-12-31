@@ -83,7 +83,7 @@
                         </div>
                         <div class="aw-holder-col">
                             <p>Role:</p>
-                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-role">   @context?.Rol?.Name</span>
+                            <span id="ProdName" class="aw-imageconfig aw-imageconfig-role">   @context?.Rol?.Nombre</span>
                         </div>
                     </div>
 
@@ -188,7 +188,7 @@
                                 {
                                     @foreach (var role in roles)
                                     {
-                                        <option value="@role.Id">@role.Name</option>
+                                        <option value="@role.Id">@role.Nombre</option>
                                     }
                                 }
                             </select>

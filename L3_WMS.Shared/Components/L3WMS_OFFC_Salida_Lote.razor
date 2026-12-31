@@ -1,0 +1,36 @@
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+
+<L3WMS_OffCanvas TItem="CargoItem"
+                 @ref="offCanvas"
+                 Title="Seleccionar Lote"
+                 Description="Selecciona el embarque y el lote con existencia para la salida"
+                 CRender="typeof(SalidaLoteOffCanvasContent)"
+                 CRenderParams="renderParams"
+                 OnProcess="HandleProcessAsync"
+                 ModelName="Los lotes mostrados tienen existencia mayor a cero en inventario" />
+
+@code {
+    private L3WMS_OffCanvas<CargoItem> offCanvas = default!;
+    private Dictionary<string, object> renderParams = new();
+
+    [Parameter] public List<Embarque> Embarques { get; set; } = new();
+
+    [Parameter] public EventCallback<CargoItem> OnSelected { get; set; }
+
+    public async Task ShowAsync()
+    {
+        renderParams = new Dictionary<string, object> { { nameof(SalidaLoteOffCanvasContent.Embarques), Embarques } };
+        StateHasChanged();
+        await offCanvas.SetDataItem(new CargoItem());
+        await offCanvas.ShowModalAsync();
+    }
+
+    private async Task HandleProcessAsync(ContentResponseEventArgs<CargoItem> args)
+    {
+        if (args.ProcessedIntance is not null)
+        {
+            await OnSelected.InvokeAsync(args.ProcessedIntance);
+        }
+    }
+}

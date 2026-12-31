@@ -885,6 +885,13 @@ div#title_circle p:nth-child(2) {
     background-repeat: no-repeat !important;
 }
 
+.aw-imageconfig-tarja {
+    background-image: url("img/tarja_icon.svg") !important;
+    background-size: 18px 18px !important;
+    background-position: 8px center !important;
+    background-repeat: no-repeat !important;
+}
+
 .aw-imageconfig-identificacion,
 .aw-imageconfig-tipo-usuario,
 .aw-imageconfig-tipo_usuario,
@@ -1799,4 +1806,23 @@ div[id^="DivWrapperADVWrks"] {
         font-size: .85em;
         font-weight: bold;
         color: #844F00
-    }   
+    }
+
+
+.document-row {
+    margin: 0px !important;
+    padding: 0px !important;
+    height: 2.3em !important;
+    border:none!important
+}
+
+    .document-row span{
+        flex: 0 0 auto;
+        padding:1px;
+        border: none!important;
+        box-sizing: content-box;
+        height: 2.3em !important;
+        
+    }
+    
+    

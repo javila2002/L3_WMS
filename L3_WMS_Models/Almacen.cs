@@ -35,7 +35,6 @@ namespace L3_WMS_Models
         [Range(0, int.MaxValue, ErrorMessage = "La cantidad de racks por bahía no puede ser negativa")]
         public int CantidadRacksPorBahia { get; set; }
 
-        [NotMapped]
         [System.Text.Json.Serialization.JsonIgnore]
         public List<Espacio> Espacios { get; set; } = new();
 

@@ -44,7 +44,7 @@
             <div>
                 <label class="form-label Title_Text_OffCanvas">Movimiento</label>
                 <select class="form-control form-control-sm Inputs_Offcanvas" @bind="transaction.Movimiento">
-                    @foreach (var movimiento in Enum.GetValues<Movimiento>())
+                    @foreach (var movimiento in Enum.GetValues<TransactionMovimiento>())
                     {
                         <option value="@movimiento">@movimiento</option>
                     }
@@ -72,7 +72,7 @@
 
 @code {
     private Offcanvas offcanvas = default!;
-    private InventoryItemTransaction transaction = new();
+    private InventarioItemTransaction transaction = new();
     private int currentQuantity;
     private string itemName = string.Empty;
     private string itemEmbarque = "-";
@@ -84,30 +84,30 @@
     private bool isBusy;
     private List<ToastMessage> messages = new();
 
-    private int ResultingQuantity => transaction.Movimiento == Movimiento.Entrada
+    private int ResultingQuantity => transaction.Movimiento == TransactionMovimiento.Entrada
         ? currentQuantity + transaction.Cantidad
         : currentQuantity - transaction.Cantidad;
 
     [Parameter]
-    public EventCallback<InventoryItemTransaction> OnAccept { get; set; }
+    public EventCallback<InventarioItemTransaction> OnAccept { get; set; }
 
     public async Task ShowAsync(InventarioItem? item, Usuario currentUser)
     {
         currentQuantity = item?.Estancia?.Cantidad ?? 0;
         itemName = item?.Producto?.Nombre ?? item?.Nombre ?? "Sin item seleccionado";
-        itemEmbarque = item?.Identificador?.Embarque ?? "-";
+        itemEmbarque = item?.Identificador?.Embarque?.Nombre ?? "-";
         itemIdentificador = item?.Identificador?.Nombre ?? "-";
         itemCodigo = item?.Identificador?.Codigo ?? "-";
-        itemLote = item?.Identificador?.Lote ?? "-";
+        itemLote = item?.Identificador?.Lote?.Nombre ?? "-";
         quantityInvalid = false;
         notesInvalid = false;
         isBusy = false;
-        transaction = new InventoryItemTransaction
+        transaction = new InventarioItemTransaction
         {
             InventarioItemId = item?.Id,
             CreadaPorId = currentUser.Id,
             CreadaPor = null,
-            Origen = Origen.Manual,
+            Origen = TransactionOrigen.Manual,
             CreadaFecha = DateTime.Now
         };
         await offcanvas.ShowAsync();

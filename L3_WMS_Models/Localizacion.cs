@@ -19,14 +19,14 @@ namespace L3_WMS_Models
         [NotMapped]
         public override String? EnitityType { get; set; } = "LOCALIZACION"!;
 
-        public int? AlmacenId { get; set; } = null!;
+
+        public int? AlmacenId { get; set; }
         public Almacen? Almacen { get; set; }
+
+
         public int? EspacioId { get; set; }
-        public Espacio? Espacio { get; set; }
+        public Espacio? Espacio { get; set; } 
 
-
-     
-       
 
     }
 }

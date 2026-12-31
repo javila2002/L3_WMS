@@ -26,10 +26,18 @@ namespace L3_WMS_API.Controllers
                 .Include(i => i.Clasificacion)
                 .Include(i => i.Compania)
                 .Include(i => i.Estancia)
+                    .ThenInclude(e => e!.Estado)
                 .Include(i => i.Identificador)
-                    .ThenInclude(i => i.Embalaje)
-                .Include(i => i.Espacio)
-                    .ThenInclude(e => e!.Almacen)
+                    .ThenInclude(i => i!.Embalaje)
+                .Include(i => i.Identificador)
+                    .ThenInclude(i => i!.Embarque)
+                .Include(i => i.Identificador)
+                    .ThenInclude(i => i!.Lote)
+                .Include(i => i.Localizacion)
+                    .ThenInclude(l => l!.Espacio)
+                        .ThenInclude(e => e!.Almacen)
+                .Include(i => i.Transacciones)
+                .Include(i => i.Tarja)
                 .ToListAsync();
             await LlenarOrigenAsync(lista);
             return lista;
@@ -43,10 +51,18 @@ namespace L3_WMS_API.Controllers
                 .Include(i => i.Clasificacion)
                 .Include(i => i.Compania)
                 .Include(i => i.Estancia)
+                    .ThenInclude(e => e!.Estado)
                 .Include(i => i.Identificador)
                     .ThenInclude(i => i.Embalaje)
-                .Include(i => i.Espacio)
-                    .ThenInclude(e => e!.Almacen)
+                .Include(i => i.Identificador)
+                    .ThenInclude(i => i.Embarque)
+                .Include(i => i.Identificador)
+                    .ThenInclude(i => i.Lote)
+                .Include(i => i.Localizacion)
+                    .ThenInclude(l => l!.Espacio)
+                        .ThenInclude(e => e!.Almacen)
+                .Include(i => i.Transacciones)
+                .Include(i => i.Tarja)
                 .FirstOrDefaultAsync(i => i.Id == id);
 
             if (inventarioItem == null)
@@ -119,20 +135,21 @@ namespace L3_WMS_API.Controllers
                 _context.Entry(inventarioItem.Estancia.Estado).State = EntityState.Unchanged;
             }
 
-            if (inventarioItem.Espacio is not null)
+            if (inventarioItem.Localizacion?.Espacio is not null)
             {
-                _context.Entry(inventarioItem.Espacio).State = EntityState.Unchanged;
+                inventarioItem.Localizacion.EspacioId ??= inventarioItem.Localizacion.Espacio.Id;
+                inventarioItem.Localizacion.Espacio = null;
             }
 
             _context.InventarioItems.Add(inventarioItem);
 
-            _context.InventoryItemTransactions.Add(new InventoryItemTransaction
+            _context.InventoryItemTransactions.Add(new InventarioItemTransaction
             {
                 InventarioItem = inventarioItem,
                 Nombre = inventarioItem.Nombre,
                 CreadaFecha = DateTime.Now,
-                Movimiento = Movimiento.Entrada,
-                Origen = Origen.Manual,
+                Movimiento = TransactionMovimiento.Entrada,
+                Origen = TransactionOrigen.Manual,
                 Cantidad = inventarioItem.Estancia?.Cantidad ?? 0,
                 Observaciones = "Entrada Manual"
             });
@@ -182,13 +199,21 @@ namespace L3_WMS_API.Controllers
 
             IQueryable<InventarioItem> query = _context.InventarioItems
                 .Include(i => i.Producto)
-           //     .Include(i => i.Clasificacion)
+                .Include(i => i.Clasificacion)
                 .Include(i => i.Compania)
                 .Include(i => i.Estancia)
+                    .ThenInclude(e => e!.Estado)
                 .Include(i => i.Identificador)
                     .ThenInclude(i => i.Embalaje)
-                .Include(i => i.Espacio)
-                    .ThenInclude(e => e!.Almacen);
+                .Include(i => i.Identificador)
+                    .ThenInclude(i => i.Embarque)
+                .Include(i => i.Identificador)
+                    .ThenInclude(i => i.Lote)
+                .Include(i => i.Localizacion)
+                    .ThenInclude(l => l!.Espacio)
+                        .ThenInclude(e => e!.Almacen)
+                .Include(i => i.Transacciones)
+                .Include(i => i.Tarja);
 
             if (filter is not null && !string.IsNullOrWhiteSpace(filter.Field) && !string.IsNullOrWhiteSpace(filter.Operator))
             {
@@ -235,20 +260,15 @@ namespace L3_WMS_API.Controllers
             if (ids.Count == 0) return;
 
             var transacciones = await _context.InventoryItemTransactions
-                .Where(t => ids.Contains(t.InventarioItemId) && t.Movimiento == Movimiento.Entrada && t.Origen == Origen.Tarja)
+                .Where(t => ids.Contains(t.InventarioItemId) && t.Movimiento == TransactionMovimiento.Entrada && t.Origen == TransactionOrigen.Tarja)
                 .OrderBy(t => t.Id)
                 .ToListAsync();
-
-            var tarjaIds = transacciones.Where(t => t.TarjaId != null).Select(t => t.TarjaId).Distinct().ToList();
-            var tarjas = await _context.Tarjas.Where(t => tarjaIds.Contains(t.Id)).Select(t => new { t.Id, t.Nombre }).ToListAsync();
 
             foreach (var item in items)
             {
                 var tr = transacciones.FirstOrDefault(t => t.InventarioItemId == item.Id);
                 if (tr is null) continue;
                 item.TransaccionEntradaId = tr.Id;
-                item.TarjaPadreId = tr.TarjaId;
-                item.TarjaPadre = tarjas.FirstOrDefault(t => t.Id == tr.TarjaId)?.Nombre;
             }
         }
 

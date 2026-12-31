@@ -5,8 +5,6 @@ namespace L3_WMS.Shared.Components.Helpers
 {
     public class MacroVolumenForm : IValidatableObject
     {
-        public string Pattern { get; set; } = "SC-###";
-
         public string Template
         {
             get
@@ -16,8 +14,8 @@ namespace L3_WMS.Shared.Components.Helpers
                     return string.Empty;
                 }
 
-                var desde = FormatPattern(Pattern, IdentificadorDesde.Value);
-                var hasta = FormatPattern(Pattern, IdentificadorHasta.Value);
+                var desde = FormatNombre(IdentificadorDesde.Value);
+                var hasta = FormatNombre(IdentificadorHasta.Value);
 
                 return IdentificadorDesde == IdentificadorHasta
                     ? desde
@@ -60,10 +58,6 @@ namespace L3_WMS.Shared.Components.Helpers
             }
         }
 
-        private static string FormatPattern(string pattern, int value)
-        {
-            var digits = value.ToString().PadLeft(3, '0');
-            return pattern.Replace("###", digits);
-        }
+        public string FormatNombre(int value) => $"{Embalaje?.NombreCorto}-{value:000}";
     }
 }

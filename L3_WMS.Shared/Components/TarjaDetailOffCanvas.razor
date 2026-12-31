@@ -1,0 +1,67 @@
+@using System.Globalization
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+
+<L3WMS_OffCanvas TItem="Tarja"
+                 @ref="offCanvas"
+                 Title="Detalle de la Tarja"
+                 Description="Información de la tarja que originó el inventario"
+                 ModelId="@(tarja?.Nombre ?? string.Empty)"
+                 ModelName="Tarja"
+                 Mode="OffCanvasMode.View">
+    <ViewContent>
+        @if (tarja is not null)
+        {
+            <div class="d-flex flex-column gap-3 p-2">
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Folio</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@tarja.Nombre" />
+                </div>
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Fecha de creación</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@tarja.Creada.ToString("dd-MMMM-yyyy HH:mm", CultureInfo.GetCultureInfo("es-MX"))" />
+                </div>
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Fecha de inicio</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@tarja.FechaHoraInicio.ToString("dd-MMMM-yyyy HH:mm", CultureInfo.GetCultureInfo("es-MX"))" />
+                </div>
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Fecha de término</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@(tarja.FechaHoraTermino.Year > 1900 ? tarja.FechaHoraTermino.ToString("dd-MMMM-yyyy HH:mm", CultureInfo.GetCultureInfo("es-MX")) : "-- sin fecha de término --")" />
+                </div>
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Bultos totales</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@tarja.CantidadBultos" />
+                </div>
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Peso total</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@tarja.PesoTotal" />
+                </div>
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Sello</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@tarja.Sello" />
+                </div>
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Orden de compra</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@tarja.OrdenCompra" />
+                </div>
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Contenedor</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@tarja.Contenedor" />
+                </div>
+            </div>
+        }
+    </ViewContent>
+</L3WMS_OffCanvas>
+
+@code {
+    private L3WMS_OffCanvas<Tarja> offCanvas = default!;
+    private Tarja? tarja;
+
+    public async Task ShowAsync(Tarja item)
+    {
+        tarja = item;
+        StateHasChanged();
+        await offCanvas.ShowModalAsync();
+    }
+}

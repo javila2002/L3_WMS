@@ -1,0 +1,37 @@
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+
+<L3WMS_OffCanvas TItem="TarjaSolicitudEmbarque"
+                 @ref="offCanvas"
+                 Title="Seleccionar Embarque y Lotes"
+                 Description="Selecciona el embarque y los lotes que incluirá la solicitud"
+                 ModelName="Embarques del inventario"
+                 CRender="typeof(TarjaSolicitudEmbarqueOffCanvasContent)"
+                 CRenderParams="@BuildParams()"
+                 OnProcess="HandleProcessAsync" />
+
+@code {
+    private L3WMS_OffCanvas<TarjaSolicitudEmbarque> offCanvas = default!;
+
+    [Parameter] public List<InventarioItem> Items { get; set; } = new();
+    [Parameter] public EventCallback<TarjaSolicitudEmbarque> OnSelected { get; set; }
+
+    private Dictionary<string, object> BuildParams() => new()
+    {
+        ["Items"] = Items
+    };
+
+    public async Task ShowAsync()
+    {
+        await offCanvas.SetDataItem(new TarjaSolicitudEmbarque());
+        await offCanvas.ShowModalAsync();
+    }
+
+    private async Task HandleProcessAsync(ContentResponseEventArgs<TarjaSolicitudEmbarque> args)
+    {
+        if (args.ProcessedIntance is not null)
+        {
+            await OnSelected.InvokeAsync(args.ProcessedIntance);
+        }
+    }
+}

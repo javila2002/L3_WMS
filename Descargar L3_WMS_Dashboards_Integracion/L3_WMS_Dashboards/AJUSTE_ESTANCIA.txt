@@ -1,0 +1,17 @@
+En tu modelo ORIGINAL Estancia.cs, cambiar:
+
+[Required]
+[Range(typeof(decimal), "0.01", "79228162514264337593543950335", ErrorMessage = "Ingresa el Peso del producto a almacenar")]
+public decimal Peso { get; set; }
+
+por:
+
+[Required]
+[Range(0.01, double.MaxValue, ErrorMessage = "Ingresa el peso real del producto")]
+public float Peso { get; set; }
+
+OJO: generar/revisar migracion EF Core hacia SQL Server REAL (tipo real) con respaldo previo. No se incluye una migracion generada porque falta el snapshot del DbContext y el esquema productivo.
+
+No modificar FechaEgreso: DateTime.MinValue = mercancia sin egreso, conforme a la regla confirmada.
+Revisar que SQL use datetime2 si almacena DateTime.MinValue.
+El backend determina saldos por transacciones, no por FechaEgreso, y no lee Estancia.Tiempo.

@@ -1,0 +1,51 @@
+@using System.Globalization
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+
+<L3WMS_OffCanvas TItem="InventarioItemTransaction"
+                 @ref="offCanvas"
+                 Title="Detalle de la Transacción"
+                 Description="Información de la transacción que originó el movimiento"
+                 ModelId="@(transaction?.Nombre ?? string.Empty)"
+                 ModelName="Transacción"
+                 Mode="OffCanvasMode.View">
+    <ViewContent>
+        @if (transaction is not null)
+        {
+            <div class="d-flex flex-column gap-3 p-2">
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Nombre</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@transaction.Nombre" />
+                </div>
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Fecha de transacción</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@transaction.FechaTransaccion.ToString("dd-MMMM-yyyy HH:mm", CultureInfo.GetCultureInfo("es-MX"))" />
+                </div>
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Movimiento</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@transaction.Movimiento" />
+                </div>
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Origen</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@transaction.Origen" />
+                </div>
+                <div>
+                    <label class="form-label Title_Text_OffCanvas">Cantidad</label>
+                    <input type="text" class="form-control form-control-sm Inputs_Offcanvas" readonly value="@transaction.Cantidad" />
+                </div>
+            </div>
+        }
+    </ViewContent>
+</L3WMS_OffCanvas>
+
+@code {
+    private L3WMS_OffCanvas<InventarioItemTransaction> offCanvas = default!;
+    private InventarioItemTransaction? transaction;
+
+    public async Task ShowAsync(InventarioItemTransaction item)
+    {
+        transaction = item;
+        StateHasChanged();
+        await offCanvas.ShowModalAsync();
+    }
+}

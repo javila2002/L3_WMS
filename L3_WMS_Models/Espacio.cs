@@ -13,8 +13,6 @@ namespace L3_WMS_Models
         [NotMapped]
         public override string? EnitityType { get; set; } = "ESPACIO";
 
-        public Almacen? Almacen { get; set; }
-
         public int BahiaNumero { get; set; }
         public int RackNumero { get; set; }
 
@@ -23,8 +21,10 @@ namespace L3_WMS_Models
         public static string BuildNombre(int bahia, int rack) => $"Bahia - {bahia}, Rack - {rack}";
 
         #region "Definición de quien esta usando el espacio puede ser un Inventory Item o un CargoItem "
-        public int? AlmacenableId { get; set; }
 
+        public Almacen? Almacen { get; set; }
+
+        public int? AlmacenableId { get; set; }
         public string? AlmacenableTipo { get; set; }
 
         [NotMapped]

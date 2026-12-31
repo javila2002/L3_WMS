@@ -15,6 +15,11 @@ builder.Services.AddHttpClient("L3_WMS", client =>
     client.BaseAddress = new Uri("http://localhost:5170/"); // URL del WebApi
 });
 
+builder.Services.AddHttpClient<DashboardApiClient>(client =>
+{
+    client.BaseAddress = new Uri("http://localhost:5170/"); // URL del WebApi
+});
+
 // Registra todos los validadores autom�ticamente
 
 
@@ -49,6 +54,9 @@ builder.Services.AddScoped<IOperadoresService, OperadoresService>();
 builder.Services.AddScoped<IVehiculosService, VehiculosService>();
 builder.Services.AddScoped<ITarjaTipoOperacionService, TarjaTipoOperacionService>();
 builder.Services.AddScoped<ITarjaCommentsService, TarjaCommentsService>();
+builder.Services.AddScoped<ITarjaSolicitudService, TarjaSolicitudService>();
+builder.Services.AddScoped<IDeliveryContextService, DeliveryContextService>();
+builder.Services.AddScoped<ILoteService, LoteService>();
 builder.Services.AddScoped<IFoliosService, FoliosService>();
 //builder.Services.AddScoped<IFileManagementService, FileManagementService>();//Cloud not used for the time being
 builder.Services.AddScoped<IFileManagementOnPremService, FileManagementOnPremService>();
@@ -57,6 +65,7 @@ builder.Services.AddScoped<INotificationClient, NotificationClient>();
 builder.Services.AddScoped<IIdentificadoresService, IdentificadoresService>();
 builder.Services.AddScoped<IEmbarquesService, EmbarquesService>();
 builder.Services.AddScoped<ITarjasService, TarjasService>();
+builder.Services.AddScoped<TarjasSalidaGridService>();
 builder.Services.AddScoped<IEspaciosService, EspaciosService>();
 builder.Services.AddScoped<IInventoryTransactionsService, InventoryTransactionsService>();
 builder.Services.AddScoped<IInventoryBatchFileService, InventoryBatchFileService>();

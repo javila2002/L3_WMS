@@ -54,6 +54,13 @@ namespace L3_WMS.Web.Services
             throw new NotImplementedException();
         }
 
+        public async Task<List<Embarque>> GetConExistenciaAsync()
+        {
+            Uri fullUri = new Uri(_http.BaseAddress!, "api/Embarques/con-existencia");
+            var response = await _http.GetFromJsonAsync<List<Embarque>>(fullUri);
+            return response ?? new List<Embarque>();
+        }
+
         public string Version => "1.0.0";
     }
 }

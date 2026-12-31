@@ -1,0 +1,167 @@
+@using System.Globalization
+@using L3_WMS_Models.Dashboards
+@using L3_WMS.Shared.Services
+@inject DashboardApiClient Api
+@implements IDisposable
+
+<div class="l3-dash">
+    <header class="dash-title">
+        <div>
+            <div class="eyebrow">L3 · WMS / ANALÍTICA</div>
+            <h2>Dashboard de @Seccion</h2>
+            <p>Indicadores del almacén basados en registros reales de la API.</p>
+        </div>
+        <nav class="dash-nav" aria-label="Dashboards">
+            <a href="dashboards/ejecutivo">Ejecutivo</a><a href="dashboards/inventario">Inventario</a>
+            <a href="dashboards/tarjas">Tarjas</a><a href="dashboards/almacenaje">Almacenaje</a>
+            <a href="dashboards/mensual">Mensual</a><a href="dashboards/financiero">Financiero</a>
+        </nav>
+    </header>
+    <div class="dash-filters">
+        <label>Cliente ID <input type="number" min="1" placeholder="Todos" @bind="companiaId" /></label>
+        <label>Producto ID <input type="number" min="1" placeholder="Todos" @bind="productoId" /></label>
+        @if (Mode != "tarjas")
+        {
+            <label>Almacén ID <input type="number" min="1" placeholder="Todos" @bind="almacenId" /></label>
+            <label>Fecha de corte <input type="date" @bind="fechaCorte" @bind:format="yyyy-MM-dd" /></label>
+        }
+        @if (Mode == "mensual")
+        {
+            <label>Año <input type="number" min="1900" max="9998" @bind="anio" /></label>
+            <label>Mes <input type="number" min="1" max="12" @bind="mes" /></label>
+        }
+        <button type="button" @onclick="Cargar" disabled="@cargando">@(cargando ? "Consultando…" : "Actualizar")</button>
+    </div>
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="dash-error" role="alert">@error</div>
+    }
+    else if (cargando)
+    {
+        <p role="status">Cargando indicadores…</p>
+    }
+    else
+    {
+        @if (Mode == "ejecutivo" && ejecutivo is not null)
+        {
+            <div class="dash-grid">
+                <div class="tile"><small>Bultos actuales</small><strong>@Fmt(ejecutivo.BultosActuales)</strong></div>
+                <div class="tile"><small>Toneladas estimadas</small><strong>@Fmt(ejecutivo.ToneladasEstimadas)</strong></div>
+                <div class="tile"><small>Tarjas pendientes</small><strong>@Fmt(ejecutivo.TarjasPendientes)</strong></div>
+                <div class="tile alert"><small>Bultos &gt; 40 días</small><strong>@Fmt(ejecutivo.BultosMas40Dias)</strong></div>
+                <div class="tile"><small>Entradas del mes</small><strong>@Fmt(ejecutivo.EntradasMes)</strong></div>
+                <div class="tile"><small>Salidas del mes</small><strong>@Fmt(ejecutivo.SalidasMes)</strong></div>
+            </div>
+        }
+        @if (Mode == "inventario" && inventario is not null)
+        {
+            <div class="dash-grid">
+                <div class="tile"><small>Bultos disponibles</small><strong>@Fmt(inventario.BultosActuales)</strong></div>
+                <div class="tile"><small>Toneladas estimadas</small><strong>@Fmt(inventario.ToneladasEstimadas)</strong></div>
+                <div class="tile"><small>Productos activos</small><strong>@Fmt(inventario.ProductosConExistencia)</strong></div>
+                <div class="tile"><small>Clientes activos</small><strong>@Fmt(inventario.ClientesConExistencia)</strong></div>
+                <div class="tile"><small>Entradas del mes</small><strong>@Fmt(inventario.EntradasMes)</strong></div>
+                <div class="tile"><small>Salidas del mes</small><strong>@Fmt(inventario.SalidasMes)</strong></div>
+            </div>
+            <section class="panel"><h3>Distribución por producto (Top 20)</h3>
+                @foreach (var x in inventario.PorProducto)
+                {
+                    <div class="bar-row"><span>@x.Nombre</span><div class="bar-track"><div class="bar-fill" style="width:@Pct(x.Bultos, inventario.PorProducto.Max(y => y.Bultos))%"></div></div><b>@Fmt(x.Bultos)</b></div>
+                }
+                @if (inventario.PorProducto.Count == 0) { <p>Sin existencias.</p> }
+            </section>
+            <section class="panel"><h3>Inventario por cliente</h3><table><thead><tr><th>Cliente</th><th>Bultos</th><th>Toneladas estimadas</th></tr></thead><tbody>
+                @foreach (var x in inventario.PorCliente) { <tr><td>@x.Nombre</td><td>@Fmt(x.Bultos)</td><td>@Fmt(x.ToneladasEstimadas)</td></tr> }
+            </tbody></table></section>
+            <section class="panel"><h3>Capacidad por almacén</h3><table><thead><tr><th>Almacén</th><th>Toneladas / capacidad</th><th>Uso por peso</th><th>Posiciones ocupadas</th><th>Reservadas</th><th>Disponibles</th></tr></thead><tbody>
+                @foreach (var x in capacidad) { <tr><td>@x.Almacen</td><td>@Fmt(x.ToneladasEstimadas) / @Fmt(x.CapacidadToneladas)</td><td>@Fmt(x.PorcentajePorPeso)%</td><td>@x.Ocupados (@Fmt(x.PorcentajePosiciones)%)</td><td>@x.Reservados</td><td>@x.Disponibles</td></tr> }
+            </tbody></table></section>
+        }
+        @if (Mode == "tarjas" && tarjas is not null)
+        {
+            <div class="dash-grid"><div class="tile"><small>Total tarjas actuales</small><strong>@Fmt(tarjas.Total)</strong></div><div class="tile"><small>Pendientes</small><strong>@Fmt(tarjas.Pendientes)</strong></div></div>
+            <section class="panel"><h3>Tarjas por estado actual</h3>
+                @foreach (var x in tarjas.PorEstado) { <div class="bar-row"><span>@x.Estado</span><div class="bar-track"><div class="bar-fill" style="width:@Pct(x.Cantidad, tarjas.Total)%"></div></div><b>@Fmt(x.Cantidad)</b></div> }
+            </section><p class="note">Este panel presenta estados actuales, no reconstruye el historial de estados. El filtro por almacén no aplica.</p>
+        }
+        @if (Mode == "almacenaje" && almacenaje is not null)
+        {
+            <div class="dash-grid"><div class="tile"><small>Bultos almacenados</small><strong>@Fmt(almacenaje.BultosAlmacenados)</strong></div><div class="tile"><small>Permanencia media ponderada</small><strong>@Fmt(almacenaje.DiasPromedioPonderados) días</strong></div><div class="tile alert"><small>Mayor permanencia</small><strong>@almacenaje.DiasMaximos días</strong></div></div>
+            <section class="panel"><h3>Bultos por antigüedad</h3>
+                @foreach (var r in Rangos()) { <div class="bar-row"><span>@r.Nombre</span><div class="bar-track"><div class="bar-fill" style="width:@Pct(r.Valor, almacenaje.BultosAlmacenados)%"></div></div><b>@Fmt(r.Valor)</b></div> }
+            </section>
+        }
+        @if (Mode == "mensual" && mensual is not null)
+        {
+            <div class="dash-grid"><div class="tile"><small>Saldo inicial</small><strong>@Fmt(mensual.InventarioInicialBultos)</strong></div><div class="tile"><small>Entradas</small><strong>@Fmt(mensual.EntradasBultos)</strong></div><div class="tile"><small>Salidas</small><strong>@Fmt(mensual.SalidasBultos)</strong></div><div class="tile"><small>Saldo final</small><strong>@Fmt(mensual.InventarioFinalBultos)</strong></div></div>
+            <p class="note">Período @mensual.Mes.ToString("00")/@mensual.Anio. Saldo en bultos, reconstruido a partir del historial de transacciones.</p>
+        }
+        @if (Mode == "financiero" && financiero is not null)
+        {
+            <div class="dash-grid"><div class="tile"><small>Bultos con existencias</small><strong>@Fmt(financiero.BultosConExistencia)</strong></div><div class="tile"><small>En período de gracia</small><strong>@Fmt(financiero.BultosEnGracia)</strong></div><div class="tile"><small>Superaron gracia</small><strong>@Fmt(financiero.BultosSuperanGracia)</strong></div></div>
+            <div class="dash-warning" role="status"><b>Cálculo de importes pendiente</b><p>@financiero.Mensaje</p></div>
+        }
+    }
+    <p class="note">Nota: las toneladas son estimaciones y dependen de confirmar que Estancia.Peso sea el peso total en kg de Estancia.Cantidad bultos. La ubicación/cliente al consultar cortes históricos se obtiene de la asignación actual.</p>
+</div>
+
+@code {
+    [Parameter] public string Mode { get; set; } = "ejecutivo";
+    private string Seccion => Mode switch { "inventario" => "Inventario y capacidad", "tarjas" => "Tarjas", "almacenaje" => "Almacenaje", "financiero" => "Financiero", "mensual" => "Inventario mensual", _ => "Ejecutivo" };
+    private int? companiaId, productoId, almacenId;
+    private DateTime fechaCorte = DateTime.Today;
+    private int anio = DateTime.Today.Year, mes = DateTime.Today.Month;
+    private bool cargando;
+    private string? error;
+    private CancellationTokenSource? cts;
+    private InventarioDashboardDto? inventario;
+    private List<CapacidadAlmacenDto> capacidad = new();
+    private AlmacenajeDashboardDto? almacenaje;
+    private MensualDashboardDto? mensual;
+    private TarjasDashboardDto? tarjas;
+    private FinancieroDashboardDto? financiero;
+    private EjecutivoDashboardDto? ejecutivo;
+    protected override async Task OnInitializedAsync() => await Cargar();
+    private static string Fmt(double value) => value.ToString("N2", CultureInfo.GetCultureInfo("es-MX"));
+    private static string Fmt(int value) => value.ToString("N0", CultureInfo.GetCultureInfo("es-MX"));
+    private static double Pct(int n, int total) => total <= 0 ? 0 : Math.Clamp(n * 100.0 / total, 0, 100);
+    private IEnumerable<(string Nombre, int Valor)> Rangos()
+    {
+        if (almacenaje is null) yield break;
+        yield return ("0 a 10 días", almacenaje.Bultos0a10);
+        yield return ("11 a 20 días", almacenaje.Bultos11a20);
+        yield return ("21 a 30 días", almacenaje.Bultos21a30);
+        yield return ("31 a 40 días", almacenaje.Bultos31a40);
+        yield return ("Más de 40 días", almacenaje.BultosMas40);
+    }
+    private async Task Cargar()
+    {
+        if (anio < 1900 || anio > 9998 || mes < 1 || mes > 12 ||
+            companiaId is < 1 || productoId is < 1 || almacenId is < 1)
+        { error = "Verifique IDs positivos, año (1900-9998) y mes (1-12)."; return; }
+        cts?.Cancel(); cts?.Dispose(); cts = new CancellationTokenSource();
+        var f = new DashboardFilter { CompaniaId = companiaId, ProductoId = productoId,
+            AlmacenId = Mode == "tarjas" ? null : almacenId,
+            FechaCorte = fechaCorte, Anio = anio, Mes = mes };
+        cargando = true; error = null;
+        try
+        {
+            switch (Mode)
+            {
+                case "inventario":
+                    inventario = await Api.Inventario(f, cts.Token);
+                    capacidad = await Api.Capacidad(f, cts.Token);
+                    break;
+                case "almacenaje": almacenaje = await Api.Almacenaje(f, cts.Token); break;
+                case "mensual": mensual = await Api.Mensual(f, cts.Token); break;
+                case "tarjas": tarjas = await Api.Tarjas(f, cts.Token); break;
+                case "financiero": financiero = await Api.Financiero(f, cts.Token); break;
+                default: ejecutivo = await Api.Ejecutivo(f, cts.Token); break;
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) { error = "No fue posible consultar la API: " + ex.Message; }
+        finally { cargando = false; }
+    }
+    public void Dispose() { cts?.Cancel(); cts?.Dispose(); }
+}

@@ -1,4 +1,5 @@
-﻿Microsoft Visual Studio Solution File, Format Version 12.00
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.13.35913.81
 MinimumVisualStudioVersion = 10.0.40219.1
@@ -19,9 +20,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Diagrams", "Diagrams", "{02
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Agent", "Agent", "{04A309E8-53F7-429A-8C16-3FC8309D55AD}"
 	ProjectSection(SolutionItems) = preProject
+		CREACION DE SOLICITUD DE TARJA_ENTREGA = CREACION DE SOLICITUD DE TARJA_ENTREGA
 		Creacion de Tarja Flujo.md = Creacion de Tarja Flujo.md
 		Definicion_de_espacios_disponibles_en_almacen.md = Definicion_de_espacios_disponibles_en_almacen.md
+		Flujo_tarjetas_salida_github_copilot.md__.md = Flujo_tarjetas_salida_github_copilot.md__.md
 		inst_Agent_BP_f_Model.md = inst_Agent_BP_f_Model.md
+		README_INTEGRACION.md = README_INTEGRACION.md
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlazorColumnGridAdvWorks", "BlazorColumGridAdvWorks\BlazorColumnGridAdvWorks.csproj", "{93F759F2-7DB4-B272-5930-C663055802CF}"

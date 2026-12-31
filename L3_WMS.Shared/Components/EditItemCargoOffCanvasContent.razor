@@ -112,7 +112,7 @@
         estados = await ItemEstadoService.GetAllRecordsAsync() ?? new List<ItemEstado>();
         almacenes = await AlmacenesService.GetAllRecordsAsync() ?? new List<Almacen>();
         espacios = new List<Espacio>();
-        almacenId = instance.Localizacion?.AlmacenId ?? instance.Localizacion?.Almacen?.Id;
+        almacenId = instance.Localizacion?.Espacio?.Almacen?.Id;
         espacioId = instance.Localizacion?.EspacioId ?? instance.Localizacion?.Espacio?.Id;
         await LoadEspaciosAsync();
         var actual = instance.Localizacion?.Espacio;
@@ -123,7 +123,7 @@
 
         peso = instance.Identificador?.Peso ?? 0;
         estadoId = instance.EstadoId ?? instance.Estado?.Id;
-        almacenId = instance.Localizacion?.AlmacenId ?? instance.Localizacion?.Almacen?.Id;
+        almacenId = instance.Localizacion?.Espacio?.Almacen?.Id;
         espacioId = instance.Localizacion?.EspacioId ?? instance.Localizacion?.Espacio?.Id;
 
         await InvokeAsync(StateHasChanged);
@@ -186,11 +186,8 @@
         }
         else
         {
-            var almacen = almacenes.FirstOrDefault(a => a.Id == almacenId);
             var espacio = EspaciosDisponibles.FirstOrDefault(e => e.Id == espacioId);
             item.Localizacion ??= new Localizacion();
-            item.Localizacion.AlmacenId = almacenId;
-            item.Localizacion.Almacen = almacen;
             item.Localizacion.EspacioId = espacioId;
             item.Localizacion.Espacio = espacio;
         }

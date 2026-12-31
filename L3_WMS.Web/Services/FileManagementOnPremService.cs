@@ -97,7 +97,7 @@ namespace L3_WMS.Web.Services
         //    return result;
         //}
 
-        public async Task<OperationResultValue<UploadedFile>> UploadFile(MemoryStream file, string fileName, int tarjaID)
+        public async Task<OperationResultValue<UploadedFile>> UploadFile(MemoryStream file, string fileName, int tarjaID, string descripcion = "")
         {
             OperationResultValue<UploadedFile> result = new();
             Uri fullUri = new(_http.BaseAddress!, $"api/FileManagementOnPrem");
@@ -107,6 +107,7 @@ namespace L3_WMS.Web.Services
 
             content.Add(fileContent, "file", fileName);
             content.Add(new StringContent(tarjaID.ToString()), "tarjaId");
+            content.Add(new StringContent(descripcion ?? string.Empty), "descripcion");
 
             var response = await _http.PostAsync(fullUri, content);
 

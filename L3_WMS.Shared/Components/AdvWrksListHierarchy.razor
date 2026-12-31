@@ -171,7 +171,7 @@
     protected override void OnParametersSet()
     {        
         // SetState(State);
-            ChildItems = ResolveChildItemsFromParent();
+            ChildItems ??= ResolveChildItemsFromParent();
     }   
 
 

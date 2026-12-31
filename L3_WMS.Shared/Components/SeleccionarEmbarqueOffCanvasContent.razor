@@ -1,0 +1,170 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+@using L3_WMS.Shared.Services
+@inject IEmbarquesService EmbarquesService
+@inject ILoteService LoteService
+@inject IIdentificadoresService IdentificadoresService
+@implements IAdwWrksListNotifiable<Embarque>
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<div class="d-flex flex-column gap-3">
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Embarque</label>
+        <select class="form-select form-select-sm Inputs_Offcanvas" @onchange="OnEmbarqueChanged">
+            <option value="">-- Selecciona el embarque --</option>
+            @foreach (var e in Embarques)
+            {
+                <option value="@e.Nombre.Trim()" selected="@(Same(e.Nombre, embarqueNombre))">@e.Id - @e.Nombre.Trim()</option>
+            }
+        </select>
+    </div>
+    <div class="position-relative">
+        <label class="form-label Title_Text_OffCanvas">Lote</label>
+        <button type="button" class="form-select form-select-sm Inputs_Offcanvas text-start" disabled="@string.IsNullOrEmpty(embarqueNombre)" @onclick="ToggleLotes">@LotesResumen</button>
+        @if (lotesAbierto && !string.IsNullOrEmpty(embarqueNombre))
+        {
+            <ul class="list-group position-absolute w-100 shadow-sm mt-1" style="z-index:1050;max-height:220px;overflow-y:auto">
+                @foreach (var l in Lotes)
+                {
+                    <li class="list-group-item py-1">
+                        <label class="d-flex align-items-center gap-2 mb-0" style="cursor:pointer">
+                            <input type="checkbox" class="form-check-input mt-0" checked="@lotesSeleccionados.Contains(l)" @onchange="e => OnLoteToggled(l, e)" />
+                            <span>@l - Bultos: @BultosCount(l)</span>
+                        </label>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+@code {
+    private List<ToastMessage> messages = new();
+    private string embarqueNombre = string.Empty;
+    private HashSet<string> lotesSeleccionados = new(StringComparer.OrdinalIgnoreCase);
+    private bool lotesAbierto;
+    private bool isBusy;
+
+    [Parameter] public List<InventarioItem> Items { get; set; } = new();
+    [Parameter] public List<Embarque> Usados { get; set; } = new();
+    [Parameter] public int? ProductoId { get; set; }
+    [Parameter] public int? ClasificacionId { get; set; }
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; }
+
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<Embarque>> OnIHaveChanged { get; set; }
+
+    private static bool Same(string? a, string? b) => string.Equals(a?.Trim(), b?.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private IEnumerable<Identificador> Seleccionados => IdentificadoresFiltrados.Where(i =>
+        Same(i.Embarque?.Nombre, embarqueNombre) && i.Lote?.Nombre?.Trim() is { } lote && lotesSeleccionados.Contains(lote));
+
+    private bool LoteUsado(string embarque, string lote) => (Usados ?? new()).Any(e =>
+        Same(e.Nombre, embarque) && e.Lotes.Any(l => Same(l.Nombre, lote)));
+
+    private List<Identificador> identificadoresConExistencia = new();
+
+    private IEnumerable<Identificador> IdentificadoresFiltrados => identificadoresConExistencia
+        .Where(i => ProductoId is not > 0 || i.InventarioItem?.ProductoId == ProductoId)
+        .Where(i => ClasificacionId is not > 0 || i.InventarioItem?.ClasificacionId == ClasificacionId);
+
+    private List<Embarque> Embarques => IdentificadoresFiltrados
+        .Where(i => !string.IsNullOrWhiteSpace(i.Embarque?.Nombre))
+        .Select(i => i.Embarque!)
+        .DistinctBy(e => e.Nombre.Trim(), StringComparer.OrdinalIgnoreCase)
+        .OrderBy(e => e.Nombre.Trim()).ToList();
+
+    private List<string> LotesDe(string embarque)
+    {
+        return IdentificadoresFiltrados
+            .Where(i => Same(i.Embarque?.Nombre, embarque) && !string.IsNullOrWhiteSpace(i.Lote?.Nombre))
+            .Select(i => i.Lote!.Nombre.Trim())
+            .Where(l => !LoteUsado(embarque, l))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(l => l).ToList();
+    }
+
+    private List<string> Lotes => string.IsNullOrEmpty(embarqueNombre) ? new() : LotesDe(embarqueNombre);
+
+    private int BultosCount(string lote) => IdentificadoresFiltrados.Count(i =>
+        Same(i.Embarque?.Nombre, embarqueNombre) && Same(i.Lote?.Nombre, lote));
+
+    private string LotesResumen => lotesSeleccionados.Count == 0 ? "-- Selecciona el lote --" : string.Join(", ", lotesSeleccionados);
+
+    private void ToggleLotes() => lotesAbierto = !lotesAbierto;
+
+    private void OnLoteToggled(string lote, ChangeEventArgs e)
+    {
+        if (e.Value is true) lotesSeleccionados.Add(lote);
+        else lotesSeleccionados.Remove(lote);
+    }
+
+    public async Task SetInstance(Embarque instance, AdvWrksListModalStatus status)
+    {
+        ModalManagerStatus = status;
+        embarqueNombre = string.Empty;
+        lotesSeleccionados.Clear();
+        lotesAbierto = false;
+        isBusy = false;
+        identificadoresConExistencia = await IdentificadoresService.GetConExistenciaAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void OnEmbarqueChanged(ChangeEventArgs e)
+    {
+        embarqueNombre = e.Value?.ToString()?.Trim() ?? string.Empty;
+        lotesSeleccionados.Clear();
+        lotesAbierto = false;
+    }
+
+    public async Task SubmitAsync()
+    {
+        if (isBusy) return;
+
+        var items = string.IsNullOrEmpty(embarqueNombre) ? new List<Identificador>() : Seleccionados.ToList();
+
+        if (items.Count == 0)
+        {
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Selección requerida", HelpText = $"{DateTime.Now:t}", Message = "Selecciona un embarque y un lote con existencia." });
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        var origen = items[0].Embarque!;
+
+        isBusy = true;
+        try
+        {
+            await OnIHaveChanged.InvokeAsync(new ContentResponseEventArgs<Embarque>
+            {
+                ProcessedIntance = new Embarque
+                {
+                    Id = origen.Id,
+                    Nombre = origen.Nombre,
+                    IdEmbarque = origen.IdEmbarque,
+                    Lotes = items.GroupBy(i => i.Lote!.Nombre.Trim(), StringComparer.OrdinalIgnoreCase)
+                        .Select(g => new Lote
+                        {
+                            Id = g.First().Lote?.Id,
+                            Nombre = g.Key,
+                            CargoItems = g.Select(i => new CargoItem
+                            {
+                                IdentificadorId = i.Id,
+                                Identificador = i,
+                                LocalizacionId = i.InventarioItem?.LocalizacionId,
+                                Localizacion = i.InventarioItem?.Localizacion
+                            }).ToList()
+                        }).ToList()
+                }
+            });
+        }
+        finally
+        {
+            isBusy = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+}

@@ -17,7 +17,7 @@ namespace L3_WMS_API.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult<InventoryItemTransaction>> Post(InventoryItemTransaction transaction)
+        public async Task<ActionResult<InventarioItemTransaction>> Post(InventarioItemTransaction transaction)
         {
             transaction.CreadaPor = null;
             transaction.InventarioItem = null;
@@ -27,7 +27,7 @@ namespace L3_WMS_API.Controllers
             var estancia = item?.Estancia;
             if (estancia != null)
             {
-                var nueva = transaction.Movimiento == Movimiento.Entrada
+                var nueva = transaction.Movimiento == TransactionMovimiento.Entrada
                     ? estancia.Cantidad + transaction.Cantidad
                     : estancia.Cantidad - transaction.Cantidad;
                 if (nueva < 0)

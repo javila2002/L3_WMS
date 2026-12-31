@@ -54,11 +54,11 @@
                             </div>
                             <div>
                                 <label class="form-label Title_Text_OffCanvas">Almacén</label>
-                                @current?.Espacio?.Almacen?.Nombre
+                                @current?.Localizacion?.Espacio?.Almacen?.Nombre
                             </div>
                             <div>
                                 <label class="form-label Title_Text_OffCanvas">Bahía</label>
-                                @current?.Espacio?.Nombre
+                                @current?.Localizacion?.Espacio?.Nombre
                             </div>
 
                             <div class="d-flex flex-column gap-2">
@@ -162,11 +162,11 @@
         IEnumerable<InventarioItem> query = allItems;
         if (upToEmbarque && !string.IsNullOrWhiteSpace(embarque))
         {
-            query = query.Where(i => string.Equals(i.Identificador?.Embarque, embarque, StringComparison.OrdinalIgnoreCase));
+            query = query.Where(i => string.Equals(i.Identificador?.Embarque?.Nombre, embarque, StringComparison.OrdinalIgnoreCase));
         }
         if (upToLote && !string.IsNullOrWhiteSpace(lote))
         {
-            query = query.Where(i => string.Equals(i.Identificador?.Lote, lote, StringComparison.OrdinalIgnoreCase));
+            query = query.Where(i => string.Equals(i.Identificador?.Lote?.Nombre, lote, StringComparison.OrdinalIgnoreCase));
         }
         if (upToCodigo && !string.IsNullOrWhiteSpace(codigo))
         {
@@ -188,10 +188,10 @@
     }
 
     private Task<AutoCompleteDataProviderResult<SearchOption>> EmbarquesProvider(AutoCompleteDataProviderRequest<SearchOption> request)
-        => Task.FromResult(ToResult(allItems.Select(i => i.Identificador?.Embarque), request.Filter?.Value));
+        => Task.FromResult(ToResult(allItems.Select(i => i.Identificador?.Embarque?.Nombre), request.Filter?.Value));
 
     private Task<AutoCompleteDataProviderResult<SearchOption>> LotesProvider(AutoCompleteDataProviderRequest<SearchOption> request)
-        => Task.FromResult(ToResult(ItemsForSearch(true, false, false).Select(i => i.Identificador?.Lote), request.Filter?.Value));
+        => Task.FromResult(ToResult(ItemsForSearch(true, false, false).Select(i => i.Identificador?.Lote?.Nombre), request.Filter?.Value));
 
     private Task<AutoCompleteDataProviderResult<SearchOption>> CodigosProvider(AutoCompleteDataProviderRequest<SearchOption> request)
         => Task.FromResult(ToResult(ItemsForSearch(true, true, false).Select(i => i.Identificador?.Codigo), request.Filter?.Value));

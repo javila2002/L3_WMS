@@ -52,7 +52,7 @@ namespace L3_WMS.Shared.Code
                 await _sessionManager.SetDataAsync(UserIDKey, user.Id.ToString());
                 await _sessionManager.SetDataAsync(UserNameKey, user.NombreCompleto ?? "");
                 await _sessionManager.SetDataAsync(UserEmailKey, user.Email ?? "");
-                await _sessionManager.SetDataAsync(RoleNameKey, user?.Rol?.Name ?? "");
+                await _sessionManager.SetDataAsync(RoleNameKey, user?.Rol?.Nombre ?? "");
                 await _sessionManager.SetDataAsync(IsSystemRoleKey, (user?.Rol?.SystemRole == true).ToString());
 
                 List<string> privileges = new();
@@ -71,7 +71,7 @@ namespace L3_WMS.Shared.Code
                 {
                     foreach (Privilege privilege in user.Rol.Privileges)
                     {
-                        privileges.Add($"{privilege.ModuleName}.{privilege.Name}");
+                        privileges.Add($"{privilege.ModuleName}.{privilege.Nombre}");
                         if (privilege.CanCreate) privileges.Add($"{privilege.ModuleName}.CanCreate");
                         if (privilege.CanExecute)
                         {

@@ -1,0 +1,134 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+@implements IAdwWrksListNotifiable<TarjaSolicitudEmbarque>
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<div class="d-flex flex-column gap-3">
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Embarque</label>
+        <select class="form-control form-control-sm Inputs_Offcanvas" @onchange="OnEmbarqueChanged">
+            <option value="">-- Selecciona un embarque --</option>
+            @foreach (var e in Embarques)
+            {
+                <option value="@e" selected="@(e == embarque)">@e</option>
+            }
+        </select>
+    </div>
+
+    @if (!string.IsNullOrEmpty(embarque))
+    {
+        <div>
+            <label class="form-label Title_Text_OffCanvas">Lotes del embarque</label>
+            @if (Lotes.Count == 0)
+            {
+                <p class="text-muted">El embarque no tiene lotes registrados</p>
+            }
+            else
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="lote_all" checked="@(seleccionados.Count == Lotes.Count)" @onchange="ToggleAll" />
+                    <label class="form-check-label" for="lote_all"><b>Todos los lotes</b></label>
+                </div>
+                @foreach (var lote in Lotes)
+                {
+                    var l = lote;
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="@($"lote_{l}")" checked="@seleccionados.Contains(l)" @onchange="e => ToggleLote(l, e)" />
+                        <label class="form-check-label" for="@($"lote_{l}")">@(string.IsNullOrWhiteSpace(l) ? "(Sin lote)" : l) <span class="text-muted">- @BultosCount(l) bultos</span></label>
+                    </div>
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<ToastMessage> messages = new();
+    private string embarque = string.Empty;
+    private readonly HashSet<string> seleccionados = new(StringComparer.OrdinalIgnoreCase);
+    private bool isBusy;
+
+    [Parameter] public List<InventarioItem> Items { get; set; } = new();
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; }
+
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<TarjaSolicitudEmbarque>> OnIHaveChanged { get; set; }
+
+    private List<string> Embarques => (Items ?? new())
+        .Select(i => i.Identificador?.Embarque?.Nombre?.Trim() ?? string.Empty)
+        .Where(e => e.Length > 0)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(e => e).ToList();
+
+    private List<string> Lotes => (Items ?? new())
+        .Where(i => string.Equals(i.Identificador?.Embarque?.Nombre?.Trim(), embarque, StringComparison.OrdinalIgnoreCase))
+        .Select(i => i.Identificador?.Lote?.Nombre?.Trim() ?? string.Empty)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(l => l).ToList();
+
+    private int BultosCount(string lote) => (Items ?? new()).Count(i =>
+        string.Equals(i.Identificador?.Embarque?.Nombre?.Trim(), embarque, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(i.Identificador?.Lote?.Nombre?.Trim() ?? string.Empty, lote, StringComparison.OrdinalIgnoreCase));
+
+    public Task SetInstance(TarjaSolicitudEmbarque instance, AdvWrksListModalStatus status)
+    {
+        ModalManagerStatus = status;
+        embarque = string.Empty;
+        seleccionados.Clear();
+        isBusy = false;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private void OnEmbarqueChanged(ChangeEventArgs e)
+    {
+        embarque = e.Value?.ToString() ?? string.Empty;
+        seleccionados.Clear();
+    }
+
+    private void ToggleAll(ChangeEventArgs e)
+    {
+        seleccionados.Clear();
+        if (e.Value is true)
+        {
+            foreach (var l in Lotes) seleccionados.Add(l);
+        }
+    }
+
+    private void ToggleLote(string lote, ChangeEventArgs e)
+    {
+        if (e.Value is true) seleccionados.Add(lote); else seleccionados.Remove(lote);
+    }
+
+    public async Task SubmitAsync()
+    {
+        if (isBusy) return;
+
+        if (string.IsNullOrEmpty(embarque) || seleccionados.Count == 0)
+        {
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Selección requerida", HelpText = $"{DateTime.Now:t}", Message = "Selecciona un embarque y al menos un lote." });
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        isBusy = true;
+        try
+        {
+            await OnIHaveChanged.InvokeAsync(new ContentResponseEventArgs<TarjaSolicitudEmbarque>
+            {
+                ProcessedIntance = new TarjaSolicitudEmbarque
+                {
+                    Nombre = embarque,
+                    Lotes = string.Join(",", Lotes.Where(seleccionados.Contains))
+                }
+            });
+        }
+        finally
+        {
+            isBusy = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+}

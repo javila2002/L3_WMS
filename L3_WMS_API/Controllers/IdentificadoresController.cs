@@ -23,8 +23,29 @@ namespace L3_WMS_API.Controllers
         {
             return await _context.Identificadores
                 .Include(i => i.Embalaje)
-                .Include(i => i.InventoryItem)
+                .Include(i => i.InventarioItem)
                 .ToListAsync();
+        }
+
+        [HttpGet("con-existencia")]
+        public async Task<ActionResult<IEnumerable<Identificador>>> GetIdentificadoresConExistencia()
+        {
+            var inventarios = await _context.InventarioItems
+                .Include(ii => ii.Estancia)
+                .Include(ii => ii.Localizacion)
+                .Include(ii => ii.Identificador).ThenInclude(i => i!.Embarque)
+                .Include(ii => ii.Identificador).ThenInclude(i => i!.Lote)
+                .Where(ii => ii.Estancia != null && ii.Estancia.Cantidad > 0 && ii.Identificador != null)
+                .ToListAsync();
+
+            return inventarios
+                .Select(ii =>
+                {
+                    var identificador = ii.Identificador!;
+                    identificador.InventarioItem = ii;
+                    return identificador;
+                })
+                .ToList();
         }
 
         [HttpGet("{id}")]
@@ -32,7 +53,7 @@ namespace L3_WMS_API.Controllers
         {
             var identificador = await _context.Identificadores
                 .Include(i => i.Embalaje)
-                .Include(i => i.InventoryItem)
+                .Include(i => i.InventarioItem)
                 .FirstOrDefaultAsync(i => i.Id == id);
 
             if (identificador == null)
@@ -118,7 +139,7 @@ namespace L3_WMS_API.Controllers
 
             IQueryable<Identificador> query = _context.Identificadores
                 .Include(i => i.Embalaje)
-                .Include(i => i.InventoryItem);
+                .Include(i => i.InventarioItem);
 
             if (filter is not null && !string.IsNullOrWhiteSpace(filter.Field) && !string.IsNullOrWhiteSpace(filter.Operator))
             {

@@ -1,0 +1,172 @@
+@using BlazorBootstrap
+@using L3_WMS_Models
+@using L3_WMS.Shared.Components.Helpers
+@implements IAdwWrksListNotifiable<UploadedFile>
+
+<Toasts class="p-3" Messages="messages" AutoHide="true" Delay="4000" Placement="ToastsPlacement.TopRight" />
+
+<div class="d-flex flex-column gap-3">
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Archivo</label>
+        <div>
+            <InputFile id="uploadedFileOffCanvasInput" OnChange="OnFileSelected" style="display:none" />
+            <label for="uploadedFileOffCanvasInput" class="btn btn-primary btn-sm">Seleccionar archivo</label>
+            @if (!string.IsNullOrWhiteSpace(originalName))
+            {
+                <span class="ms-2" style="font-size:.85em">@originalName (@FormatSize(size))</span>
+            }
+            @if (isBusy)
+            {
+                <span class="spinner-border spinner-border-sm ms-2" role="status"></span>
+                <span style="font-size:.85em">@(isLoadingFile ? "Cargando archivo..." : "Subiendo archivo...")</span>
+            }
+        </div>
+    </div>
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Nombre del archivo</label>
+        <div class="d-flex align-items-center gap-2">
+            @if (!string.IsNullOrWhiteSpace(extension))
+            {
+                <span style="width:28px;height:28px;flex:0 0 auto">@((MarkupString)GetIconSvg())</span>
+            }
+            <input type="text" class="form-control form-control-sm Inputs_Offcanvas @(nameInvalid ? "is-invalid" : string.Empty)"
+                   @bind="nombre" @bind:event="oninput" maxlength="120" placeholder="Nombre con el que se guardará"  readonly ="readonly" />
+        </div>
+        @* @if (!string.IsNullOrWhiteSpace(extension))
+        {
+            <small class="text-muted">Si omites la extensión se usará @extension</small>
+        } *@
+    </div>
+    <div>
+        <label class="form-label Title_Text_OffCanvas">Descripción</label>
+        <textarea class="form-control form-control-sm Inputs_Offcanvas" rows="4" maxlength="500"
+                  placeholder="Detalle de qué es este archivo" @bind="descripcion" @bind:event="oninput"></textarea>
+    </div>
+</div>
+
+@code {
+    private const long MaxBytes = 1024 * 1024 * 10;
+
+    private List<ToastMessage> messages = new();
+    private MemoryStream? stream;
+    private string originalName = string.Empty;
+    private string extension = string.Empty;
+    private string nombre = string.Empty;
+    private string descripcion = string.Empty;
+    private long size;
+    private bool nameInvalid;
+    private bool isBusy;
+    private bool isLoadingFile;
+    private UploadedFile? current;
+
+    public AdvWrksListModalStatus ModalManagerStatus { get; set; }
+
+    [Parameter]
+    public EventCallback<ContentResponseEventArgs<UploadedFile>> OnIHaveChanged { get; set; }
+
+    public Task SetInstance(UploadedFile instance, AdvWrksListModalStatus status)
+    {
+        ModalManagerStatus = status;
+        current = instance;
+        stream = null;
+        originalName = string.Empty;
+        extension = string.Empty;
+        nombre = string.Empty;
+        descripcion = string.Empty;
+        size = 0;
+        nameInvalid = false;
+        isBusy = false;
+        return InvokeAsync(StateHasChanged);
+    }
+
+    private async Task OnFileSelected(InputFileChangeEventArgs e)
+    {
+        isBusy = true;
+        isLoadingFile = true;
+        stream = null;
+        await InvokeAsync(StateHasChanged);
+        try
+        {
+            var ms = new MemoryStream();
+            await e.File.OpenReadStream(MaxBytes).CopyToAsync(ms);
+            ms.Position = 0;
+            stream = ms;
+            size = ms.Length;
+            originalName = e.File.Name;
+            extension = Path.GetExtension(originalName);
+            nombre = originalName;
+        }
+        catch (IOException)
+        {
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Archivo demasiado grande", HelpText = $"{DateTime.Now:t}", Message = "El tamaño máximo permitido es 10 MB." });
+        }
+        finally
+        {
+            isBusy = false;
+            isLoadingFile = false;
+        }
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private string GetIconSvg()
+    {
+        string Doc(string color, string label) => $"<svg viewBox='0 0 24 24' width='28' height='28' xmlns='http://www.w3.org/2000/svg'><path d='M6 2h8l6 6v14H6z' fill='{color}'/><path d='M14 2v6h6' fill='#ffffff55'/><text x='13' y='19' font-size='6' font-family='Arial' font-weight='bold' fill='#fff' text-anchor='middle'>{label}</text></svg>";
+        switch (extension.ToLowerInvariant())
+        {
+            case ".png": case ".jpg": case ".jpeg": case ".gif": case ".bmp": case ".webp": case ".svg":
+                return "<svg viewBox='0 0 24 24' width='28' height='28' xmlns='http://www.w3.org/2000/svg'><rect x='3' y='4' width='18' height='16' rx='2' fill='#4a90d9'/><circle cx='9' cy='10' r='2' fill='#fff'/><path d='M4 19l5-5 3 3 4-5 4 7z' fill='#fff'/></svg>";
+            case ".pdf": return Doc("#d93025", "PDF");
+            case ".doc": case ".docx": return Doc("#2b579a", "W");
+            case ".xls": case ".xlsx": case ".csv": return Doc("#217346", "X");
+            default: return Doc("#8a8a8a", "");
+        }
+    }
+
+    private static string FormatSize(long bytes) => bytes >= 1024 * 1024 ? $"{bytes / 1024d / 1024d:N1} MB" : $"{Math.Max(bytes / 1024d, 0.1):N1} KB";
+
+    public async Task SubmitAsync()
+    {
+        if (isBusy) return;
+
+        if (stream is null)
+        {
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Archivo requerido", HelpText = $"{DateTime.Now:t}", Message = "Selecciona un archivo." });
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        var finalName = nombre.Trim();
+        nameInvalid = string.IsNullOrWhiteSpace(finalName);
+        if (nameInvalid)
+        {
+            messages.Add(new ToastMessage { Type = ToastType.Warning, Title = "Nombre requerido", HelpText = $"{DateTime.Now:t}", Message = "Escribe el nombre del archivo." });
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(extension) && !finalName.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
+        {
+            finalName += extension;
+        }
+
+        isBusy = true;
+        try
+        {
+            stream.Position = 0;
+            var result = new UploadedFile
+            {
+                Id = null,
+                TarjaId = current?.TarjaId ?? -1,
+                Nombre = finalName,
+                Descripcion = descripcion.Trim(),
+                File = stream
+            };
+            await OnIHaveChanged.InvokeAsync(new ContentResponseEventArgs<UploadedFile> { ProcessedIntance = result });
+        }
+        finally
+        {
+            isBusy = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+}

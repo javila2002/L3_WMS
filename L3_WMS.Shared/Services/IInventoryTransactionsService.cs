@@ -4,6 +4,6 @@ namespace L3_WMS.Shared.Services
 {
     public interface IInventoryTransactionsService
     {
-        Task<InventoryItemTransaction?> SaveTransactionAsync(InventoryItemTransaction transaction);
+        Task<InventarioItemTransaction?> SaveTransactionAsync(InventarioItemTransaction transaction);
     }
 }

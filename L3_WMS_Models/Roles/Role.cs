@@ -12,14 +12,8 @@ namespace L3_WMS_Models
         [NotMapped]
         public override string? EnitityType { get; set; } = "ROL"!;
 
-        public string Name { get; set; } = string.Empty;
-
-        public override string Nombre
-        {
-            get => Name;
-            set => Name = value;
-        }
-
+        public override string Nombre { get; set; }
+        
         // System Roles are basic configuration and should not be erased or changed.
         public bool SystemRole { get; set; } = false;
 
